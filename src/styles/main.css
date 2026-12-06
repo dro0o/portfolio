@@ -1,0 +1,34 @@
+:root {
+  --brand-gradient: linear-gradient(45deg, var(--brand-1) 30%, var(--brand-2) 70%);
+  --card-bg: rgba(12, 12, 12, 0.55);
+  --card-glow: 0 4px 6px 2px rgba(235, 235, 235, 0.3);
+}
+html, body, .v-application { font-family: var(--font-body); }
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; }
+
+/* Fixed photo backdrop for content pages (path set from content/site.yml) */
+.page-backdrop {
+  background: var(--page-bg) center / cover no-repeat fixed, #121212 !important;
+}
+@supports (-webkit-touch-callout: none) { .page-backdrop { background-attachment: scroll !important; } }
+
+.glass-card {
+  background: var(--card-bg) !important;
+  box-shadow: var(--card-glow) !important;
+  border-radius: 15px !important;
+  backdrop-filter: blur(2px);
+}
+.gradient-hover { transition: background 0.2s; }
+.gradient-hover:hover, .gradient-hover:focus-visible { background: var(--brand-gradient) !important; color: #fff; }
+
+.page { padding: 30px 16px 60px; }
+.section-title { font-family: var(--font-display); font-size: 26px; margin: 4px 0 12px; }
+.prose a { color: #67c8fe; text-decoration: none; border-radius: 3px; }
+.prose a:nth-of-type(2n) { color: #8df8cb; }
+.prose a:hover { background: var(--brand-gradient); color: #0e0f62; }
+
+/* MapLibre popups in the dark theme */
+.maplibregl-popup-content { background: rgba(20, 20, 20, 0.92); color: #eee; border-radius: 10px; padding: 12px 14px; box-shadow: var(--card-glow); }
+.maplibregl-popup-tip { border-top-color: rgba(20, 20, 20, 0.92) !important; border-bottom-color: rgba(20, 20, 20, 0.92) !important; }
+.maplibregl-popup-close-button { color: #ccc; font-size: 18px; }
+.maplibregl-ctrl-attrib { font-size: 11px; }

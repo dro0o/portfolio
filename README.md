@@ -1,42 +1,73 @@
-# pittman.dev portfolio
+# pittman.dev portfolio · v2
 
-**_Showcase current projects, contact, and some personal info_**
+**_Showcase current projects, contact, and some personal info, now with maps._**
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Vite · Vue 3 · Vuetify 3 · MapLibre GL (OpenFreeMap tiles, no API key)
 
-## Available Scripts
+## Content and display are separate
 
-In the project directory, you can run:
+| You want to change… | Edit | Code changes? |
+|---|---|---|
+| Name, nav, contact links, colors, fonts, hero map stops, basemap | `content/site.yml` | none |
+| "Who" page text and photo | `content/about.yml` | none |
+| Projects (order, text, links, tech, map pin) | `content/projects.yml` | none |
+| Resume / education / skills (and career map pins) | `content/resume.yml` | none |
+| Tech badge names and icons | `content/tech.yml` | none |
+| Photo journeys on the map | `content/journeys/*.yml` (generated, see below) | none |
+| Images, videos, PDFs | `public/media/...` | none |
+| Layout, styling, behaviour | `src/` | yes |
 
-### `npm start`
+Every content file is validated against `src/content/schema.js`. `npm run check:content`
+(also run before every build) reports typos, unknown tech keys, bad coordinates and media
+paths that don't exist. In dev, problems show up as a red banner on the page.
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+**YAML tips:** coordinates are `[longitude, latitude]`. Quote values that contain `: `, and
+inside `{ … }` quote any value with a comma, e.g. `{ label: 'Madison, WI', center: [-89.41, 43.08] }`.
 
-The page will reload if you make edits.<br>
-You will also see any lint errors in the console.
+## Commands
 
-### `npm test`
+```bash
+npm install
+npm run dev            # http://localhost:5173
+npm run build          # check content, then build to dist/
+npm run preview        # serve dist/
+npm run check:content  # validate /content only
+```
 
-Launches the test runner in the interactive watch mode.<br>
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+The site uses clean URLs (`/projects`), so the host must fall back to `index.html` for unknown
+paths (Netlify/Vercel/Cloudflare Pages do this with a one-line rule; nginx: `try_files $uri /index.html`).
 
-### `npm run build`
+## Maps
 
-Builds the app for production to the `build` folder.<br>
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Home:** the hero map flies between `hero.stops` in `site.yml` (motion is disabled for
+  visitors who prefer reduced motion; `background` is the fallback image).
+- **/map:** toggleable layers for projects (`location` in projects.yml), education & career
+  (`location` in resume.yml, joined in date order) and photo journeys, which replay as an
+  animated trace with photo popups. Deep links: `/map?focus=project:<id>`,
+  `/map?focus=journey:<slug>`.
+- Basemap: `map.style` in `site.yml`, any MapLibre style URL. For local development you can
+  override it with `VITE_MAP_STYLE=...` in `.env.local`.
 
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
+## Photo journeys
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. In Apple Photos, select the photos for one trip → **File → Export → Export N Photos…**,
+   kind **JPEG**, tick **Include: Location**, and export into e.g. `photos-in/highline/`
+   (`photos-in/` is git-ignored).
+2. Once, create `.photo-privacy.json` (git-ignored) listing places that must never appear:
+   ```json
+   [{ "label": "home", "center": [-77.03, 38.89], "radius_km": 2 }]
+   ```
+3. Run:
+   ```bash
+   npm run photos -- photos-in/highline --title "Highline Trail" --max 30
+   ```
+   Photos without GPS or inside a privacy zone are skipped. The rest are ordered by capture
+   time, resized, **stripped of all metadata** (including GPS), and written to
+   `public/media/journeys/<slug>/` with `content/journeys/<slug>.yml`, where you can add
+   captions. Options: `--slug`, `--date`, `--color "#FFB347"`, `--precision 3` (coarser
+   coordinates), `--force` (overwrite an existing journey file).
 
-### `npm run eject`
+## Versioning
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (Webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+`v1-legacy` is the original Create React App site. v2 work happens on `develop` and is
+merged to `main` for releases tagged `v2.x.x` (annotated tags).

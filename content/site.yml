@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Site-wide settings. Everything here can be edited without touching /src.
+# Media paths are relative to /public (e.g. /media/img/... → public/media/img/...)
+# ─────────────────────────────────────────────────────────────────────────────
+name: Andrew Pittman
+title: Andrew Pittman · Beyond Geospatial
+description: 'Geospatial software engineer: projects, resume, and maps.'
+url: https://pittman.dev
+logo: /media/img/brand/adp_brand.png
+project_logo: /media/img/brand/dp_brand.png   # small mark shown on project cards
+background: /media/img/background.jpg         # fallback if the hero map can't load
+
+theme:
+  primary: '#02A1F9'      # gradient start
+  secondary: '#27F19C'    # gradient end
+  font_display: Merienda  # Google Fonts family for headings
+  font_body: Roboto
+
+map:
+  # Any MapLibre style URL. OpenFreeMap needs no key: liberty, bright, positron, dark
+  style: https://tiles.openfreemap.org/styles/dark
+  attribution_note: Basemap © OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors
+
+hero:
+  title: Beyond Geospatial
+  values: [Creativity, Integrity, Engineering, Analytics, Service]
+  # The landing page map flies between these camera stops on a loop.
+  # center is [longitude, latitude].
+  seconds_per_stop: 14
+  stops:
+    - { label: 'Glacier National Park', center: [-113.79, 48.70], zoom: 10, pitch: 60, bearing: -25 }
+    - { label: 'Madison, Wisconsin',    center: [-89.40, 43.07],  zoom: 11.5, pitch: 50, bearing: 20 }
+    - { label: 'Cape Peninsula',        center: [18.42, -34.05],  zoom: 9.5, pitch: 55, bearing: 0 }
+    - { label: 'Blacksburg, Virginia',  center: [-80.42, 37.23],  zoom: 11, pitch: 45, bearing: -10 }
+
+nav:
+  - { label: 'Who',      to: /who,      icon: mdi-fingerprint }
+  - { label: 'Projects', to: /projects, icon: mdi-fire }
+  - { label: 'Resume',   to: /resume,   icon: mdi-cellphone-cog }
+  - { label: 'Map',      to: /map,      icon: mdi-map-marker-path }
+
+# type → icon. Supported: email, phone, github, linkedin, youtube, website
+contact:
+  - { type: email,    label: 'Email',    url: 'mailto:andrew@pittman.dev?cc=adp6729@gmail.com&subject=Reaching%20out' }
+  - { type: phone,    label: 'Phone',    url: 'tel:+17033503056' }
+  - { type: github,   label: 'GitHub',   url: 'https://github.com/dro0o/' }
+  - { type: linkedin, label: 'LinkedIn', url: 'https://www.linkedin.com/in/andrew-pittman-a1618922/' }
+  - { type: youtube,  label: 'YouTube',  url: 'https://www.youtube.com/channel/UCczjBQ50B48hC6lNxjONsrQ' }

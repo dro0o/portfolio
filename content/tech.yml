@@ -1,0 +1,18 @@
+# Technology badges. Projects refer to these by key.
+react-native: { name: React Native,  icon: /media/img/tech/react_native.png }
+mapbox:       { name: Mapbox GL,     icon: /media/img/tech/mapbox.png }
+firestore:    { name: Firestore,     icon: /media/img/tech/firestore.png }
+mongodb:      { name: MongoDB,       icon: /media/img/tech/mongodb.png }
+express:      { name: Express,       icon: /media/img/tech/express.png }
+react:        { name: React,         icon: /media/img/tech/react.png }
+material-ui:  { name: Material UI,   icon: /media/img/tech/mui.png }
+html5:        { name: HTML5,         icon: /media/img/tech/html5.png }
+css3:         { name: CSS3,          icon: /media/img/tech/css3.png }
+d3:           { name: D3,            icon: /media/img/tech/d3.png }
+bootstrap:    { name: Bootstrap,     icon: /media/img/tech/bootstrap.png }
+esri:         { name: Esri ArcGIS,   icon: /media/img/tech/esri.png }
+indesign:     { name: InDesign,      icon: /media/img/tech/indesign.png }
+photoshop:    { name: Photoshop,     icon: /media/img/tech/photoshop.png }
+postgresql:   { name: PostgreSQL,    icon: /media/img/tech/postgresql.png }
+data-science: { name: Data Science,  icon: /media/img/tech/data_science_logo.png }
+green-energy: { name: Renewable Energy, icon: /media/img/tech/green_energy3.png }

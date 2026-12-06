@@ -1,0 +1,112 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Projects, shown in this order. To add one, copy a block and edit it.
+#
+#   id        unique, url-safe; used for /projects#id and map links
+#   media     looping preview video + poster image (paths under /public)
+#   links     type is one of: demo, github, youtube, report, website
+#   tech      keys from content/tech.yml
+#   location  optional; puts the project on the map. center is [lng, lat]
+# ─────────────────────────────────────────────────────────────────────────────
+- id: croo-mobile
+  title: Croo Mobile
+  summary: >-
+    Mobile application that makes location sharing a simple and social experience.
+    Users can share their location on a per availability basis.
+  media: { video: /media/video/crooGifVid.mp4, poster: /media/img/poster/crooPoster.png }
+  links:
+    - { type: youtube, url: 'https://youtu.be/-VeAOsaZGYw' }
+  tech: [react-native, mapbox, firestore]
+
+- id: glacier-social
+  title: Glacier Social Mobile
+  summary: >-
+    Mobile application designed to enable greater user engagement with Glacier National
+    Park via real time trail blazing using the user's location.
+  media: { video: /media/video/glacierSocialGifVid.mp4, poster: /media/img/poster/glacierSocialPoster.png }
+  links:
+    - { type: github,  url: 'https://github.com/dro0o/777p2' }
+    - { type: youtube, url: 'https://youtu.be/JSRohgUvyhY' }
+    - { type: report,  url: 'https://github.com/dro0o/777p2/blob/master/media/777Project2_FinalReport_AndrewPittman.pdf' }
+  tech: [react-native, mongodb, express]
+  location: { label: 'Glacier National Park', center: [-113.79, 48.70] }
+
+- id: nitrate-cancer
+  title: Nitrate & Cancer Spatial Analysis
+  summary: >-
+    Interactive web application exploring geographic correlation between well Nitrate
+    levels and normalized cancer rates in the state of Wisconsin.
+  media: { video: /media/video/spatialAnalysisGifVid.mp4, poster: /media/img/poster/spatialAnalysisPoster.png }
+  links:
+    - { type: demo,    url: 'https://pittman.dev/spatialanalysis/' }
+    - { type: github,  url: 'https://github.com/dro0o/777p1' }
+    - { type: youtube, url: 'https://youtu.be/fQldeX4Gc7E' }
+    - { type: report,  url: 'https://github.com/dro0o/777p1/blob/master/media/777Project1_FinalReport_AndrewPittman.pdf' }
+  tech: [react, mapbox, material-ui, html5]
+  location: { label: 'Wisconsin', center: [-89.6, 44.6] }
+
+- id: african-corruption
+  title: African Corruption & Wealth
+  summary: >-
+    Interactive web application exploring the geographic correlation between corruption
+    and wealth in Africa.
+  media: { video: /media/video/africanCorruptionGifVid.mp4, poster: /media/img/poster/AfricanCorruption.png }
+  links:
+    - { type: demo,   url: 'https://adp6729.github.io/d3-coordinated-viz/' }
+    - { type: github, url: 'https://github.com/adp6729/d3-coordinated-viz' }
+  tech: [d3, html5, css3, bootstrap]
+  location: { label: 'Africa', center: [20.0, 2.0] }
+
+- id: fifa-governance
+  title: FIFA Success & Governance
+  summary: >-
+    Interactive web application exploring the geographic correlation between FIFA World
+    Cup success and various corruption metrics.
+  media: { video: /media/video/fifaGifVid.mp4, poster: /media/img/poster/FIFAcrop.png }
+  links:
+    - { type: demo,   url: 'https://adp6729.github.io/fifaCorruption/' }
+    - { type: github, url: 'https://github.com/adp6729/fifaCorruption' }
+  tech: [d3, html5, css3, bootstrap]
+
+- id: women-in-tech
+  title: Women in Technology Infographic
+  summary: >-
+    Storyboard infographic exploring which American states encourage women to engage in
+    STEM positions.
+  media: { video: /media/video/femGeekGifVid.mp4, poster: /media/img/poster/LongformInfo.png }
+  links:
+    - { type: report, url: /media/pdf/Feminine_Geek_is_Technically_Chic.pdf }
+  tech: [esri, indesign, photoshop]
+  location: { label: 'United States', center: [-98.6, 39.8] }
+
+- id: cyclocross-relief
+  title: Cyclocross Shaded Relief
+  summary: >-
+    Static infographic with shaded relief showing cyclocross race across the southern
+    tip of Africa.
+  media: { video: /media/video/cyclocrossGifVid.mp4, poster: /media/img/poster/ShadedRelief.png }
+  links:
+    - { type: report, url: /media/pdf/South_African_Cyclocross.pdf }
+  tech: [esri, indesign, photoshop]
+  location: { label: 'Western Cape, South Africa', center: [20.0, -33.8] }
+
+- id: medical-marijuana-gdb
+  title: Medical Marijuana Geodatabase Design
+  summary: >-
+    Group research paper focusing on design and development of a geodatabase and
+    geoqueries that will assist the North Dakota state government to correctly permit
+    medical marijuana growers and distributors.
+  media: { video: /media/video/medicalMarijuanaGifVid.mp4, poster: /media/img/poster/mjPoster.png }
+  links:
+    - { type: report, url: /media/pdf/MedicalMarijuanaRegulatoryDatabase_GEO574_FinalProjectReport.pdf }
+  tech: [postgresql, data-science]
+  location: { label: 'North Dakota', center: [-100.5, 47.5] }
+
+- id: renewable-energy
+  title: Third World Renewable Energy Research
+  summary: >-
+    Independent research paper focusing on renewable energy development and practice in
+    the third world.
+  media: { video: /media/video/renewablesGifVid.mp4, poster: /media/img/poster/RenewableEnergy.png }
+  links:
+    - { type: report, url: '/media/pdf/IS UAP 4974 Final Paper Andrew Pittman.pdf' }
+  tech: [green-energy, data-science]
