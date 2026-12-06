@@ -1,0 +1,24 @@
+# "Who" page. Paragraphs support inline Markdown: **bold**, *italic*, [links](/projects)
+photo: /media/img/me_leah.jpg
+photo_caption: With my wonderful wife
+paragraphs:
+  - >-
+    Welcome! Thank you for stopping by my portfolio! I'm a driven geospatial software
+    engineer with several years of experience in web application development, mobile
+    application development, interactive map generation, GIS scripting, graphic design,
+    advanced analytical algorithms for spatial data analysis, and geodatabase schema
+    creation and implementation. I just accepted a position with Bluechip Technologies
+    and recently supported data scientists with data engineering, tactical development
+    & deployment, and rapid automation of data ETL/search.
+  - >-
+    I received my Bachelor's in Industrial Systems Engineering from Virginia Tech and
+    have a Master's in Geospatial Full Stack Software Development from the University
+    of Wisconsin at Madison.
+  - >-
+    My educational and professional experiences have allowed me to strengthen my
+    geospatial development skillset, and I'm open to new opportunities to sharpen these
+    skills while learning new ones.
+  - >-
+    Check out my [resume](/resume) and [project](/projects) sections for more details
+    about my background and experience.
+closing: Please feel free to reach out! I look forward to connecting with you.

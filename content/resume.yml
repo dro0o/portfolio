@@ -1,0 +1,127 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Resume. Newest first within each section.
+# location (optional) puts an entry on the career map: { label, center: [lng, lat] }
+# Entries without a location simply don't appear on the map.
+# ─────────────────────────────────────────────────────────────────────────────
+education:
+  - degree: M.Sc. GIS & Web Map Programming
+    school: University of Wisconsin at Madison
+    detail: May 2020, 4.0 GPA
+    logo: /media/img/resume/uw.png
+    location: { label: 'Madison, WI', center: [-89.4125, 43.0766] }
+  - degree: B.Sc. Industrial Systems Engineering
+    school: Virginia Polytechnic Institute and State University
+    detail: Blacksburg, VA, December 2011
+    logo: /media/img/resume/vt.png
+    location: { label: 'Blacksburg, VA', center: [-80.4234, 37.2284] }
+
+skills:
+  - group: GIS
+    items: >-
+      Mapbox Studio, TurfJS, ArcGIS Desktop (ArcMap), ArcGIS Extensions (Spatial Analyst,
+      3D Analyst, Geostatistical Analyst), ArcGIS Online, ArcInsights, QGIS, Google Earth Pro
+  - group: Development
+    items: >-
+      Python (GDAL, OGR, ArcPy, NumPy, Elasticsearch), JavaScript (D3, React, Turf,
+      Electron, Express, Node), Java (Java Servlet, JSP, JDBC, Android), mapping APIs
+      (Mapbox GL JS, Google Maps JS, Leaflet, ArcGIS JS), React Native (Expo, Standard),
+      AWS (S3, EC2, Lambda), search (Elasticsearch, Kibana, Whoosh), business intelligence
+      (Tableau, Power BI, ArcInsights), command line (Bash, Batch), Linux, Windows, WSL
+  - group: Data Wrangling
+    items: >-
+      PostgreSQL / PostGIS, Presto, MySQL, MongoDB, Firebase / Firestore, Nifi, SQL &
+      NoSQL Query Languages, Geoquerying
+  - group: Design
+    items: >-
+      Material UI, Material Design, Bootstrap, HTML5, CSS3, Adobe Illustrator, Photoshop
+
+experience:
+  - role: Principal Software Engineer
+    org: Bluechip Technologies
+    dates: 2020 - Present
+    url: http://www.bluechip.tech/
+    logo: /media/img/resume/bluechip.png
+    # location: { label: 'City, ST', center: [lng, lat] }
+    bullets:
+      - Coming soon!
+
+  - role: Geospatial Software Engineer
+    org: Quevera
+    dates: 2018 - Present   # TODO: end date? (Bluechip started 2020)
+    logo: /media/img/resume/qlogo.jpeg
+    bullets:
+      - >-
+        Increase data scientist workflow efficiency via plug and play ETL workflows,
+        easily assimilated user interfaces for data analysis, and standardized python
+        libraries for data triage, search, and analysis
+      - >-
+        Generates rapid design/deploy software solutions for data triage, exploration,
+        visualization and correlation
+      - >-
+        Provides data scientist support via tactical design and development efforts
+        utilizing Python, NiFi, Hive, Postgres, Elasticsearch, Kibana, Javascript
+        (React, Material UI)
+
+  - role: Systems and Software Engineer
+    org: Booz Allen Hamilton
+    dates: 2017 - 2018
+    logo: /media/img/resume/bah.jpeg
+    bullets:
+      - >-
+        Supported research and development efforts to create innovative geospatial
+        applications utilizing custom 2D and 3D modeling algorithms and visualizations,
+        accomplishing weeks of analyst effort in minutes
+      - >-
+        Developed data visualization applications that assist analysts efforts to make
+        sense of large amounts of data, integrating various data sources seamlessly and
+        increasing analyst productivity 800%
+      - >-
+        Executed complex analysis, design, development, testing and debugging of
+        computer software in support of distinct product hardware or technical service
+        lines of business within an Agile team environment
+      - >-
+        Developed software applications utilizing Python, Java, PostgreSQL with PostGIS,
+        HTML5, JavaScript, REST, microservice based architecture, ArcInsights, PowerBI,
+        Tableau, AWS
+      - >-
+        Programmatically assessed multi-INT collection and integration strategies,
+        various weapons and sensor capabilities, and relevant policy concerns via custom
+        MATLAB simulation program, Raptor simulation tool, MIST tool suite, and Wargaming
+        methodology
+
+  - role: Systems Engineer, Engineering Analyst
+    org: Science Applications International Corporation
+    dates: 2013 - 2017
+    logo: /media/img/resume/saic.png
+    bullets:
+      - >-
+        Increased analyst productivity as much as 300% via development and
+        implementation of MATLAB, Python, and Visual Basic tools to assist in
+        manipulation and presentation of data related to in depth analysis of key
+        problem areas and preparation of new data for presentation into existing
+        software models
+      - >-
+        Performed geospatial 3D data representation with QGIS, automated data
+        preparation using Matlab scripting, and built automated PowerPoint tools with
+        Visual Basic
+      - >-
+        Selected for multiple DoD customer site roles involving the organizational
+        planning, leadership of analysis team, engineering analysis preparation, and
+        briefing presentation to government customers
+      - >-
+        Coordinated and contributed to multiple small, specialized teams performing
+        simulation, software development and engineering analysis supporting
+        government customers
+      - >-
+        Generated concise, low latency study briefings capturing system of systems
+        performance designed to highlight critical vulnerabilities and solutions
+        requested by high level decision makers
+      - >-
+        Manipulated various software tools and programming languages to provide
+        reliable, seamless, and concise performance analysis of various complex systems;
+        tools/languages including MatLab, Mathematica, Linux, STK, SIMDIS, EADSIM, as
+        well as other custom tools specific to the work
+      - >-
+        Created and maintained 3D plotting tools for SIMDIS (Navy Graphical Tools) tool
+        to create situational awareness for high-level decision makers regarding urgent
+        threats
