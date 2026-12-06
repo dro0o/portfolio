@@ -1,34 +1,34 @@
 {
-  "name": "portfolio-materialdesign",
-  "version": "0.1.0",
+  "name": "pittman-dev-portfolio",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@material-ui/core": "^4.9.7",
-    "@material-ui/icons": "^4.9.1",
-    "@material-ui/styles": "^4.9.6",
-    "hookrouter": "^1.2.3",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
-    "react-mdl": "^1.11.0",
-    "react-pdf": "^4.1.0",
-    "react-responsive": "^8.0.3",
-    "react-router-dom": "^5.1.2",
-    "react-scripts": "2.1.8"
-  },
+  "type": "module",
+  "description": "pittman.dev portfolio: content in /content (YAML), presentation in /src",
+  "homepage": "https://pittman.dev",
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "dev": "vite",
+    "build": "npm run check:content && vite build",
+    "preview": "vite preview",
+    "check:content": "node scripts/check-content.mjs",
+    "photos": "node scripts/photos-to-journey.mjs"
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "maplibre-gl": "^5.24.1",
+    "marked": "^18.4.0",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5",
+    "vuetify": "^3.13.8",
+    "zod": "^3.25.76"
   },
-  "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 11",
-    "not op_mini all"
-  ],
-  "homepage": "https://pittman.dev"
+  "devDependencies": {
+    "@modyfi/vite-plugin-yaml": "^1.1.1",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "exifr": "^7.1.3",
+    "sass-embedded": "^1.108.2",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1",
+    "vite-plugin-vuetify": "^2.1.3",
+    "yaml": "^2.9.1"
+  }
 }
