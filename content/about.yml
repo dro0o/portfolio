@@ -1,6 +1,6 @@
 # "Who" page. Paragraphs support inline Markdown: **bold**, *italic*, [links](/projects)
-photo: /media/img/me_leah.jpg
-photo_caption: With my wonderful wife
+photo: /media/img/andrew_pittman.jpg
+photo_caption: Andrew Pittman
 paragraphs:
   - >-
     Welcome! Thank you for stopping by my portfolio! I'm a driven geospatial software
