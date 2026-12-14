@@ -49,6 +49,7 @@ const site = z.object({
 const about = z.object({
   photo: media.optional(),
   photo_caption: z.string().optional(),
+  tagline: z.array(z.string()).default([]),
   paragraphs: z.array(z.string()).min(1),
   closing: z.string().optional(),
 })
@@ -75,10 +76,23 @@ const resume = z.object({
       degree: z.string(),
       school: z.string(),
       detail: z.string().optional(),
+      url: z.string().optional(), // school's site (logo links here)
       logo: media.optional(),
       location: location.optional(),
     }),
   ),
+  certifications: z
+    .array(
+      z.object({
+        name: z.string(),
+        issuer: z.string().optional(),
+        date: z.union([z.string(), z.number()]).transform(String).optional(),
+        url: z.string().optional(), // issuing organization's site (logo links here)
+        credential_url: z.string().optional(), // verification link (name links here)
+        logo: media.optional(),
+      }),
+    )
+    .default([]),
   skills: z.array(z.object({ group: z.string(), items: z.string() })),
   experience: z.array(
     z.object({

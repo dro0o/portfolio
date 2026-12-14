@@ -7,33 +7,62 @@ education:
   - degree: M.Sc. GIS & Web Map Programming
     school: University of Wisconsin at Madison
     detail: May 2020, 4.0 GPA
+    url: https://www.wisc.edu/
     logo: /media/img/resume/uw.png
     location: { label: 'Madison, WI', center: [-89.4125, 43.0766] }
   - degree: B.Sc. Industrial Systems Engineering
     school: Virginia Polytechnic Institute and State University
     detail: Blacksburg, VA, December 2011
+    url: https://www.vt.edu/
     logo: /media/img/resume/vt.png
     location: { label: 'Blacksburg, VA', center: [-80.4234, 37.2284] }
 
+certifications:
+  # Shown like the companies: logo (links to url, the issuing organization's site), name, issuer.
+  # Optional: date (e.g. 'Mar 2024'), credential_url (verification link; makes the name clickable)
+  - name: Foundry & AIP Builder Foundations
+    issuer: Palantir Technologies
+    url: https://www.palantir.com/
+    logo: /media/img/certs/palantir.png
+  - name: Professional Certificate in Machine Learning and Artificial Intelligence
+    issuer: UC Berkeley Executive Education
+    url: https://executive.berkeley.edu/
+    logo: /media/img/certs/berkeley-exec-ed.png
+  - name: Certified Usability Architect (CUA™)
+    issuer: Human Factors International
+    url: https://www.humanfactors.com/
+    logo: /media/img/certs/hfi.png
+  - name: STK Level 1
+    issuer: AGI
+    url: https://www.agi.com/
+    logo: /media/img/certs/agi.png
+
 skills:
-  - group: GIS
-    items: >-
-      Mapbox Studio, TurfJS, ArcGIS Desktop (ArcMap), ArcGIS Extensions (Spatial Analyst,
-      3D Analyst, Geostatistical Analyst), ArcGIS Online, ArcInsights, QGIS, Google Earth Pro
   - group: Development
     items: >-
-      Python (GDAL, OGR, ArcPy, NumPy, Elasticsearch), JavaScript (D3, React, Turf,
-      Electron, Express, Node), Java (Java Servlet, JSP, JDBC, Android), mapping APIs
-      (Mapbox GL JS, Google Maps JS, Leaflet, ArcGIS JS), React Native (Expo, Standard),
-      AWS (S3, EC2, Lambda), search (Elasticsearch, Kibana, Whoosh), business intelligence
-      (Tableau, Power BI, ArcInsights), command line (Bash, Batch), Linux, Windows, WSL
+      Python (GDAL, OGR, ArcPy, NumPy, Elasticsearch), JavaScript / TypeScript (Vue,
+      Vite, D3, React, Cytoscape, Puppeteer, Turf, Electron, Express, Node), Go, mapping
+      APIs (Mapbox, MapLibre, Google Maps JS, Leaflet, ArcGIS JS), React Native (Expo,
+      Standard), AWS (S3, EC2, Lambda, Route 53), Docker, Kubernetes, search
+      (Elasticsearch, Kibana, Whoosh), command line (Bash, Batch), Linux, Windows, WSL
+  - group: Data & AI Platforms
+    items: >-
+      Palantir Foundry & AIP (Workshop, Ontology Manager, Data Pipelines), AI/ML model
+      integration, AI/ML-enabled analytics, business intelligence (Tableau, Power BI,
+      ArcInsights)
   - group: Data Wrangling
     items: >-
       PostgreSQL / PostGIS, Presto, MySQL, MongoDB, Firebase / Firestore, Nifi, SQL &
       NoSQL Query Languages, Geoquerying
   - group: Design
     items: >-
-      Material UI, Material Design, Bootstrap, HTML5, CSS3, Adobe Illustrator, Photoshop
+      Figma, Mapbox Studio, Material UI, Material Design, Bootstrap, HTML5, CSS3, Adobe
+      Illustrator, Photoshop
+  - group: GIS
+    items: >-
+      ArcGIS Desktop (ArcMap), ArcGIS Extensions (Spatial Analyst, 3D Analyst,
+      Geostatistical Analyst), ArcGIS Online, QGIS, Google Earth Pro, Google Earth
+      Engine
 
 experience:
   - role: Lead Principal Software Engineer
@@ -41,7 +70,7 @@ experience:
     dates: Nov 2026 - Present
     url: https://www.terradepth.com/
     logo: /media/img/resume/terradepth.png
-    # location: { label: 'City, ST', center: [lng, lat] }
+    location: { label: 'Panama City Beach, FL', center: [-85.8055, 30.1766] }
     bullets:
       - >-
         Collaborate across engineering teams on software development and AI/ML
@@ -215,3 +244,13 @@ experience:
         coordination with Quality Assurance and Web Developers to deliver various
         product offerings
       - Led an analyst team to streamline testing processes
+
+  - role: Engineering Missionary
+    org: 'Villages of Hope: Africa Society'
+    dates: Feb 2012 - May 2012
+    url: https://vohafrica.com/
+    logo: /media/img/resume/vohafrica.png
+    location: { label: 'Mongu, Zambia', center: [23.1279, -15.2486] }
+    bullets:
+      - Coordinated and completed engineering maintenance, including water, electrical, and design work
+      - Organized trip logistics, daily schedules, youth soccer events, and cell groups

@@ -1,19 +1,23 @@
 # "Who" page. Paragraphs support inline Markdown: **bold**, *italic*, [links](/projects)
 photo: /media/img/andrew_pittman.jpg
 photo_caption: Andrew Pittman
+# Shown beneath your name (site.yml) at the top of the page, separated by dots
+tagline:
+  - Principal Software Engineer
+  - AIML Certified
+  - Geospatial Visualization Enthusiast
+  - Certified Usability Architect
 paragraphs:
   - >-
-    I'm a Principal Software Engineer with 15 years of experience building and
-    modernizing data-intensive, geospatially enriched applications for government and
-    commercial customers. My work centers on interactive visualization, geospatial data
-    pipelines, and automation, and has consistently increased analyst productivity by
-    orders of magnitude. I currently serve as a Lead Principal Software Engineer at
-    Terradepth, integrating AI/ML into software that processes subsea data.
+    I have 15 years of experience building and modernizing data-intensive, geospatial
+    applications for government and commercial customers. My work centers on interactive
+    visualization, geospatial data pipelines, and automation that make complex data faster
+    to explore and easier to act on. For the analysts I have supported, that has often
+    meant productivity gains of orders of magnitude.
   - >-
-    My background spans web and mobile application development, interactive mapping,
-    GIS scripting, spatial analysis, and geodatabase design, with deep expertise in
-    Python and modern JavaScript frameworks and a growing focus on AI/ML-enabled
-    analytics. I hold a B.S. in Industrial and Systems Engineering from Virginia Tech
-    and an M.S. in Geospatial Full Stack Software Development from the University of
-    Wisconsin–Madison, and I'm a Certified Usability Analyst. My [resume](/resume) and
-    [projects](/projects) cover my experience in more detail.
+    My background spans web and mobile development, interactive mapping, GIS scripting,
+    spatial analysis, and geodatabase design, primarily in Python and modern JavaScript
+    frameworks. I hold an M.S. in Geospatial Full Stack Software Development from the
+    University of Wisconsin-Madison and a B.S. in Industrial and Systems Engineering from
+    Virginia Tech. My [resume](/resume) and [projects](/projects) cover my experience in
+    more detail.

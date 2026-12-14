@@ -44,5 +44,5 @@ contact:
   - { type: email,    label: 'Email',    url: 'mailto:andrew@pittman.dev?cc=adp6729@gmail.com&subject=Reaching%20out' }
   - { type: phone,    label: 'Phone',    url: 'tel:+17033503056' }
   - { type: github,   label: 'GitHub',   url: 'https://github.com/dro0o/' }
-  - { type: linkedin, label: 'LinkedIn', url: 'https://www.linkedin.com/in/andrew-pittman-a1618922/' }
+  - { type: linkedin, label: 'LinkedIn', url: 'https://www.linkedin.com/in/pittmandev/' }
   - { type: youtube,  label: 'YouTube',  url: 'https://www.youtube.com/channel/UCczjBQ50B48hC6lNxjONsrQ' }

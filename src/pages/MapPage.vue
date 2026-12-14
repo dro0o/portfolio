@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import content from '../content/index.js'
 import { createMap, maplibregl, point, collection, along, reducedMotion, webglSupported } from '../lib/map.js'
+import { formatted } from '../lib/dates.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +26,7 @@ const projectPts = projects.filter((p) => p.location).map((p) =>
   point(p.location.center, { kind: 'project', id: p.id, title: p.title, label: p.location.label }))
 const careerItems = [
   ...resume.education.map((e) => ({ title: e.degree, org: e.school, when: e.detail, y: year(e.detail), loc: e.location })),
-  ...resume.experience.map((x) => ({ title: x.role, org: x.org, when: x.dates, y: year(x.dates), loc: x.location })),
+  ...resume.experience.map((x) => ({ title: x.role, org: x.org, when: formatted(x.dates), y: year(x.dates), loc: x.location })),
 ].filter((c) => c.loc).sort((a, b) => a.y - b.y)
 const careerPts = careerItems.map((c, i) =>
   point(c.loc.center, { kind: 'career', id: `career-${i}`, title: c.title, org: c.org, when: c.when, label: c.loc.label }))
