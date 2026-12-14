@@ -1,6 +1,6 @@
 <script setup>
 import HeroMap from '../components/HeroMap.vue'
-import content from '../content/index.js'
+import content from '../../content/index.js'
 const { hero } = content.site
 </script>
 

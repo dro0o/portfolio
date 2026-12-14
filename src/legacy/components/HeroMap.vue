@@ -1,7 +1,7 @@
 <script setup>
 // Slowly animated map behind the landing title. Camera stops come from content/site.yml.
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { createMap, reducedMotion, webglSupported } from '../lib/map.js'
+import { createMap, reducedMotion, webglSupported } from '../../lib/map.js'
 
 const props = defineProps({ stops: { type: Array, required: true }, secondsPerStop: { type: Number, default: 14 } })
 const el = ref(null)

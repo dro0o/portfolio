@@ -1,0 +1,77 @@
+# Photo journeys pipeline
+
+Turns the Apple Photos library on this Mac into **metadata-only** journey arcs for the globe.
+No photo, thumbnail or file name ever leaves the Mac. The output follows the deck.gl globe
+flight example: consecutive places become arcs `{time1, time2, lon1, lat1, alt1, lon2, lat2, alt2}`,
+with photo 1 as the start and photo 2 as the stop.
+
+## What gets published
+
+| Rule | Where it's set |
+|---|---|
+| Photos inside the home box are moved to the stand-in (William "Bill" Hughes Park) | `config.local.toml` (git-ignored) |
+| Only photos at least 90 days old | `buffer_days` |
+| Coordinates rounded to 2 decimals (~1 km) | `coord_decimals` |
+| Shared-album, hidden and deleted photos are skipped | always |
+| Stops within 25 km merge; no arcs shorter than 25 km | `merge_km`, `min_arc_km` |
+
+Output, one file per year, in `public/data/journeys/`:
+
+- `index.json`: `{ version, buffer_days, years: { "2025": { file, arcs, stops, photos, months[12], final } } }`
+- `2025.json`: `{ arcs: [...], stops: [...] }`. Times are seconds since Jan 1 (UTC) of that year.
+
+A year is **final** once Jan 1 of the next year plus the buffer has passed. Final files are never
+rewritten unless you ask (`--rebuild 2025`), and CI rejects changes to them unless the PR sets
+`ALLOW_REBUILD=2025`.
+
+## One-time setup (Mac)
+
+```bash
+brew install uv gh            # if missing
+gh auth login                 # used by --publish to open the PR
+cd scripts/photos
+cp config.example.toml config.local.toml   # then enter the real mask box and stand-in
+uv sync --extra mac           # Python 3.11+ venv with osxphotos
+```
+
+**Full Disk Access:** System Settings → Privacy & Security → Full Disk Access → add the
+`uv` binary (`which uv`) and your terminal. Without it the Photos library can't be read.
+
+**CI secret:** paste the contents of `config.local.toml` into a GitHub Actions secret named
+`PHOTO_PRIVACY_TOML`. CI uses it only to check that nothing inside the box was published.
+
+## Run
+
+```bash
+uv run --extra mac photos_to_arcs.py                 # write public/data/journeys/
+uv run --extra mac photos_to_arcs.py --publish       # ...then branch, commit, push, open a PR to develop
+uv run --extra mac photos_to_arcs.py --rebuild 2024  # rewrite a final year on purpose
+uv run privacy_check.py --dir ../../public/data/journeys --config config.local.toml
+```
+
+Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`.
+
+## Weekly schedule (launchd)
+
+```bash
+sed "s#__REPO__#$HOME/projects/portfolio#g" com.pittman.portfolio-photos.plist \
+  > ~/Library/LaunchAgents/com.pittman.portfolio-photos.plist
+launchctl load ~/Library/LaunchAgents/com.pittman.portfolio-photos.plist
+launchctl start com.pittman.portfolio-photos     # run once now
+tail -f /tmp/portfolio-photos.log
+```
+
+It runs Sundays at 10:17 with `--publish`, so new journeys arrive as a pull request you review
+and merge. Unload with `launchctl unload` on the same path.
+
+## Developing without the real library
+
+`fixtures/` holds 128 synthetic photos around a fake home near Denver:
+
+```bash
+uv run --python 3.12 --no-project python photos_to_arcs.py \
+  --input-json fixtures/sample_photos.json --config fixtures/sample_config.toml --now 2026-12-14
+```
+
+That writes to `public/data/journeys-dev/` (git-ignored). Point the site at it with
+`VITE_JOURNEYS_BASE=/data/journeys-dev` in `.env.local`.

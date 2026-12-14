@@ -3,9 +3,9 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
-import content from '../content/index.js'
-import { createMap, maplibregl, point, collection, along, reducedMotion, webglSupported } from '../lib/map.js'
-import { formatted } from '../lib/dates.js'
+import content from '../../content/index.js'
+import { createMap, maplibregl, point, collection, along, reducedMotion, webglSupported } from '../../lib/map.js'
+import { formatted } from '../../lib/dates.js'
 
 const route = useRoute()
 const router = useRouter()

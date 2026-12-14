@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Weekly photo-journey update. Install: see scripts/photos/README.md. Replace __REPO__ with the repo's full path. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.pittman.portfolio-photos</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string><string>-lc</string>
+    <string>cd "__REPO__/scripts/photos" &amp;&amp; uv run --extra mac photos_to_arcs.py --publish</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Weekday</key><integer>0</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>17</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/portfolio-photos.log</string>
+  <key>StandardErrorPath</key><string>/tmp/portfolio-photos.log</string>
+</dict>
+</plist>

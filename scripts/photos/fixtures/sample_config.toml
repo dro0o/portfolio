@@ -1,0 +1,11 @@
+# Test-only config for fixtures/sample_photos.json. The mask box is a FAKE home near Denver.
+buffer_days = 90
+coord_decimals = 2
+merge_km = 25
+min_arc_km = 25
+out_dir = "../../public/data/journeys-dev"
+
+[[mask]]
+name = "fixture-home"
+box = [39.60, -105.20, 39.80, -104.90]
+stand_in = { lat = 39.7392, lon = -104.9903, alt = 1609, place = "Denver, CO" }

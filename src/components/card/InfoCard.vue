@@ -1,0 +1,61 @@
+<script setup>
+// The floating card: About, Projects and Resume. On phones it becomes a bottom sheet.
+import { ref, watch } from 'vue'
+import content from '../../content/index.js'
+import { ui } from '../../state/ui.js'
+import AboutPanel from './AboutPanel.vue'
+import ProjectsPanel from './ProjectsPanel.vue'
+import ResumePanel from './ResumePanel.vue'
+
+const { site } = content
+const tabs = [
+  { key: 'about', label: 'About', icon: 'mdi-fingerprint' },
+  { key: 'projects', label: 'Projects', icon: 'mdi-fire' },
+  { key: 'resume', label: 'Resume', icon: 'mdi-cellphone-cog' },
+]
+const scroller = ref(null)
+watch(() => ui.tab, () => { if (scroller.value) scroller.value.scrollTop = 0 })
+function pick(key) { ui.tab = key; ui.sheetOpen = true }
+</script>
+
+<template>
+  <aside class="card" :class="{ open: ui.sheetOpen }" aria-label="About, projects and resume">
+    <button class="grip" :aria-label="ui.sheetOpen ? 'Collapse' : 'Expand'" @click="ui.sheetOpen = !ui.sheetOpen"><span /></button>
+    <header class="top">
+      <img v-if="site.logo" :src="site.logo" alt="" class="logo" />
+      <nav class="tabs" role="tablist">
+        <button v-for="t in tabs" :key="t.key" role="tab" :aria-selected="ui.tab === t.key" class="tab" :class="{ on: ui.tab === t.key }" @click="pick(t.key)">
+          <v-icon :icon="t.icon" size="16" /> {{ t.label }}
+        </button>
+      </nav>
+    </header>
+    <div ref="scroller" class="scroll" role="tabpanel">
+      <AboutPanel v-if="ui.tab === 'about'" />
+      <ProjectsPanel v-else-if="ui.tab === 'projects'" />
+      <ResumePanel v-else />
+    </div>
+  </aside>
+</template>
+
+<style scoped>
+.card { position: fixed; z-index: 7; top: 16px; left: 16px; bottom: 16px; width: 420px; display: flex; flex-direction: column;
+  background: rgba(10, 14, 24, .8); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(0,0,0,.45); color: #fff; overflow: hidden; }
+.top { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.logo { height: 30px; }
+.tabs { display: flex; gap: 4px; margin-left: auto; }
+.tab { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 16px; font-size: 13px; color: rgba(255,255,255,.75); }
+.tab:hover { color: #fff; background: rgba(255,255,255,.07); }
+.tab.on { background: var(--brand-gradient); color: #fff; }
+.scroll { flex: 1; overflow-y: auto; padding: 14px 16px 18px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.grip { display: none; }
+@media (max-width: 760px) {
+  .card { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 38vh; border-radius: 16px 16px 0 0; transition: height .3s ease; }
+  .card.open { height: 82vh; }
+  .grip { display: block; padding: 8px 0 0; }
+  .grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); margin: 0 auto; }
+  .top { padding-top: 6px; }
+  .logo { height: 24px; }
+  .tab { padding: 6px 9px; }
+}
+</style>

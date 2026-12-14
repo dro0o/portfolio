@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useDisplay } from 'vuetify'
-import content from '../content/index.js'
+import content from '../../content/index.js'
 
 defineProps({ solid: Boolean })
 const { site } = content

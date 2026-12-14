@@ -5,3 +5,10 @@ dist/
 # raw photos you run through `npm run photos` stay out of git
 photos-in/
 .photo-privacy.json
+# photo pipeline: private config, local env, dev-only sample output
+scripts/photos/config.local.toml
+scripts/photos/.venv/
+scripts/photos/uv.lock
+__pycache__/
+public/data/journeys-dev/
+.env*.local

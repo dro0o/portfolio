@@ -1,0 +1,23 @@
+# Copy to config.local.toml (git-ignored) and fill in. Never commit real mask boxes.
+
+# Which photos to read. Empty list = every photo in the library that has a location.
+albums = []
+# Skip photos in shared iCloud albums: they may be other people's photos and locations.
+skip_shared = true
+
+# Privacy
+buffer_days = 90        # only photos older than this are published; a year is final once it is fully past the buffer
+coord_decimals = 2      # ~1.1 km; published coordinates are rounded to this many decimals
+
+# Shaping the data
+merge_km = 25           # consecutive photos within this distance of the current stop merge into it
+min_arc_km = 25         # moves shorter than this don't produce an arc
+
+out_dir = "../../public/data/journeys"
+
+# Any photo inside a mask box is moved to its stand-in, so trips still start and end somewhere believable.
+# box = [south, west, north, east]
+[[mask]]
+name = "home"
+box = [0.0, 0.0, 0.0, 0.0]
+stand_in = { lat = 0.0, lon = 0.0, alt = 0.0, place = "City, ST" }

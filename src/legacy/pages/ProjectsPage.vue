@@ -1,6 +1,6 @@
 <script setup>
 import ProjectCard from '../components/ProjectCard.vue'
-import content from '../content/index.js'
+import content from '../../content/index.js'
 const { projects } = content
 </script>
 

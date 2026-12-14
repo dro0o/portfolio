@@ -1,18 +1,23 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Resume. Newest first within each section.
 # location (optional) puts an entry on the career map: { label, center: [lng, lat] }
+# remote: true draws it as a hollow pin at the organization's location (not where you were)
+# dates (education) feed the timeline lanes, same format as experience
 # Entries without a location simply don't appear on the map.
 # ─────────────────────────────────────────────────────────────────────────────
 education:
   - degree: M.Sc. GIS & Web Map Programming
     school: University of Wisconsin at Madison
     detail: May 2020, 4.0 GPA
+    dates: 2017 - May 2020
+    remote: true
     url: https://www.wisc.edu/
     logo: /media/img/resume/uw.png
     location: { label: 'Madison, WI', center: [-89.4125, 43.0766] }
   - degree: B.Sc. Industrial Systems Engineering
     school: Virginia Polytechnic Institute and State University
     detail: Blacksburg, VA, December 2011
+    dates: 2007 - Dec 2011
     url: https://www.vt.edu/
     logo: /media/img/resume/vt.png
     location: { label: 'Blacksburg, VA', center: [-80.4234, 37.2284] }
@@ -68,6 +73,7 @@ experience:
   - role: Lead Principal Software Engineer
     org: Terradepth
     dates: Nov 2026 - Present
+    remote: true
     url: https://www.terradepth.com/
     logo: /media/img/resume/terradepth.png
     location: { label: 'Panama City Beach, FL', center: [-85.8055, 30.1766] }
@@ -105,6 +111,7 @@ experience:
   - role: Principal Software Engineer
     org: Bluechip Technologies, LLC
     dates: Jul 2020 - Mar 2026
+    remote: true
     url: http://www.bluechip.tech/
     logo: /media/img/resume/bluechip.png
     location: { label: 'Herndon, VA', center: [-77.3861, 38.9696] }

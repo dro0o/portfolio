@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""
+Turn Apple Photos location metadata into privacy-screened arc data for the portfolio globe.
+
+Only metadata is published (time, coarse location, place name, photo counts): never a photo.
+
+    uv run photos_to_arcs.py                      # read the Photos library (macOS), update non-final years
+    uv run photos_to_arcs.py --input-json f.json  # read photos from a JSON file instead (tests, other sources)
+    uv run photos_to_arcs.py --rebuild 2019       # deliberately rewrite a final year
+    uv run photos_to_arcs.py --publish            # also commit to a branch and open a pull request
+
+Output (out_dir in the config), shaped like the deck.gl flight example:
+    index.json   years -> monthly photo counts, arc/stop counts, final flag
+    <year>.json  arcs:  trip, time1, time2 (seconds since Jan 1 of that year, UTC), lon1, lat1, alt1,
+                        lon2, lat2, alt2, place1, place2, km, photos
+                 stops: trip, time, lon, lat, alt, place, photos
+
+Privacy, in order:
+    1. photos newer than buffer_days are ignored
+    2. shared-album photos are skipped (they may be other people's)
+    3. any photo inside a mask box takes its stand-in's location and place name
+    4. nearby consecutive photos merge into one stop (merge_km); short moves make no arc (min_arc_km)
+    5. coordinates are rounded to coord_decimals
+A year is final once all of it is older than the buffer; final years are never rewritten without --rebuild.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+UTC = dt.timezone.utc
+FORMAT_VERSION = 1
+
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+@dataclass
+class Photo:
+    when: dt.datetime  # UTC
+    lat: float
+    lon: float
+    alt: float | None = None
+    place: str = ""
+
+
+@dataclass
+class Stop:
+    first: dt.datetime
+    last: dt.datetime
+    lat: float
+    lon: float
+    alt: float | None
+    place: str
+    photos: int = 1
+    masked: bool = False
+    trip: str = ""
+    _lat_sum: float = field(default=0.0, repr=False)
+    _lon_sum: float = field(default=0.0, repr=False)
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = math.radians
+    a = math.sin(r(lat2 - lat1) / 2) ** 2 + math.cos(r(lat1)) * math.cos(r(lat2)) * math.sin(r(lon2 - lon1) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(a))
+
+
+def in_box(lat: float, lon: float, box: list[float]) -> bool:
+    south, west, north, east = box
+    return south <= lat <= north and west <= lon <= east
+
+
+# ── Config ────────────────────────────────────────────────────────────────────
+def load_config(path: Path | None) -> dict:
+    text = os.environ.get("PHOTO_PRIVACY_TOML")  # CI passes the private config as a secret
+    if path is None and text is None:
+        path = HERE / "config.local.toml"
+    if path is not None:
+        if not path.exists():
+            sys.exit(f"Config not found: {path}\nCopy config.example.toml to config.local.toml and fill it in.")
+        text = path.read_text()
+    cfg = tomllib.loads(text)
+    cfg.setdefault("albums", [])
+    cfg.setdefault("skip_shared", True)
+    cfg.setdefault("buffer_days", 90)
+    cfg.setdefault("coord_decimals", 2)
+    cfg.setdefault("merge_km", 25.0)
+    cfg.setdefault("min_arc_km", 25.0)
+    cfg.setdefault("out_dir", "../../public/data/journeys")
+    cfg.setdefault("mask", [])
+    for m in cfg["mask"]:
+        box = m.get("box")
+        if not box or len(box) != 4 or not (box[0] < box[2] and box[1] < box[3]):
+            sys.exit(f"mask '{m.get('name')}': box must be [south, west, north, east]")
+        if "stand_in" not in m:
+            sys.exit(f"mask '{m.get('name')}': stand_in is required")
+    return cfg
+
+
+# ── Sources ───────────────────────────────────────────────────────────────────
+def _place_from_names(names) -> str:
+    """Build 'City, ST' or 'City, Country' from osxphotos PlaceNames (fields are lists)."""
+    def first(attr):
+        v = getattr(names, attr, None)
+        return (v[0] if isinstance(v, (list, tuple)) and v else v) or ""
+    city = first("city") or first("sub_administrative_area") or first("area_of_interest")
+    region = first("state_province")
+    country = first("country")
+    tail = region if country in ("United States", "United States of America", "USA") and region else country
+    return ", ".join(p for p in (city, tail) if p)
+
+
+def read_photos_library(cfg: dict) -> list[Photo]:
+    try:
+        import osxphotos  # type: ignore
+    except ImportError:
+        sys.exit("osxphotos is not installed. On macOS run:  uv sync --extra mac")
+    db = osxphotos.PhotosDB()
+    found = db.photos(albums=cfg["albums"]) if cfg["albums"] else db.photos()
+    out: list[Photo] = []
+    for p in found:
+        if getattr(p, "hidden", False) or getattr(p, "intrash", False):
+            continue
+        if cfg["skip_shared"] and getattr(p, "shared", False):
+            continue
+        lat, lon = getattr(p, "latitude", None), getattr(p, "longitude", None)
+        if lat is None or lon is None or p.date is None:
+            continue
+        alt = getattr(getattr(p, "exif_info", None), "altitude", None)
+        place = getattr(p, "place", None)
+        out.append(Photo(when=p.date.astimezone(UTC), lat=float(lat), lon=float(lon),
+                         alt=float(alt) if isinstance(alt, (int, float)) else None,
+                         place=_place_from_names(getattr(place, "names", None)) if place else ""))
+    return out
+
+
+def read_json(path: Path) -> list[Photo]:
+    """A list of {date, latitude, longitude, altitude?, place?}; `osxphotos query --json` output also works."""
+    rows = json.loads(path.read_text())
+    out: list[Photo] = []
+    for r in rows:
+        lat, lon, when = r.get("latitude"), r.get("longitude"), r.get("date")
+        if lat is None or lon is None or not when:
+            continue
+        if r.get("shared"):
+            continue
+        place = r.get("place") or ""
+        if isinstance(place, dict):  # osxphotos JSON: place.name is the full name; keep its first parts
+            place = ", ".join((place.get("name") or "").split(", ")[:2])
+        d = dt.datetime.fromisoformat(str(when).replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=UTC)
+        out.append(Photo(when=d.astimezone(UTC), lat=float(lat), lon=float(lon),
+                         alt=r.get("altitude"), place=str(place)))
+    return out
+
+
+# ── Transform ─────────────────────────────────────────────────────────────────
+def apply_masks(photos: list[Photo], masks: list[dict]) -> tuple[list[Photo], set[int]]:
+    masked: set[int] = set()
+    for i, p in enumerate(photos):
+        for m in masks:
+            if in_box(p.lat, p.lon, m["box"]):
+                s = m["stand_in"]
+                p.lat, p.lon, p.alt, p.place = s["lat"], s["lon"], s.get("alt"), s.get("place", "")
+                masked.add(i)
+                break
+    return photos, masked
+
+
+def build_stops(photos: list[Photo], masked: set[int], merge_km: float) -> list[Stop]:
+    stops: list[Stop] = []
+    for i, p in enumerate(photos):
+        cur = stops[-1] if stops else None
+        is_masked = i in masked
+        if cur and not (cur.masked or is_masked) and haversine_km(cur.lat, cur.lon, p.lat, p.lon) <= merge_km:
+            cur.photos += 1
+            cur.last = p.when
+            cur._lat_sum += p.lat
+            cur._lon_sum += p.lon
+            cur.lat, cur.lon = cur._lat_sum / cur.photos, cur._lon_sum / cur.photos
+            if not cur.place and p.place:
+                cur.place = p.place
+        elif cur and cur.masked and is_masked:
+            # stand-in stops never move: they just absorb more photos
+            cur.photos += 1
+            cur.last = p.when
+        else:
+            stops.append(Stop(first=p.when, last=p.when, lat=p.lat, lon=p.lon, alt=p.alt, place=p.place,
+                              masked=is_masked, _lat_sum=p.lat, _lon_sum=p.lon))
+    return stops
+
+
+def assign_trips(stops: list[Stop]) -> None:
+    """A trip runs from one stand-in (home) stop to the next; named by the month it starts."""
+    counts: dict[str, int] = {}
+    trip = ""
+    for s in stops:
+        if s.masked or not trip:
+            key = s.first.strftime("%Y-%m")
+            counts[key] = counts.get(key, 0) + 1
+            trip = f"{key}-{counts[key]}"
+        s.trip = trip
+
+
+def year_epoch(year: int) -> dt.datetime:
+    return dt.datetime(year, 1, 1, tzinfo=UTC)
+
+
+def rnd(v: float | None, n: int):
+    return None if v is None else round(v, n)
+
+
+def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
+    n = cfg["coord_decimals"]
+    years: dict[int, dict] = {}
+
+    def year_of(t: dt.datetime) -> dict:
+        y = t.year
+        if y not in years:
+            years[y] = {"arcs": [], "stops": [], "months": [0] * 12}
+        return years[y]
+
+    for s in stops:
+        y = year_of(s.first)
+        y["stops"].append({"trip": s.trip, "time": int((s.first - year_epoch(s.first.year)).total_seconds()),
+                           "lon": rnd(s.lon, n), "lat": rnd(s.lat, n), "alt": rnd(s.alt, 0), "place": s.place,
+                           "photos": s.photos})
+        y["months"][s.first.month - 1] += s.photos
+    for a, b in zip(stops, stops[1:]):
+        km = haversine_km(a.lat, a.lon, b.lat, b.lon)
+        if km < cfg["min_arc_km"]:
+            continue
+        epoch = year_epoch(a.last.year)  # an arc belongs to the year it departs
+        year_of(a.last)["arcs"].append({
+            "trip": b.trip,
+            "time1": int((a.last - epoch).total_seconds()), "time2": int((b.first - epoch).total_seconds()),
+            "lon1": rnd(a.lon, n), "lat1": rnd(a.lat, n), "alt1": rnd(a.alt, 0),
+            "lon2": rnd(b.lon, n), "lat2": rnd(b.lat, n), "alt2": rnd(b.alt, 0),
+            "place1": a.place, "place2": b.place, "km": round(km), "photos": b.photos,
+        })
+    return years
+
+
+def is_final(year: int, now: dt.datetime, buffer_days: int) -> bool:
+    return year_epoch(year + 1) + dt.timedelta(days=buffer_days) <= now
+
+
+# ── Output ────────────────────────────────────────────────────────────────────
+def dump(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=False) + "\n"
+
+
+def write_output(years: dict[int, dict], out_dir: Path, cfg: dict, now: dt.datetime, rebuild: set[int]) -> list[str]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    idx_path = out_dir / "index.json"
+    old = json.loads(idx_path.read_text()) if idx_path.exists() else {"years": {}}
+    index_years = dict(old.get("years", {}))
+    changed: list[str] = []
+    for y in sorted(years):
+        key = str(y)
+        prev = index_years.get(key)
+        if prev and prev.get("final") and y not in rebuild:
+            continue  # final years are frozen
+        data = years[y]
+        body = {"version": FORMAT_VERSION, "year": y, "epoch": year_epoch(y).isoformat().replace("+00:00", "Z"),
+                "arcs": data["arcs"], "stops": data["stops"]}
+        text = dump(body)
+        path = out_dir / f"{y}.json"
+        if not path.exists() or path.read_text() != text:
+            path.write_text(text)
+            changed.append(path.name)
+        index_years[key] = {"file": f"{y}.json", "arcs": len(data["arcs"]), "stops": len(data["stops"]),
+                            "photos": sum(data["months"]), "months": data["months"],
+                            "final": is_final(y, now, cfg["buffer_days"])}
+    index = {"version": FORMAT_VERSION, "buffer_days": cfg["buffer_days"],
+             "years": dict(sorted(index_years.items()))}
+    text = dump(index)
+    if not idx_path.exists() or idx_path.read_text() != text:
+        idx_path.write_text(text)
+        changed.append("index.json")
+    return changed
+
+
+# ── Publish: commit on a branch in a separate worktree and open a PR ─────────
+def publish(out_dir: Path, changed: list[str], base: str) -> None:
+    if not changed:
+        print("Nothing changed; no pull request.")
+        return
+    repo = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=HERE, text=True).strip())
+    rel = out_dir.resolve().relative_to(repo)
+    branch = "photos/update-" + dt.datetime.now().strftime("%Y%m%d-%H%M")
+    run = lambda *a, cwd=repo: subprocess.run(a, cwd=cwd, check=True)  # noqa: E731
+    run("git", "fetch", "origin", base)
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = Path(tmp) / "wt"
+        run("git", "worktree", "add", "-b", branch, str(wt), f"origin/{base}")
+        try:
+            (wt / rel).mkdir(parents=True, exist_ok=True)
+            for name in changed:
+                (wt / rel / name).write_text((out_dir / name).read_text())
+            run("git", "add", str(rel), cwd=wt)
+            run("git", "commit", "-m", f"Update photo journeys ({', '.join(changed)})", cwd=wt)
+            run("git", "push", "-u", "origin", branch, cwd=wt)
+            run("gh", "pr", "create", "--base", base, "--head", branch, "--title", "Update photo journeys",
+                "--body", "Automated update from photos_to_arcs.py. Privacy screen applied; CI re-checks it.", cwd=wt)
+        finally:
+            run("git", "worktree", "remove", "--force", str(wt))
+
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", type=Path, help="default: config.local.toml next to this script")
+    ap.add_argument("--input-json", type=Path, help="read photos from JSON instead of the Photos library")
+    ap.add_argument("--out", type=Path, help="override out_dir from the config")
+    ap.add_argument("--rebuild", type=int, action="append", default=[], metavar="YEAR", help="rewrite a final year")
+    ap.add_argument("--now", help="pretend it is this ISO date (testing)")
+    ap.add_argument("--publish", action="store_true", help="commit to a new branch and open a PR (needs gh)")
+    ap.add_argument("--base", default="develop", help="branch the PR targets (default: develop)")
+    args = ap.parse_args(argv)
+
+    cfg = load_config(args.config)
+    now = dt.datetime.fromisoformat(args.now).replace(tzinfo=UTC) if args.now else dt.datetime.now(UTC)
+    cutoff = now - dt.timedelta(days=cfg["buffer_days"])
+    out_dir = (args.out or (HERE / cfg["out_dir"])).resolve()
+
+    photos = read_json(args.input_json) if args.input_json else read_photos_library(cfg)
+    total = len(photos)
+    photos = sorted((p for p in photos if p.when <= cutoff), key=lambda p: p.when)
+    photos, masked = apply_masks(photos, cfg["mask"])
+    stops = build_stops(photos, masked, cfg["merge_km"])
+    assign_trips(stops)
+    years = shape(stops, cfg)
+    changed = write_output(years, out_dir, cfg, now, set(args.rebuild))
+
+    arcs = sum(len(y["arcs"]) for y in years.values())
+    print(f"{total} photos with location, {len(photos)} older than {cfg['buffer_days']} days "
+          f"({len(masked)} masked) -> {len(stops)} stops, {arcs} arcs across {len(years)} years")
+    print("changed: " + (", ".join(changed) if changed else "nothing"))
+    if args.publish:
+        publish(out_dir, changed, args.base)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

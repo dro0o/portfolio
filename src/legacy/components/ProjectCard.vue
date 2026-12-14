@@ -1,6 +1,6 @@
 <script setup>
-import LoopVideo from './LoopVideo.vue'
-import content from '../content/index.js'
+import LoopVideo from '../../components/LoopVideo.vue'
+import content from '../../content/index.js'
 
 const props = defineProps({ project: { type: Object, required: true } })
 const { tech, site } = content

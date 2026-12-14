@@ -1,0 +1,898 @@
+[
+ {
+  "date": "2019-09-01T00:00:00Z",
+  "latitude": 39.68416288538425,
+  "longitude": -105.07381003794616,
+  "altitude": 119,
+  "place": "Home"
+ },
+ {
+  "date": "2019-09-01T03:00:00Z",
+  "latitude": 39.679298336248145,
+  "longitude": -105.07600909425922,
+  "altitude": 120,
+  "place": "Home"
+ },
+ {
+  "date": "2019-09-01T06:00:00Z",
+  "latitude": 39.72507730258527,
+  "longitude": -105.03197285891025,
+  "altitude": 230,
+  "place": "Home"
+ },
+ {
+  "date": "2019-09-01T09:00:00Z",
+  "latitude": 39.68331569054142,
+  "longitude": -105.04779919950951,
+  "altitude": 83,
+  "place": "Home"
+ },
+ {
+  "date": "2019-09-03T00:00:00Z",
+  "latitude": 37.78961230074146,
+  "longitude": -122.4342968252833,
+  "altitude": 283,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-03T03:00:00Z",
+  "latitude": 37.74153838090402,
+  "longitude": -122.41155868151486,
+  "altitude": 78,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-03T06:00:00Z",
+  "latitude": 37.75630486526792,
+  "longitude": -122.44011090443588,
+  "altitude": 87,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-03T09:00:00Z",
+  "latitude": 37.792039299189405,
+  "longitude": -122.39234462222994,
+  "altitude": 255,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-03T12:00:00Z",
+  "latitude": 37.76234358567896,
+  "longitude": -122.39931264641619,
+  "altitude": 101,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-03T15:00:00Z",
+  "latitude": 37.76327591099111,
+  "longitude": -122.43506758756439,
+  "altitude": 74,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-03T18:00:00Z",
+  "latitude": 37.756799855719215,
+  "longitude": -122.39332533258144,
+  "altitude": 245,
+  "place": "San Francisco, CA"
+ },
+ {
+  "date": "2019-09-07T00:00:00Z",
+  "latitude": 41.85043268005947,
+  "longitude": -87.64248349983735,
+  "altitude": 211,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T03:00:00Z",
+  "latitude": 41.868705731413385,
+  "longitude": -87.6140875319354,
+  "altitude": 59,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T06:00:00Z",
+  "latitude": 41.87542386469197,
+  "longitude": -87.64270778577132,
+  "altitude": 135,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T09:00:00Z",
+  "latitude": 41.86399351148536,
+  "longitude": -87.64442069121633,
+  "altitude": 239,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T12:00:00Z",
+  "latitude": 41.85486452760383,
+  "longitude": -87.63223981546177,
+  "altitude": 299,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T15:00:00Z",
+  "latitude": 41.881132325173006,
+  "longitude": -87.62112011500989,
+  "altitude": 210,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T18:00:00Z",
+  "latitude": 41.858703765569906,
+  "longitude": -87.61957327133615,
+  "altitude": 20,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-07T21:00:00Z",
+  "latitude": 41.90481190914035,
+  "longitude": -87.62189885364502,
+  "altitude": 132,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-08T00:00:00Z",
+  "latitude": 41.8610222189229,
+  "longitude": -87.63384453993427,
+  "altitude": 177,
+  "place": "Chicago, IL"
+ },
+ {
+  "date": "2019-09-11T00:00:00Z",
+  "latitude": 64.13192273195281,
+  "longitude": -21.95058794717447,
+  "altitude": 252,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T03:00:00Z",
+  "latitude": 64.1624897492955,
+  "longitude": -21.95335127259858,
+  "altitude": 175,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T06:00:00Z",
+  "latitude": 64.17172594274764,
+  "longitude": -21.962671275884926,
+  "altitude": 280,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T09:00:00Z",
+  "latitude": 64.13745545526997,
+  "longitude": -21.9684594352352,
+  "altitude": 107,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T12:00:00Z",
+  "latitude": 64.12495662028905,
+  "longitude": -21.912131517549724,
+  "altitude": 86,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T15:00:00Z",
+  "latitude": 64.16051279349321,
+  "longitude": -21.950372670433737,
+  "altitude": 97,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T18:00:00Z",
+  "latitude": 64.13930056719452,
+  "longitude": -21.96082542235766,
+  "altitude": 196,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-11T21:00:00Z",
+  "latitude": 64.1716823853299,
+  "longitude": -21.917829607894788,
+  "altitude": 204,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-12T00:00:00Z",
+  "latitude": 64.12466537727121,
+  "longitude": -21.932936221424605,
+  "altitude": 268,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-12T03:00:00Z",
+  "latitude": 64.1375197199597,
+  "longitude": -21.95499715758191,
+  "altitude": 180,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-12T06:00:00Z",
+  "latitude": 64.12953427955418,
+  "longitude": -21.93561459630308,
+  "altitude": 109,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-12T09:00:00Z",
+  "latitude": 64.14728712000083,
+  "longitude": -21.94808855051529,
+  "altitude": 241,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-12T12:00:00Z",
+  "latitude": 64.17983111573324,
+  "longitude": -21.93571265469621,
+  "altitude": 132,
+  "place": "Reykjav\u00edk, Iceland"
+ },
+ {
+  "date": "2019-09-13T00:00:00Z",
+  "latitude": 38.744991788361034,
+  "longitude": -9.163182906034885,
+  "altitude": 19,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T03:00:00Z",
+  "latitude": 38.73422728516251,
+  "longitude": -9.134267909820307,
+  "altitude": 291,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T06:00:00Z",
+  "latitude": 38.72639104919473,
+  "longitude": -9.137226197351218,
+  "altitude": 175,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T09:00:00Z",
+  "latitude": 38.709285977332726,
+  "longitude": -9.16786556283134,
+  "altitude": 250,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T12:00:00Z",
+  "latitude": 38.707574444908104,
+  "longitude": -9.110185654725438,
+  "altitude": 195,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T15:00:00Z",
+  "latitude": 38.702015685503675,
+  "longitude": -9.157893635373476,
+  "altitude": 132,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T18:00:00Z",
+  "latitude": 38.7195163195,
+  "longitude": -9.15685630973225,
+  "altitude": 133,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-13T21:00:00Z",
+  "latitude": 38.72884613941132,
+  "longitude": -9.144329784141014,
+  "altitude": 65,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-14T00:00:00Z",
+  "latitude": 38.70126260550245,
+  "longitude": -9.167791641985897,
+  "altitude": 76,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-14T03:00:00Z",
+  "latitude": 38.72154062831762,
+  "longitude": -9.123661064402103,
+  "altitude": 125,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-14T06:00:00Z",
+  "latitude": 38.705701234553025,
+  "longitude": -9.150499155796496,
+  "altitude": 267,
+  "place": "Lisbon, Portugal"
+ },
+ {
+  "date": "2019-09-17T00:00:00Z",
+  "latitude": 39.703920652024536,
+  "longitude": -105.02056575719875,
+  "altitude": 121,
+  "place": "Home"
+ },
+ {
+  "date": "2019-09-17T03:00:00Z",
+  "latitude": 39.724057129466374,
+  "longitude": -105.04076159199883,
+  "altitude": 237,
+  "place": "Home"
+ },
+ {
+  "date": "2019-09-17T06:00:00Z",
+  "latitude": 39.714683577138416,
+  "longitude": -105.05034271863663,
+  "altitude": 28,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-08T00:00:00Z",
+  "latitude": 39.68265527766791,
+  "longitude": -105.02757162634776,
+  "altitude": 270,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-08T03:00:00Z",
+  "latitude": 39.725474642291125,
+  "longitude": -105.05980462493172,
+  "altitude": 197,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-08T06:00:00Z",
+  "latitude": 39.71797027955981,
+  "longitude": -105.04145036474688,
+  "altitude": 244,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-08T09:00:00Z",
+  "latitude": 39.70168143356528,
+  "longitude": -105.04071606868443,
+  "altitude": 206,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-10T00:00:00Z",
+  "latitude": 47.60031183686382,
+  "longitude": -122.33646908851432,
+  "altitude": 149,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T03:00:00Z",
+  "latitude": 47.63151657118101,
+  "longitude": -122.34319514335911,
+  "altitude": 188,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T06:00:00Z",
+  "latitude": 47.59147545399273,
+  "longitude": -122.33631201301561,
+  "altitude": 186,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T09:00:00Z",
+  "latitude": 47.62600921644354,
+  "longitude": -122.34383350655413,
+  "altitude": 257,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T12:00:00Z",
+  "latitude": 47.63220479436245,
+  "longitude": -122.31872883574582,
+  "altitude": 139,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T15:00:00Z",
+  "latitude": 47.60833099622123,
+  "longitude": -122.33577643218898,
+  "altitude": 117,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T18:00:00Z",
+  "latitude": 47.6278807944074,
+  "longitude": -122.34732828486456,
+  "altitude": 47,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-10T21:00:00Z",
+  "latitude": 47.61660054037411,
+  "longitude": -122.34455965677684,
+  "altitude": 119,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-11T00:00:00Z",
+  "latitude": 47.626186162583366,
+  "longitude": -122.33713492324446,
+  "altitude": 67,
+  "place": "Seattle, WA"
+ },
+ {
+  "date": "2023-07-12T00:00:00Z",
+  "latitude": 46.82971408874012,
+  "longitude": -121.75350332394363,
+  "altitude": 246,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T03:00:00Z",
+  "latitude": 46.85374232073437,
+  "longitude": -121.74293975570582,
+  "altitude": 275,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T06:00:00Z",
+  "latitude": 46.84637853996146,
+  "longitude": -121.78526065109632,
+  "altitude": 209,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T09:00:00Z",
+  "latitude": 46.82677498839296,
+  "longitude": -121.75635162359563,
+  "altitude": 77,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T12:00:00Z",
+  "latitude": 46.86644676974659,
+  "longitude": -121.78751742451077,
+  "altitude": 24,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T15:00:00Z",
+  "latitude": 46.87274430119529,
+  "longitude": -121.73569785862689,
+  "altitude": 89,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T18:00:00Z",
+  "latitude": 46.840814757270024,
+  "longitude": -121.78551591958771,
+  "altitude": 288,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-12T21:00:00Z",
+  "latitude": 46.84722618701212,
+  "longitude": -121.7776788375732,
+  "altitude": 293,
+  "place": "Mount Rainier NP"
+ },
+ {
+  "date": "2023-07-15T00:00:00Z",
+  "latitude": 49.29552270016968,
+  "longitude": -123.09867152051646,
+  "altitude": 120,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T03:00:00Z",
+  "latitude": 49.254631655118374,
+  "longitude": -123.09505467625516,
+  "altitude": 240,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T06:00:00Z",
+  "latitude": 49.27195294626615,
+  "longitude": -123.09002486343654,
+  "altitude": 125,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T09:00:00Z",
+  "latitude": 49.292674070049785,
+  "longitude": -123.1233456377386,
+  "altitude": 189,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T12:00:00Z",
+  "latitude": 49.30644295015746,
+  "longitude": -123.11178378389673,
+  "altitude": 279,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T15:00:00Z",
+  "latitude": 49.27872066114357,
+  "longitude": -123.14290965074375,
+  "altitude": 167,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T18:00:00Z",
+  "latitude": 49.27229617664559,
+  "longitude": -123.14023076258167,
+  "altitude": 212,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-15T21:00:00Z",
+  "latitude": 49.26959328807634,
+  "longitude": -123.09841071620349,
+  "altitude": 78,
+  "place": "Vancouver, Canada"
+ },
+ {
+  "date": "2023-07-18T00:00:00Z",
+  "latitude": 39.71263070248159,
+  "longitude": -105.07966627255912,
+  "altitude": 94,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-18T03:00:00Z",
+  "latitude": 39.70269690846391,
+  "longitude": -105.05080959851165,
+  "altitude": 215,
+  "place": "Home"
+ },
+ {
+  "date": "2023-07-18T06:00:00Z",
+  "latitude": 39.699054967251264,
+  "longitude": -105.07545894033281,
+  "altitude": 74,
+  "place": "Home"
+ },
+ {
+  "date": "2025-03-31T00:00:00Z",
+  "latitude": 39.72085420606738,
+  "longitude": -105.05859256600027,
+  "altitude": 230,
+  "place": "Home"
+ },
+ {
+  "date": "2025-03-31T03:00:00Z",
+  "latitude": 39.729148285477144,
+  "longitude": -105.04239796653314,
+  "altitude": 203,
+  "place": "Home"
+ },
+ {
+  "date": "2025-03-31T06:00:00Z",
+  "latitude": 39.706572092879256,
+  "longitude": -105.06120364582058,
+  "altitude": 274,
+  "place": "Home"
+ },
+ {
+  "date": "2025-03-31T09:00:00Z",
+  "latitude": 39.698021754972245,
+  "longitude": -105.02531551216468,
+  "altitude": 92,
+  "place": "Home"
+ },
+ {
+  "date": "2025-04-02T00:00:00Z",
+  "latitude": 35.6972109629694,
+  "longitude": 139.6967799706537,
+  "altitude": 133,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T03:00:00Z",
+  "latitude": 35.658440054022535,
+  "longitude": 139.7062625285672,
+  "altitude": 109,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T06:00:00Z",
+  "latitude": 35.68972520053687,
+  "longitude": 139.6679952848405,
+  "altitude": 25,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T09:00:00Z",
+  "latitude": 35.65863629624637,
+  "longitude": 139.70854133559263,
+  "altitude": 53,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T12:00:00Z",
+  "latitude": 35.70411479798236,
+  "longitude": 139.68231928938513,
+  "altitude": 173,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T15:00:00Z",
+  "latitude": 35.67102645144237,
+  "longitude": 139.69724980170275,
+  "altitude": 28,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T18:00:00Z",
+  "latitude": 35.67415284677402,
+  "longitude": 139.7161712847222,
+  "altitude": 54,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-02T21:00:00Z",
+  "latitude": 35.68925515549118,
+  "longitude": 139.67960035108385,
+  "altitude": 90,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-03T00:00:00Z",
+  "latitude": 35.651390282185574,
+  "longitude": 139.6612059996384,
+  "altitude": 285,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-03T03:00:00Z",
+  "latitude": 35.69978643689545,
+  "longitude": 139.7080662679787,
+  "altitude": 242,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-03T06:00:00Z",
+  "latitude": 35.70719994594085,
+  "longitude": 139.66950794466544,
+  "altitude": 175,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-03T09:00:00Z",
+  "latitude": 35.67971446528778,
+  "longitude": 139.69443186893724,
+  "altitude": 281,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-03T12:00:00Z",
+  "latitude": 35.69561511408942,
+  "longitude": 139.71810840382562,
+  "altitude": 35,
+  "place": "Tokyo, Japan"
+ },
+ {
+  "date": "2025-04-06T00:00:00Z",
+  "latitude": 35.02052379096433,
+  "longitude": 135.78471210072436,
+  "altitude": 185,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T03:00:00Z",
+  "latitude": 35.02987577259254,
+  "longitude": 135.75817190387224,
+  "altitude": 278,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T06:00:00Z",
+  "latitude": 35.004366684651835,
+  "longitude": 135.77594204749352,
+  "altitude": 269,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T09:00:00Z",
+  "latitude": 35.02221536914458,
+  "longitude": 135.75858059407815,
+  "altitude": 69,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T12:00:00Z",
+  "latitude": 34.99959704721148,
+  "longitude": 135.77760780358156,
+  "altitude": 299,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T15:00:00Z",
+  "latitude": 35.03394106766709,
+  "longitude": 135.76401301510913,
+  "altitude": 120,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T18:00:00Z",
+  "latitude": 35.02904947771719,
+  "longitude": 135.75702627633734,
+  "altitude": 123,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-06T21:00:00Z",
+  "latitude": 34.98079099875001,
+  "longitude": 135.75103353853407,
+  "altitude": 162,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-07T00:00:00Z",
+  "latitude": 35.021597361964496,
+  "longitude": 135.7768855943498,
+  "altitude": 109,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-07T03:00:00Z",
+  "latitude": 35.03706396701424,
+  "longitude": 135.77739375592526,
+  "altitude": 47,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-07T06:00:00Z",
+  "latitude": 34.98406298449257,
+  "longitude": 135.79842740295757,
+  "altitude": 296,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-07T09:00:00Z",
+  "latitude": 35.03519784778985,
+  "longitude": 135.77622821709346,
+  "altitude": 94,
+  "place": "Kyoto, Japan"
+ },
+ {
+  "date": "2025-04-09T00:00:00Z",
+  "latitude": 39.715333827402254,
+  "longitude": -105.05099276413523,
+  "altitude": 192,
+  "place": "Home"
+ },
+ {
+  "date": "2025-04-09T03:00:00Z",
+  "latitude": 39.69861070911254,
+  "longitude": -105.04378227929267,
+  "altitude": 20,
+  "place": "Home"
+ },
+ {
+  "date": "2025-04-09T06:00:00Z",
+  "latitude": 39.72543999980615,
+  "longitude": -105.07585526810621,
+  "altitude": 40,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-18T00:00:00Z",
+  "latitude": 39.67281307138353,
+  "longitude": -105.05612556243369,
+  "altitude": 175,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-18T03:00:00Z",
+  "latitude": 39.7072402783694,
+  "longitude": -105.03721786903174,
+  "altitude": 162,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-18T06:00:00Z",
+  "latitude": 39.67111163684325,
+  "longitude": -105.06527685799114,
+  "altitude": 225,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-18T09:00:00Z",
+  "latitude": 39.682329305275566,
+  "longitude": -105.02304545060552,
+  "altitude": 25,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-20T00:00:00Z",
+  "latitude": 30.243675401007554,
+  "longitude": -97.71044726566522,
+  "altitude": 87,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T03:00:00Z",
+  "latitude": 30.293413907124773,
+  "longitude": -97.72788100622341,
+  "altitude": 219,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T06:00:00Z",
+  "latitude": 30.27931076172663,
+  "longitude": -97.71284322419912,
+  "altitude": 264,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T09:00:00Z",
+  "latitude": 30.28316600698887,
+  "longitude": -97.73640252365277,
+  "altitude": 208,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T12:00:00Z",
+  "latitude": 30.283422390765192,
+  "longitude": -97.73685876615832,
+  "altitude": 151,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T15:00:00Z",
+  "latitude": 30.249252082950647,
+  "longitude": -97.71933986471677,
+  "altitude": 145,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T18:00:00Z",
+  "latitude": 30.244068071712242,
+  "longitude": -97.75991791822162,
+  "altitude": 262,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-20T21:00:00Z",
+  "latitude": 30.255364230356292,
+  "longitude": -97.74652058890281,
+  "altitude": 205,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-21T00:00:00Z",
+  "latitude": 30.29169577065138,
+  "longitude": -97.75029467575091,
+  "altitude": 116,
+  "place": "Austin, TX"
+ },
+ {
+  "date": "2026-11-24T00:00:00Z",
+  "latitude": 39.728827290398506,
+  "longitude": -105.06328398084194,
+  "altitude": 203,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-24T03:00:00Z",
+  "latitude": 39.68823985679154,
+  "longitude": -105.03263215296603,
+  "altitude": 26,
+  "place": "Home"
+ },
+ {
+  "date": "2026-11-24T06:00:00Z",
+  "latitude": 39.67695797511127,
+  "longitude": -105.04343947507886,
+  "altitude": 5,
+  "place": "Home"
+ },
+ {
+  "date": "2024-02-01T10:00:00Z",
+  "latitude": 37.5,
+  "longitude": -122.0,
+  "place": "someone else's shared photo",
+  "shared": true
+ }
+]

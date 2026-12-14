@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
-import content from '../content/index.js'
-import { formatRange, spanOf } from '../lib/dates.js'
+import content from '../../content/index.js'
+import { formatRange, spanOf } from '../../lib/dates.js'
 
 const { xs } = useDisplay()
 const logoSize = computed(() => (xs.value ? 40 : 60))

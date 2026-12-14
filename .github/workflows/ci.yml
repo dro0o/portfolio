@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # privacy_check compares final journey years against the base branch
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Photo journeys privacy check
+        env:
+          PHOTO_PRIVACY_TOML: ${{ secrets.PHOTO_PRIVACY_TOML }}
+          # A PR that deliberately rewrites a final year sets a repo/env variable, e.g. ALLOW_REBUILD=2024
+          ALLOW_REBUILD: ${{ vars.ALLOW_REBUILD }}
+        run: |
+          BASE=""
+          if [ -n "${{ github.base_ref }}" ]; then BASE="--base origin/${{ github.base_ref }}"; fi
+          python scripts/photos/privacy_check.py --dir public/data/journeys $BASE
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build # runs check:content first
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  # Static hosting on S3 comes later. Sketch:
+  # deploy:
+  #   needs: build
+  #   if: github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   permissions: { id-token: write, contents: read }
+  #   steps:
+  #     - uses: actions/download-artifact@v4
+  #       with: { name: dist, path: dist }
+  #     - uses: aws-actions/configure-aws-credentials@v4
+  #       with: { role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}, aws-region: us-west-2 }
+  #     - run: aws s3 sync dist s3://pittman.dev --delete
+  #     # SPA fallback: route 403/404 to /index.html in CloudFront so /projects etc. resolve

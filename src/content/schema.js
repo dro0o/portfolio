@@ -67,6 +67,13 @@ const projects = z.array(
       .default([]),
     tech: z.array(z.string()).default([]),
     location: location.optional(),
+    // how the project is drawn on the globe: a file in content/regions, or a radius around location
+    region: z
+      .union([
+        z.object({ geojson: z.string().regex(/^[a-z0-9-]+$/, 'region file name, without .geojson') }),
+        z.object({ radius_km: z.number().positive().max(5000) }),
+      ])
+      .optional(),
   }),
 )
 
@@ -76,6 +83,8 @@ const resume = z.object({
       degree: z.string(),
       school: z.string(),
       detail: z.string().optional(),
+      dates: z.string().optional(), // e.g. "2017 - May 2020"; drives the timeline lanes
+      remote: z.boolean().default(false),
       url: z.string().optional(), // school's site (logo links here)
       logo: media.optional(),
       location: location.optional(),
@@ -99,6 +108,7 @@ const resume = z.object({
       role: z.string(),
       org: z.string(),
       dates: z.string(),
+      remote: z.boolean().default(false), // hollow pin at the organization's location
       url: z.string().optional(),
       logo: media.optional(),
       location: location.optional(),
@@ -164,6 +174,13 @@ export function loadContent(raw, fileExists) {
       if (content.tech && !content.tech[t])
         errors.push(`content/projects.yml: ${p.id}: unknown tech "${t}" (add it to content/tech.yml)`)
   }
+
+  for (const p of content.projects ?? []) {
+    if (p.region && !p.location) errors.push(`content/projects.yml: ${p.id}: region needs a location (its label and center)`)
+    if (p.region?.geojson && raw.regions && !raw.regions[p.region.geojson])
+      errors.push(`content/projects.yml: ${p.id}: no content/regions/${p.region.geojson}.geojson (npm run regions)`)
+  }
+  content.regions = raw.regions ?? {}
 
   if (fileExists) {
     const check = (file, path) => {

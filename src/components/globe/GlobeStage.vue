@@ -1,0 +1,214 @@
+<script setup>
+// The globe: MapLibre (globe projection) draws regions, career pins and photo stops;
+// deck.gl (interleaved MapLibreOverlay) draws the animated photo-journey arcs.
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { MapLibreOverlay } from '@deck.gl/maplibre'
+import { createMap, maplibregl, point, collection, reducedMotion, webglSupported } from '../../lib/map.js'
+import { regionFeatures, regionById } from '../../lib/regions.js'
+import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
+import { loadIndex, loadYear, yearColor, yearToDays } from '../../lib/journeys.js'
+import AnimatedArcLayer from './AnimatedArcLayer.js'
+import { ui, select } from '../../state/ui.js'
+
+const props = defineProps({ playhead: { type: Number, default: null } }) // decimal year while playing
+const el = ref(null)
+const failed = ref(!webglSupported())
+let map, overlay, popup, spin
+let index = { years: {} }, yearSpan = [2000, 2000]
+let journeyData = { arcs: [], stops: [] }
+
+const careerPins = collection(career.filter((c) => c.location).map((c) =>
+  point(c.location.center, { id: c.id, kind: c.kind, remote: c.remote, title: c.title, org: c.short, label: c.location.label, color: colorOf(c.kind) })))
+
+function windowYears() {
+  const ys = Object.keys(index.years).map(Number)
+  const all = [Math.min(1990, ...career.map((c) => Math.floor(c.start ?? 9999))), new Date().getFullYear()]
+  if (ys.length) all[0] = Math.min(all[0], ...ys)
+  return ui.range ?? all
+}
+
+async function refreshJourneys() {
+  const [a, b] = windowYears()
+  const parts = await Promise.all(Object.entries(index.years)
+    .filter(([y]) => +y >= a && +y <= b)
+    .map(([y, meta]) => loadYear(+y, meta)))
+  journeyData = {
+    arcs: parts.flatMap((p) => p?.arcs ?? []).sort((x, y) => x.d1 - y.d1),
+    stops: parts.flatMap((p) => p?.stops ?? []),
+  }
+  map?.getSource('stops')?.setData(collection(journeyData.stops.map((s) =>
+    point([s.lon, s.lat], { place: s.place, photos: s.photos, year: s.year, color: `rgb(${yearColor(s.year, ...yearSpan).join(',')})` }))))
+  renderArcs()
+}
+
+function renderArcs() {
+  if (!overlay) return
+  const [a, b] = windowYears()
+  const start = yearToDays(a), end = yearToDays(b + 1)
+  const now = props.playhead != null ? yearToDays(props.playhead) : end
+  overlay.setProps({
+    layers: [new AnimatedArcLayer({
+      id: 'journeys',
+      data: journeyData.arcs,
+      visible: ui.layers.journeys,
+      getSourcePosition: (d) => [d.lon1, d.lat1, 0],
+      getTargetPosition: (d) => [d.lon2, d.lat2, 0],
+      getSourceTimestamp: (d) => d.d1,
+      getTargetTimestamp: (d) => d.d2,
+      getSourceColor: (d) => [...yearColor(d.year, ...yearSpan), 255],
+      getTargetColor: (d) => [...yearColor(d.year, ...yearSpan), 255],
+      getHeight: 0.22,
+      getWidth: 2,
+      widthMinPixels: 1.5,
+      greatCircle: true,
+      timeRange: [start, now],
+      updateTriggers: { getSourceColor: yearSpan, getTargetColor: yearSpan },
+    })],
+  })
+}
+
+function applyHighlight() {
+  if (!map?.getLayer('career-pin')) return
+  const [a, b] = ui.range ?? [0, 9999]
+  const on = ui.range ? activeIn(a, b).map((c) => c.id) : career.map((c) => c.id)
+  const sel = ui.selected ?? ''
+  const op = ['case', ['==', ['get', 'id'], sel], 1, ['in', ['get', 'id'], ['literal', on]], 0.95, 0.18]
+  map.setPaintProperty('career-pin', 'circle-opacity', ['case', ['get', 'remote'], 0, op])
+  map.setPaintProperty('career-pin', 'circle-stroke-opacity', op)
+  map.setPaintProperty('career-pin', 'circle-radius', ['case', ['==', ['get', 'id'], sel], 9, 6])
+  map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.28, 0.14])
+  map.setPaintProperty('region-line', 'line-opacity', ['case', ['==', ['get', 'id'], sel], 1, 0.55])
+  map.setPaintProperty('region-line', 'line-width', ['case', ['==', ['get', 'id'], sel], 2.2, 1])
+}
+
+function applyLayers() {
+  if (!map?.getLayer('career-pin')) return
+  const vis = (on) => (on ? 'visible' : 'none')
+  for (const id of ['region-fill', 'region-line']) map.setLayoutProperty(id, 'visibility', vis(ui.layers.projects))
+  map.setLayoutProperty('career-pin', 'visibility', vis(ui.layers.career))
+  map.setLayoutProperty('stop-dot', 'visibility', vis(ui.layers.journeys))
+  renderArcs()
+}
+
+function focusOn(id) {
+  if (!map || !id) return
+  stopSpin()
+  const opts = { duration: reducedMotion() ? 0 : 1800, essential: true }
+  const pad = cardPadding()
+  if (regionById[id]) return map.fitBounds(regionById[id].bbox, { ...opts, padding: pad, maxZoom: 4.6 })
+  const c = careerById[id]
+  if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: 4.2, padding: pad })
+}
+
+// Keep the focus point clear of the floating card (left on desktop, bottom sheet on phones)
+function cardPadding() {
+  const w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
+  return w < 760 ? { top: 60, bottom: h * 0.45, left: 30, right: 30 } : { top: 80, bottom: 170, left: Math.min(460, w * 0.4), right: 60 }
+}
+
+function focusRange() {
+  if (!map || !ui.range) return
+  const pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
+  if (!pts.length) return
+  const lon = pts.reduce((s, p) => s + p[0], 0) / pts.length, lat = pts.reduce((s, p) => s + p[1], 0) / pts.length
+  stopSpin()
+  map.easeTo({ center: [lon, lat], zoom: Math.min(map.getZoom(), ui.playing ? 2 : 3), duration: reducedMotion() ? 0 : 1200, padding: cardPadding() })
+}
+
+function startSpin() {
+  if (reducedMotion()) return
+  let last = performance.now()
+  const step = (t) => {
+    const dt = Math.min(64, t - last); last = t
+    if (map && !map.isMoving()) { const c = map.getCenter(); map.setCenter([c.lng + dt * 0.0016, c.lat]) }
+    spin = requestAnimationFrame(step)
+  }
+  spin = requestAnimationFrame(step)
+}
+function stopSpin() { cancelAnimationFrame(spin); spin = null }
+
+function addLayers() {
+  map.addSource('regions', { type: 'geojson', data: collection(regionFeatures) })
+  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.14 } })
+  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', paint: { 'line-color': '#5cc7ff', 'line-width': 1, 'line-opacity': 0.55 } })
+
+  map.addSource('stops', { type: 'geojson', data: collection([]) })
+  map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
+    'circle-radius': ['interpolate', ['linear'], ['get', 'photos'], 1, 2.2, 40, 5],
+    'circle-color': ['get', 'color'], 'circle-opacity': 0.85, 'circle-stroke-width': 0 } })
+
+  map.addSource('career', { type: 'geojson', data: careerPins })
+  map.addLayer({ id: 'career-pin', type: 'circle', source: 'career', paint: {
+    'circle-radius': 6,
+    'circle-color': ['get', 'color'],
+    'circle-opacity': ['case', ['get', 'remote'], 0, 0.95],
+    'circle-stroke-color': ['get', 'color'],
+    'circle-stroke-width': ['case', ['get', 'remote'], 2, 1.5],
+    'circle-stroke-opacity': 0.95,
+    'circle-pitch-alignment': 'map',
+  } })
+
+  // hover labels; clicks select into the card
+  popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'globe-tip' })
+  const tip = (html) => (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(e.lngLat).setHTML(html(e.features[0].properties)).addTo(map) }
+  const untip = () => { map.getCanvas().style.cursor = ''; popup.remove() }
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  map.on('mousemove', 'region-fill', tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.label)}`))
+  map.on('mousemove', 'career-pin', tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.org)} · ${esc(p.label)}${p.remote ? '<br><i>remote</i>' : ''}`))
+  map.on('mousemove', 'stop-dot', tip((p) => `<b>${esc(p.place)}</b><br>${p.year} · ${p.photos} photo${p.photos > 1 ? 's' : ''}`))
+  for (const l of ['region-fill', 'career-pin', 'stop-dot']) map.on('mouseleave', l, untip)
+  map.on('click', (e) => {
+    const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
+    if (!f) return
+    select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects')
+    ui.sheetOpen = true
+  })
+  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, stopSpin)
+
+  overlay = new MapLibreOverlay({ interleaved: true, layers: [] })
+  map.addControl(overlay)
+  applyHighlight(); applyLayers()
+}
+
+onMounted(async () => {
+  if (failed.value) return
+  map = createMap(el.value, { center: [-60, 28], zoom: window.innerWidth < 760 ? 0.9 : 1.6, minZoom: 0.6, maxZoom: 9 })
+  map.on('error', () => {})
+  map.on('style.load', () => {
+    map.setProjection({ type: 'globe' })
+    map.setSky?.({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 6, 0.2] })
+    addLayers()
+    refreshJourneys()
+    if (ui.selected) focusOn(ui.selected); else startSpin()
+  })
+  index = await loadIndex()
+  const ys = Object.keys(index.years).map(Number)
+  if (ys.length) yearSpan = [Math.min(...ys), Math.max(...ys)]
+  if (map?.getSource('stops')) refreshJourneys()
+})
+
+onBeforeUnmount(() => { stopSpin(); popup?.remove(); map?.remove(); map = null; overlay = null })
+
+watch(() => ui.selected, (id) => { applyHighlight(); focusOn(id) })
+watch(() => ui.range, () => { applyHighlight(); refreshJourneys() }, { deep: true })
+watch(() => ui.range?.join(), () => focusRange())
+watch(() => ({ ...ui.layers }), applyLayers)
+watch(() => props.playhead, renderArcs)
+
+defineExpose({ focusOn })
+</script>
+
+<template>
+  <div ref="el" class="globe" :class="{ failed }" aria-label="Globe showing projects, career locations and photo journeys" role="img">
+    <div v-if="failed" class="no-webgl">The globe needs WebGL. Everything is still in the card.</div>
+  </div>
+</template>
+
+<style scoped>
+.globe { position: fixed; inset: 0; z-index: 1; background: transparent; }
+.no-webgl { position: absolute; bottom: 20px; right: 20px; color: rgba(255,255,255,.6); font-size: 13px; }
+</style>
+<style>
+.globe .maplibregl-canvas { outline: none; }
+.globe-tip .maplibregl-popup-content { font-size: 12.5px; line-height: 1.4; padding: 8px 11px; pointer-events: none; }
+</style>

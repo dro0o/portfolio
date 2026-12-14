@@ -1,0 +1,35 @@
+// Photo journeys produced by scripts/photos/photos_to_arcs.py (metadata only, privacy-screened).
+// index.json is small and loads first (timeline histogram); year files load when the window needs them.
+const BASE = (import.meta.env.VITE_JOURNEYS_BASE || '/data/journeys').replace(/\/$/, '')
+const DAY = 86400
+const EPOCH = Date.UTC(2000, 0, 1) / 1000 // deck.gl timestamps are float32: keep them small (days since 2000)
+
+let indexPromise
+const yearFiles = new Map()
+
+export function loadIndex() {
+  indexPromise ??= fetch(`${BASE}/index.json`).then((r) => (r.ok ? r.json() : { years: {} })).catch(() => ({ years: {} }))
+  return indexPromise
+}
+
+function yearStart(y) { return Date.UTC(y, 0, 1) / 1000 }
+const toDays = (year, t) => (yearStart(year) + t - EPOCH) / DAY
+export const yearToDays = (y) => (yearStart(Math.floor(y)) - EPOCH) / DAY + (y % 1) * 365.25
+
+export function loadYear(year, meta) {
+  if (!yearFiles.has(year)) {
+    yearFiles.set(year, fetch(`${BASE}/${meta.file}`).then((r) => (r.ok ? r.json() : null)).then((b) => b && {
+      arcs: b.arcs.map((a) => ({ ...a, year, d1: toDays(year, a.time1), d2: toDays(year, a.time2) })),
+      stops: b.stops.map((s) => ({ ...s, year, d: toDays(year, s.time) })),
+    }).catch(() => null))
+  }
+  return yearFiles.get(year)
+}
+
+// violet (oldest) to amber (newest), shared by arcs, stops and the histogram
+export function yearColor(y, y0, y1) {
+  const t = y1 > y0 ? Math.min(1, Math.max(0, (y - y0) / (y1 - y0))) : 1
+  const a = [142, 108, 255], b = [255, 179, 71]
+  return a.map((v, i) => Math.round(v + (b[i] - v) * t))
+}
+export const rgb = (c) => `rgb(${c.join(',')})`

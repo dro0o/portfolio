@@ -1,8 +1,8 @@
 <script setup>
 import { marked } from 'marked'
 import { useRouter } from 'vue-router'
-import ContactLinks from '../components/ContactLinks.vue'
-import content from '../content/index.js'
+import ContactLinks from '../../components/ContactLinks.vue'
+import content from '../../content/index.js'
 
 const { about, site } = content
 const router = useRouter()

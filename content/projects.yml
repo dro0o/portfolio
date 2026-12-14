@@ -6,6 +6,8 @@
 #   links     type is one of: demo, github, youtube, report, website
 #   tech      keys from content/tech.yml
 #   location  optional; puts the project on the map. center is [lng, lat]
+#   region    how the project is drawn on the globe: { geojson: <file in content/regions> }
+#             or { radius_km: N } around location.center (npm run regions rebuilds the files)
 # ─────────────────────────────────────────────────────────────────────────────
 - id: croo-mobile
   title: Croo Mobile
@@ -17,6 +19,7 @@
     - { type: youtube, url: 'https://youtu.be/-VeAOsaZGYw' }
   tech: [react-native, mapbox, firestore]
   location: { label: 'San Jose, CA', center: [-121.8863, 37.3382] }
+  region: { radius_km: 30 }
 
 - id: glacier-social
   title: Glacier Social Mobile
@@ -30,6 +33,7 @@
     - { type: report,  url: 'https://github.com/dro0o/777p2/blob/master/media/777Project2_FinalReport_AndrewPittman.pdf' }
   tech: [react-native, mongodb, express]
   location: { label: 'Glacier National Park', center: [-113.79, 48.70] }
+  region: { radius_km: 45 }
 
 - id: nitrate-cancer
   title: Nitrate & Cancer Spatial Analysis
@@ -44,6 +48,7 @@
     - { type: report,  url: 'https://github.com/dro0o/777p1/blob/master/media/777Project1_FinalReport_AndrewPittman.pdf' }
   tech: [react, mapbox, material-ui, html5]
   location: { label: 'Wisconsin', center: [-89.6, 44.6] }
+  region: { geojson: wisconsin }
 
 - id: african-corruption
   title: African Corruption & Wealth
@@ -56,6 +61,7 @@
     - { type: github, url: 'https://github.com/adp6729/d3-coordinated-viz' }
   tech: [d3, html5, css3, bootstrap]
   location: { label: 'Africa', center: [20.0, 2.0] }
+  region: { geojson: africa }
 
 - id: fifa-governance
   title: FIFA Success & Governance
@@ -68,6 +74,7 @@
     - { type: github, url: 'https://github.com/adp6729/fifaCorruption' }
   tech: [d3, html5, css3, bootstrap]
   location: { label: 'FIFA headquarters, Zürich', center: [8.57444, 47.38139] }
+  region: { radius_km: 25 }
 
 - id: women-in-tech
   title: Women in Technology Infographic
@@ -79,6 +86,7 @@
     - { type: report, url: /media/pdf/Feminine_Geek_is_Technically_Chic.pdf }
   tech: [esri, indesign, photoshop]
   location: { label: 'United States', center: [-98.6, 39.8] }
+  region: { geojson: usa-lower48 }
 
 - id: cyclocross-relief
   title: Cyclocross Shaded Relief
@@ -90,6 +98,7 @@
     - { type: report, url: /media/pdf/South_African_Cyclocross.pdf }
   tech: [esri, indesign, photoshop]
   location: { label: 'Western Cape, South Africa', center: [20.0, -33.8] }
+  region: { radius_km: 230 }
 
 - id: medical-marijuana-gdb
   title: Medical Marijuana Geodatabase Design
@@ -102,6 +111,7 @@
     - { type: report, url: /media/pdf/MedicalMarijuanaRegulatoryDatabase_GEO574_FinalProjectReport.pdf }
   tech: [postgresql, data-science]
   location: { label: 'North Dakota', center: [-100.5, 47.5] }
+  region: { geojson: north-dakota }
 
 - id: renewable-energy
   title: Third World Renewable Energy Research
@@ -113,3 +123,4 @@
     - { type: report, url: '/media/pdf/IS UAP 4974 Final Paper Andrew Pittman.pdf' }
   tech: [green-energy, data-science]
   location: { label: 'Masitala Village, Wimbe, Malawi', center: [33.467, -12.967] }
+  region: { geojson: malawi }
