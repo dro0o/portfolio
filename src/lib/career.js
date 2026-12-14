@@ -14,15 +14,18 @@ export const initials = (s) =>
   s.replace(/[,:].*$/, '').split(/\s+/).filter((w) => !/^(of|the|and|for|at|&)$/i.test(w))
     .map((w) => w[0]).join('').slice(0, 4).toUpperCase()
 
-export const KIND_COLOR = { edu: '#B49CFF', job: '#27F19C', now: '#FFC857' }
+export const KIND_COLOR = { edu: '#B49CFF', job: '#27F19C', cert: '#FFC857' }
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
 
+// a single date ("Mar 2024") becomes a one-month range
+const asRange = (d) => (d && !/\s[-–—]\s|\sto\s/i.test(String(d)) ? `${d} - ${d}` : d)
+
 function entry(kind, src, title, org, dates) {
-  const r = parseRange(dates)
+  const r = parseRange(asRange(dates))
   const present = /present/i.test(dates ?? '')
   return {
-    id: `${kind === 'edu' ? 'edu' : 'job'}-${slug(org)}-${slug(title)}`.slice(0, 80),
-    kind: kind === 'edu' ? 'edu' : present ? 'now' : 'job',
+    id: `${kind}-${slug(org)}-${slug(title)}`.slice(0, 80),
+    kind, present,
     title, org, short: org.replace(/,.*$/, ''), dates: dates ?? '',
     remote: !!src.remote, url: src.url, logo: src.logo, location: src.location,
     start: r ? startOf(r.start) : null, end: r ? endOf(r.end) : null,
@@ -33,6 +36,7 @@ function entry(kind, src, title, org, dates) {
 export const career = [
   ...content.resume.experience.map((x) => entry('job', x, x.role, x.org, x.dates)),
   ...content.resume.education.map((e) => entry('edu', e, e.degree, e.school, e.dates)),
+  ...content.resume.certifications.map((c) => entry('cert', c, c.name, c.issuer || c.name, c.date)),
 ]
 
 export const careerById = Object.fromEntries(career.map((c) => [c.id, c]))

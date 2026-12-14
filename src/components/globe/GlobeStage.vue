@@ -19,7 +19,7 @@ let index = { years: {} }, yearSpan = [2000, 2000]
 let journeyData = { arcs: [], stops: [] }
 
 const careerPins = collection(career.filter((c) => c.location).map((c) =>
-  point(c.location.center, { id: c.id, kind: c.kind, remote: c.remote, title: c.title, org: c.short, label: c.location.label, color: colorOf(c.kind) })))
+  point(c.location.center, { id: c.id, kind: c.kind, remote: c.remote, hollow: c.remote && c.kind !== 'cert', title: c.title, org: c.short, label: c.location.label, color: colorOf(c.kind) })))
 
 function windowYears() {
   const ys = Object.keys(index.years).map(Number)
@@ -85,9 +85,10 @@ function applyHighlight() {
   const on = ui.range ? activeIn(a, b).map((c) => c.id) : career.map((c) => c.id)
   const sel = ui.selected ?? ''
   const op = ['case', ['==', ['get', 'id'], sel], 1, ['in', ['get', 'id'], ['literal', on]], 0.95, 0.18]
-  map.setPaintProperty('career-pin', 'circle-opacity', ['case', ['get', 'remote'], 0, op])
+  map.setPaintProperty('career-pin', 'circle-opacity', ['case', ['get', 'hollow'], 0, op])
   map.setPaintProperty('career-pin', 'circle-stroke-opacity', op)
-  map.setPaintProperty('career-pin', 'circle-radius', ['case', ['==', ['get', 'id'], sel], 9, 6])
+  const cert = ['==', ['get', 'kind'], 'cert']
+  map.setPaintProperty('career-pin', 'circle-radius', ['case', ['==', ['get', 'id'], sel], ['case', cert, 6, 9], ['case', cert, 3.5, 6]])
   map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.28, 0.14])
   map.setPaintProperty('region-line', 'line-opacity', ['case', ['==', ['get', 'id'], sel], 1, 0.55])
   map.setPaintProperty('region-line', 'line-width', ['case', ['==', ['get', 'id'], sel], 2.2, 1])
@@ -116,7 +117,7 @@ function focusOn(id) {
     if (cam) return map.flyTo({ ...opts, center: [(w + e) / 2, (so + n) / 2], zoom: Math.min(8, cam.zoom - (cam.zoom < 3 ? 0.2 : 0.7)), padding: pad })
   }
   const c = careerById[id]
-  if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: 4.2, padding: pad })
+  if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: c.kind === 'edu' ? 6.2 : 4.2, padding: pad })
 }
 
 // Keep the focus point clear of the floating card (left on desktop, bottom sheet on phones)
@@ -169,12 +170,13 @@ function addLayers() {
     'circle-color': ['get', 'color'], 'circle-opacity': 0.85, 'circle-stroke-width': 0 } })
 
   map.addSource('career', { type: 'geojson', data: careerPins })
-  map.addLayer({ id: 'career-pin', type: 'circle', source: 'career', paint: {
-    'circle-radius': 6,
+  // certifications are small dots drawn on top of the job pin where they were earned
+  map.addLayer({ id: 'career-pin', type: 'circle', source: 'career', layout: { 'circle-sort-key': ['case', ['==', ['get', 'kind'], 'cert'], 1, 0] }, paint: {
+    'circle-radius': ['case', ['==', ['get', 'kind'], 'cert'], 3.5, 6],
     'circle-color': ['get', 'color'],
-    'circle-opacity': ['case', ['get', 'remote'], 0, 0.95],
+    'circle-opacity': ['case', ['get', 'hollow'], 0, 0.95],
     'circle-stroke-color': ['get', 'color'],
-    'circle-stroke-width': ['case', ['get', 'remote'], 2, 1.5],
+    'circle-stroke-width': ['case', ['get', 'hollow'], 2, ['==', ['get', 'kind'], 'cert'], 1, 1.5],
     'circle-stroke-opacity': 0.95,
     'circle-pitch-alignment': 'map',
   } })
@@ -187,7 +189,31 @@ function addLayers() {
   const regionTip = tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.label)}`)
   map.on('mousemove', 'region-fill', regionTip)
   map.on('mousemove', 'region-pin', regionTip)
-  map.on('mousemove', 'career-pin', tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.org)} · ${esc(p.label)}${p.remote ? '<br><i>remote</i>' : ''}`))
+  // several entries can share a spot (a job and the certification earned there, or neighbouring
+  // offices): list them grouped by place
+  map.on('mousemove', 'career-pin', (e) => {
+    map.getCanvas().style.cursor = 'pointer'
+    const places = new Map(), seen = new Set()
+    for (const f of e.features) {
+      const p = f.properties
+      if (seen.has(p.id)) continue
+      seen.add(p.id)
+      const key = p.label + (p.remote ? ' · remote' : '')
+      if (!places.has(key)) places.set(key, [])
+      places.get(key).push(`<div><b>${esc(p.title)}</b><br>${esc(p.org)}${p.kind === 'cert' ? ' · certification' : ''}</div>`)
+    }
+    // keep it short where many offices sit close together (the DC area); zooming in separates them
+    let budget = 5, hidden = 0
+    const parts = []
+    for (const [place, rows] of places) {
+      if (budget <= 0) { hidden += rows.length; continue }
+      parts.push(`<div class="tip-place">${esc(place)}</div>${rows.slice(0, budget).join('')}`)
+      hidden += Math.max(0, rows.length - budget); budget -= rows.length
+    }
+    const html = parts.join('<hr class="tip-sep">') + (hidden ? `<div class="tip-more">+${hidden} more nearby · zoom in</div>` : '')
+    popup.setLngLat(e.lngLat).setHTML(html).addTo(map)
+  })
+
   map.on('mousemove', 'stop-dot', tip((p) => `<b>${esc(p.place)}</b><br>${p.year} · ${p.photos} photo${p.photos > 1 ? 's' : ''}`))
   for (const l of ['region-fill', 'region-pin', 'career-pin', 'stop-dot']) map.on('mouseleave', l, untip)
   map.on('click', (e) => {
@@ -243,5 +269,9 @@ defineExpose({ focusOn })
 </style>
 <style>
 .globe .maplibregl-canvas { outline: none; }
-.globe-tip .maplibregl-popup-content { font-size: 12.5px; line-height: 1.4; padding: 8px 11px; pointer-events: none; }
+.globe-tip .maplibregl-popup-content { font-size: 12.5px; line-height: 1.4; padding: 8px 11px; pointer-events: none; max-width: 280px; }
+.globe-tip .tip-sep { border: 0; border-top: 1px solid rgba(255,255,255,.15); margin: 5px 0; }
+.globe-tip .tip-place { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.55); margin-bottom: 2px; }
+.globe-tip .tip-place + div, .globe-tip div + div { margin-top: 3px; }
+.globe-tip .tip-more { margin-top: 6px; font-size: 11px; color: rgba(255,255,255,.55); }
 </style>

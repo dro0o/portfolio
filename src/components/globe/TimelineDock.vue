@@ -40,13 +40,15 @@ const hasPhotos = computed(() => photoYears.value.length > 0)
 const lanes = computed(() => {
   const lane = (kind) => {
     const rows = []
-    for (const c of career.filter((c) => (kind === 'edu' ? c.kind === 'edu' : c.kind !== 'edu') && c.start != null).sort((a, b) => a.start - b.start)) {
+    for (const c of career.filter((c) => c.kind === kind && c.start != null).sort((a, b) => a.start - b.start)) {
       const r = rows.find((row) => row.at(-1).end <= c.start + 0.01)
       r ? r.push(c) : rows.push([c])
     }
     return rows
   }
-  return [{ key: 'edu', label: 'Study', rows: lane('edu') }, { key: 'job', label: 'Work', rows: lane('job') }]
+  // certifications get a lane once any of them has a date in resume.yml
+  return [{ key: 'edu', label: 'Study', rows: lane('edu') }, { key: 'job', label: 'Work', rows: lane('job') }, { key: 'cert', label: 'Certs', rows: lane('cert') }]
+    .filter((l) => l.rows.length)
 })
 const active = (c) => !ui.range || (c.start < ui.range[1] + 1 && c.end > ui.range[0])
 
@@ -164,7 +166,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
 .lane { position: relative; margin-top: 4px; }
 .lane-name { position: absolute; left: 0; top: 1px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.4); pointer-events: none; z-index: 1; transform: translateX(-100%); padding-right: 6px; }
 .lane-row { position: relative; height: 16px; margin-top: 2px; }
-.lane-bar { position: absolute; top: 0; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--c) 55%, transparent);
+.lane-bar { position: absolute; top: 0; min-width: 6px; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--c) 55%, transparent);
   border: 1px solid var(--c); overflow: hidden; font-size: 10px; line-height: 12px; color: #fff; text-align: left; padding: 0 4px; white-space: nowrap; cursor: pointer; transition: opacity .2s; }
 .lane-bar span { pointer-events: none; }
 .lane-bar.off { opacity: .25; }

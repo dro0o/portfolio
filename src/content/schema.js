@@ -104,6 +104,8 @@ const resume = z.object({
         url: z.string().optional(), // issuing organization's site (logo links here)
         credential_url: z.string().optional(), // verification link (name links here)
         logo: media.optional(),
+        remote: z.boolean().default(false),
+        location: location.optional(), // where it was earned (puts it on the globe)
       }),
     )
     .default([]),

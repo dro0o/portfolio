@@ -24,23 +24,30 @@ education:
 
 certifications:
   # Shown like the companies: logo (links to url, the issuing organization's site), name, issuer.
-  # Optional: date (e.g. 'Mar 2024'), credential_url (verification link; makes the name clickable)
+  # Optional: date (e.g. 'Mar 2024'; also places it on the timeline), credential_url (verification
+  # link; makes the name clickable), location + remote (where it was earned, as for experience)
   - name: Foundry & AIP Builder Foundations
     issuer: Palantir Technologies
     url: https://www.palantir.com/
     logo: /media/img/certs/palantir.png
+    location: { label: 'Beale Air Force Base, CA', center: [-121.436, 39.136] }   # with Leidos
   - name: Professional Certificate in Machine Learning and Artificial Intelligence
     issuer: UC Berkeley Executive Education
     url: https://executive.berkeley.edu/
     logo: /media/img/certs/berkeley-exec-ed.png
+    remote: true
+    location: { label: 'Herndon, VA', center: [-77.3861, 38.9696] }   # with Bluechip
   - name: Certified Usability Architect (CUA™)
     issuer: Human Factors International
     url: https://www.humanfactors.com/
     logo: /media/img/certs/hfi.png
+    remote: true
+    location: { label: 'Herndon, VA', center: [-77.3861, 38.9696] }   # with Bluechip
   - name: STK Level 1
     issuer: AGI
     url: https://www.agi.com/
     logo: /media/img/certs/agi.png
+    location: { label: 'McLean, VA', center: [-77.1773, 38.9339] }   # with SAIC (2013-2016)
 
 skills:
   - group: Development
@@ -83,7 +90,7 @@ experience:
         integration within Absolute Ocean, processing subsea datasets to support
         customer workflows and platform capabilities
 
-  - role: Principal Software Engineer
+  - role: Senior Software Engineer
     org: Leidos
     dates: Mar 2026 - Nov 2026
     url: https://www.leidos.com/

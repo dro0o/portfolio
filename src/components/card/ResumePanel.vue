@@ -24,6 +24,7 @@ for (const g of groups) {
   g.when = spanOf(g.roles.map((r) => r.dates))
 }
 const edu = education.map((e) => ({ ...e, id: idOf.get(e), when: e.dates ? formatRange(e.dates).range : '' }))
+const certs = certifications.map((c) => ({ ...c, id: idOf.get(c) }))
 
 watch(() => ui.selected, async (id) => {
   await nextTick()
@@ -49,7 +50,7 @@ watch(() => ui.selected, async (id) => {
 
     <template v-if="certifications.length">
       <h2 class="section-title mt-4">Certifications</h2>
-      <div v-for="c in certifications" :key="c.name" class="entry">
+      <div v-for="c in certs" :id="`r-${c.id}`" :key="c.name" class="entry" :class="{ sel: ui.selected === c.id }">
         <component :is="c.url ? 'a' : 'div'" :href="c.url" target="_blank" rel="noopener" class="flex-none" :aria-label="c.issuer || c.name">
           <v-avatar v-if="c.logo" :image="c.logo" size="40" />
           <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(c.issuer || c.name) }}</v-avatar>
@@ -59,6 +60,7 @@ watch(() => ui.selected, async (id) => {
           <div v-else class="cert-name">{{ c.name }}</div>
           <div v-if="c.issuer || c.date" class="entry-sub">{{ [c.issuer, c.date].filter(Boolean).join(' · ') }}</div>
         </div>
+        <v-btn v-if="hasPin(c)" icon="mdi-map-marker-outline" size="x-small" variant="text" class="ml-auto flex-none" :aria-label="`Show where ${c.name} was earned`" @click="select(c.id)" />
       </div>
     </template>
 
