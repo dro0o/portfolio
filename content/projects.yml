@@ -86,7 +86,7 @@
     - { type: report, url: /media/pdf/Feminine_Geek_is_Technically_Chic.pdf }
   tech: [esri, indesign, photoshop]
   location: { label: 'United States', center: [-98.6, 39.8] }
-  region: { geojson: usa-lower48 }
+  region: { geojson: usa }
 
 - id: cyclocross-relief
   title: Cyclocross Shaded Relief

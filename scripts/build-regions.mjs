@@ -48,15 +48,16 @@ function africa() {
   return { type: 'MultiPolygon', coordinates: [...main.coordinates, ...islands] }
 }
 
-const NOT_LOWER48 = ['Alaska', 'Hawaii', 'Puerto Rico', 'United States Virgin Islands', 'Guam', 'Commonwealth of the Northern Mariana Islands', 'American Samoa']
-const lower48 = merge(states, states.objects.states.geometries.filter((g) => !NOT_LOWER48.includes(g.properties.name)))
+const NOT_US50 = ['Puerto Rico', 'United States Virgin Islands', 'Guam', 'Commonwealth of the Northern Mariana Islands', 'American Samoa']
+// the 50 states and DC; no polygon crosses the antimeridian (the far-west Aleutians are separate islands at +179°)
+const us50 = merge(states, states.objects.states.geometries.filter((g) => !NOT_US50.includes(g.properties.name)))
 // NPS Land Resources Division boundary for GLAC, generalized to ~100 m by the NPS ArcGIS service
 const glacier = JSON.parse(readFileSync(join(root, 'scripts', 'regions-src', 'glacier-np.json'), 'utf8'))
 
 const NE = 'Natural Earth (world-atlas)', CENSUS = 'US Census (us-atlas)', NPS = 'National Park Service'
 const regions = {
   'africa': { name: 'Africa', source: NE, geometry: africa() },
-  'usa-lower48': { name: 'United States', source: CENSUS, geometry: simplify(lower48, 0.003, 0.002) },
+  'usa': { name: 'United States', source: CENSUS, geometry: simplify(us50, 0.003, 0.005) },
   'wisconsin': { name: 'Wisconsin', source: CENSUS, geometry: simplify(state('Wisconsin').geometry, 0.004, 0.001) },
   'north-dakota': { name: 'North Dakota', source: CENSUS, geometry: simplify(state('North Dakota').geometry, 0.004) },
   'malawi': { name: 'Malawi', source: NE, geometry: simplify(feature(world, country('Malawi')).geometry, 0.02) },
