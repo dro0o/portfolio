@@ -1,6 +1,7 @@
 <script setup>
 import content from '../content/index.js'
 const { education, skills, experience } = content.resume
+const initials = (org) => org.replace(/,.*$/, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 </script>
 
 <template>
@@ -26,9 +27,10 @@ const { education, skills, experience } = content.resume
 
             <h2 class="section-title mt-6">Experience</h2>
             <div v-for="x in experience" :key="x.org + x.role" class="entry align-start">
-              <a v-if="x.logo" :href="x.url" target="_blank" rel="noopener" class="flex-shrink-0" :aria-label="x.org">
-                <v-avatar :image="x.logo" size="60" />
-              </a>
+              <component :is="x.url ? 'a' : 'div'" :href="x.url" target="_blank" rel="noopener" class="flex-shrink-0" :aria-label="x.org">
+                <v-avatar v-if="x.logo" :image="x.logo" size="60" />
+                <v-avatar v-else size="60" color="primary" variant="tonal" class="initials">{{ initials(x.org) }}</v-avatar>
+              </component>
               <div>
                 <div class="entry-head">{{ x.role }}</div>
                 <div class="entry-sub">{{ x.org }}, {{ x.dates }}</div>
@@ -55,4 +57,5 @@ const { education, skills, experience } = content.resume
 .entry-sub { margin-left: 10px; color: rgba(255,255,255,.9); }
 .bullets { margin: 6px 0 0 30px; color: rgba(255,255,255,.88); line-height: 1.5; }
 .bullets li { margin-bottom: 4px; }
+.initials { font-weight: 700; font-size: 20px; }
 </style>

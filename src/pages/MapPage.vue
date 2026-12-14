@@ -13,7 +13,14 @@ const { projects, resume, journeys, site } = content
 const C = { project: site.theme.primary, career: site.theme.secondary, journey: '#FFB347' }
 
 // ── Data → GeoJSON ───────────────────────────────────────────────────────────
-const year = (s) => Number(String(s ?? '').match(/\d{4}/)?.[0] ?? 0)
+// "Mar 2016 - Feb 2017" → 2016.17 (start month/year) so roles sort in order on the career path
+const MONTHS = 'janfebmaraprmayjunjulaugsepoctnovdec'
+const year = (s) => {
+  const m = String(s ?? '').match(/(?:([A-Za-z]{3})[a-z]*\.?\s+)?(\d{4})/)
+  if (!m) return 0
+  const mon = m[1] ? MONTHS.indexOf(m[1].toLowerCase()) / 3 : 0
+  return Number(m[2]) + (mon > 0 ? mon / 12 : 0)
+}
 const projectPts = projects.filter((p) => p.location).map((p) =>
   point(p.location.center, { kind: 'project', id: p.id, title: p.title, label: p.location.label }))
 const careerItems = [

@@ -36,63 +36,142 @@ skills:
       Material UI, Material Design, Bootstrap, HTML5, CSS3, Adobe Illustrator, Photoshop
 
 experience:
-  - role: Principal Software Engineer
-    org: Bluechip Technologies
-    dates: 2020 - Present
-    url: http://www.bluechip.tech/
-    logo: /media/img/resume/bluechip.png
+  - role: Lead Principal Software Engineer
+    org: Terradepth
+    dates: Nov 2026 - Present
+    url: https://www.terradepth.com/
+    logo: /media/img/resume/terradepth.png
     # location: { label: 'City, ST', center: [lng, lat] }
     bullets:
-      - Coming soon!
+      - >-
+        Collaborate across engineering teams on software development and AI/ML
+        integration within Absolute Ocean, processing subsea datasets to support
+        customer workflows and platform capabilities
+
+  - role: Principal Software Engineer
+    org: Leidos
+    dates: Mar 2026 - Nov 2026
+    url: https://www.leidos.com/
+    logo: /media/img/resume/leidos.png
+    location: { label: 'Beale Air Force Base, CA', center: [-121.436, 39.136] }
+    bullets:
+      - >-
+        Architected a scalable, multi-INT fusion application that automated analytical
+        workflows, saving 8,800 hours annually for an initial team while establishing a
+        standardized data model designed for enterprise deployment
+      - >-
+        Led full lifecycle project execution for a 5 person engineering team, owning
+        roadmap prioritization, ticket workflows, and role delegation to deliver the
+        application on schedule and create a repeatable blueprint for cross-team adoption
+      - >-
+        Directed stakeholder alignment and iterative alpha/beta testing cycles, leading
+        customer demos and capability briefings to establish timeline transparency and
+        incorporate early user feedback directly into feature prioritization
+      - >-
+        Engineered automated intelligence exploitation and tradecraft workflows using
+        Python, TypeScript/JavaScript, and AI/ML models within Palantir Foundry and AIP
+        (Maven Smart Systems, Workshop, Ontology Manager, Data Pipelines) to decrease
+        sensor-to-decision latency and improve cross-domain interoperability
+
+  - role: Principal Software Engineer
+    org: Bluechip Technologies, LLC
+    dates: Jul 2020 - Mar 2026
+    url: http://www.bluechip.tech/
+    logo: /media/img/resume/bluechip.png
+    location: { label: 'Herndon, VA', center: [-77.3861, 38.9696] }
+    bullets:
+      - >-
+        Engineered and deployed a multi-faceted geospatial search interface, increasing
+        analyst review capacity by 1,900%
+      - >-
+        Delivered advanced triage & filtering features beyond initial requests, enabling
+        200% faster investigative workflows
+      - >-
+        Implemented and evolved core features, data models, and automated rendering
+        pipelines supporting a geospatial triage and search platform (Elasticsearch, Go, Vue)
+      - >-
+        Modernized legacy visual network analysis library, reducing code complexity 86%
+        (Cytoscape, Vite)
+      - >-
+        Boosted application locale support time by 6000% via automated web scraping with
+        Google's Puppeteer
+      - >-
+        Quickly delivered marketing focused website visualizing complex data delivery
+        technology
+
+  - role: Geospatial Software & Data Engineer
+    org: Quevera
+    dates: Oct 2018 - Jul 2020
+    logo: /media/img/resume/qlogo.jpeg
+    location: { label: 'Reston, VA', center: [-77.3570, 38.9586] }
+    bullets:
+      - >-
+        Increased data scientist workflow efficiency via easily assimilated ETL pipelines
+        and standardized Python libraries supporting downstream data analysis and NLP
+        model experimentation
+      - >-
+        Generated rapid design/deploy software solutions for data triage, exploration,
+        visualization, and analysis
+      - >-
+        Development efforts utilized Python, NiFi, Presto, Hive, Postgres, Elasticsearch,
+        Kibana, JS (React, Material UI)
 
   - role: Geospatial Software Engineer
-    org: Quevera
-    dates: 2018 - Present   # TODO: end date? (Bluechip started 2020)
-    logo: /media/img/resume/qlogo.jpeg
-    bullets:
-      - >-
-        Increase data scientist workflow efficiency via plug and play ETL workflows,
-        easily assimilated user interfaces for data analysis, and standardized python
-        libraries for data triage, search, and analysis
-      - >-
-        Generates rapid design/deploy software solutions for data triage, exploration,
-        visualization and correlation
-      - >-
-        Provides data scientist support via tactical design and development efforts
-        utilizing Python, NiFi, Hive, Postgres, Elasticsearch, Kibana, Javascript
-        (React, Material UI)
-
-  - role: Systems and Software Engineer
     org: Booz Allen Hamilton
-    dates: 2017 - 2018
+    dates: Dec 2017 - Sep 2018
     logo: /media/img/resume/bah.jpeg
+    location: { label: 'Reston, VA', center: [-77.3570, 38.9586] }
     bullets:
       - >-
-        Supported research and development efforts to create innovative geospatial
-        applications utilizing custom 2D and 3D modeling algorithms and visualizations,
-        accomplishing weeks of analyst effort in minutes
+        Increased analyst productivity by 800% via delivering an innovative geospatial
+        data visualization application within an Agile R&D team, integrating diverse
+        data sources into automated analytic workflows
       - >-
-        Developed data visualization applications that assist analysts efforts to make
-        sense of large amounts of data, integrating various data sources seamlessly and
-        increasing analyst productivity 800%
-      - >-
-        Executed complex analysis, design, development, testing and debugging of
-        computer software in support of distinct product hardware or technical service
-        lines of business within an Agile team environment
-      - >-
-        Developed software applications utilizing Python, Java, PostgreSQL with PostGIS,
-        HTML5, JavaScript, REST, microservice based architecture, ArcInsights, PowerBI,
-        Tableau, AWS
+        Built software applications in Python, Postgres with PostGIS, HTML5, ReactJS,
+        REST, microservices, SaaS Web services, Amazon Web Services (AWS), IC Commercial
+        Cloud Services (C2S)
+
+  - role: System Modeling Engineer, Wargame Analyst
+    org: Booz Allen Hamilton
+    dates: Feb 2017 - Dec 2017
+    logo: /media/img/resume/bah.jpeg
+    location: { label: 'Chantilly, VA', center: [-77.4311, 38.8943] }
+    bullets:
       - >-
         Programmatically assessed multi-INT collection and integration strategies,
         various weapons and sensor capabilities, and relevant policy concerns via custom
-        MATLAB simulation program, Raptor simulation tool, MIST tool suite, and Wargaming
+        MATLAB simulation program, Raptor simulation tool, MIST tool suite and Wargaming
         methodology
+      - >-
+        Formulated, implemented, and executed new simulation software tool to provide
+        real time modeling of complex systems in conjunction with war game decision making
+      - >-
+        Pioneered research, data collection and model integration against multiple
+        existing & future systems
+      - >-
+        Generated written reports, presentations, architectural overviews, model output,
+        and other client-facing deliverables
+      - >-
+        Liaised with an enterprise systems engineering team and program systems engineers
+        to enact systems engineering disciplines, including requirements, schedule,
+        readiness, risk, and configuration management
+
+  - role: Engineering Analyst Team Lead
+    org: SAIC
+    dates: Feb 2016 - Feb 2017
+    logo: /media/img/resume/saic.png
+    location: { label: 'Arlington, VA', center: [-77.0910, 38.8816] }
+    bullets:
+      - >-
+        Selected and executed multiple DoD customer site roles involving the
+        organizational planning, leadership of analysis team, engineering analysis
+        preparation, and briefing presentation to government customers
 
   - role: Systems Engineer, Engineering Analyst
-    org: Science Applications International Corporation
-    dates: 2013 - 2017
+    org: SAIC
+    dates: Apr 2013 - Feb 2016
     logo: /media/img/resume/saic.png
+    location: { label: 'McLean, VA', center: [-77.1773, 38.9339] }
     bullets:
       - >-
         Increased analyst productivity as much as 300% via development and
@@ -101,13 +180,8 @@ experience:
         problem areas and preparation of new data for presentation into existing
         software models
       - >-
-        Performed geospatial 3D data representation with QGIS, automated data
-        preparation using Matlab scripting, and built automated PowerPoint tools with
-        Visual Basic
-      - >-
-        Selected for multiple DoD customer site roles involving the organizational
-        planning, leadership of analysis team, engineering analysis preparation, and
-        briefing presentation to government customers
+        Tools included: geospatial 3D data representation, data preparation, automated
+        PowerPoint tools
       - >-
         Coordinated and contributed to multiple small, specialized teams performing
         simulation, software development and engineering analysis supporting
@@ -119,9 +193,25 @@ experience:
       - >-
         Manipulated various software tools and programming languages to provide
         reliable, seamless, and concise performance analysis of various complex systems;
-        tools/languages including MatLab, Mathematica, Linux, STK, SIMDIS, EADSIM, as
+        tools/languages including MATLAB, Mathematica, Linux, STK, SIMDIS, EADSIM, as
         well as other custom tools specific to the work
       - >-
-        Created and maintained 3D plotting tools for SIMDIS (Navy Graphical Tools) tool
-        to create situational awareness for high-level decision makers regarding urgent
+        Created and maintained 3D plotting tools for SIMDIS (Navy Graphical Tools) to
+        create situational awareness for high-level decision makers regarding urgent
         threats
+
+  - role: Software Analyst I
+    org: Rosetta Stone
+    dates: Oct 2012 - Apr 2013
+    url: https://www.rosettastone.com/
+    logo: /media/img/resume/rosettastone.png
+    location: { label: 'Harrisonburg, VA', center: [-78.8689, 38.4496] }
+    bullets:
+      - >-
+        Developed experience with multiple operating systems, platforms, and software
+        combinations
+      - >-
+        Troubleshot compatibility issues, performing accurate error reporting and timely
+        coordination with Quality Assurance and Web Developers to deliver various
+        product offerings
+      - Led an analyst team to streamline testing processes
