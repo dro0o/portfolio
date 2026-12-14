@@ -66,6 +66,7 @@ const projects = z.array(
       .array(z.object({ type: z.enum(['demo', 'github', 'youtube', 'report', 'website']), url: z.string() }))
       .default([]),
     tech: z.array(z.string()).default([]),
+    dates: z.string().optional(), // e.g. 'May 2026 - Jun 2026'
     location: location.optional(),
     // how the project is drawn on the globe: a file in content/regions, or a radius around location
     region: z

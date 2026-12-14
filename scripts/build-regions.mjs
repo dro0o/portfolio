@@ -82,6 +82,7 @@ const NE = 'Natural Earth (world-atlas)', CENSUS = 'US Census (us-atlas)', NPS =
 const regions = {
   'africa': { name: 'Africa', source: NE, geometry: africa() },
   'usa': { name: 'United States', source: CENSUS, geometry: simplify(us50, 0.003, 0.005) },
+  'california': { name: 'California', source: CENSUS, geometry: simplify(state('California').geometry, 0.004, 0.001) },
   'wisconsin': { name: 'Wisconsin', source: CENSUS, geometry: simplify(state('Wisconsin').geometry, 0.004, 0.001) },
   'north-dakota': { name: 'North Dakota', source: CENSUS, geometry: simplify(state('North Dakota').geometry, 0.004) },
   'malawi': { name: 'Malawi', source: NE, geometry: simplify(feature(world, country('Malawi')).geometry, 0.02) },

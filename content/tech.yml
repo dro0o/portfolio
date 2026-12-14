@@ -16,3 +16,8 @@ photoshop:    { name: Photoshop,     icon: /media/img/tech/photoshop.png }
 postgresql:   { name: PostgreSQL,    icon: /media/img/tech/postgresql.png }
 data-science: { name: Data Science,  icon: /media/img/tech/data_science_logo.png }
 green-energy: { name: Renewable Energy, icon: /media/img/tech/green_energy3.png }
+python:       { name: Python,        icon: /media/img/tech/python.png }
+scikit-learn: { name: scikit-learn (with XGBoost, LightGBM), icon: /media/img/tech/scikitlearn.png }
+pandas:       { name: pandas,        icon: /media/img/tech/pandas.png }
+jupyter:      { name: Jupyter,       icon: /media/img/tech/jupyter.png }
+earth-engine: { name: Google Earth Engine, icon: /media/img/tech/google_earth_engine.png }

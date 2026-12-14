@@ -11,7 +11,26 @@
 #   scope     global: the project covers the world; location/region are only its anchor
 #             (the card reads "Global · <location label>"; the globe still shows just the region)
 #   footprint optional extent shown while selected: { geojson: <file in content/footprints> }
+#   dates     optional, shown in the card ('May 2026 - Jun 2026', same format as the resume)
 # ─────────────────────────────────────────────────────────────────────────────
+- id: california-wildfire
+  title: California Wildfire Risk Modeling
+  summary: >-
+    UC Berkeley machine learning capstone predicting monthly wildfire occurrence across a
+    5 km grid of California from 2015 to 2024. Earth Engine scripts aggregate climate
+    (ERA5-Land), vegetation and fire detections (MODIS), terrain (SRTM), night lights
+    (VIIRS) and population data; logistic regression, random forest, LightGBM and XGBoost
+    are compared under temporal, spatial and spatiotemporal holdouts, with a tuned XGBoost
+    model as the final classifier.
+  dates: May 2026 - Jun 2026
+  media: { poster: /media/img/poster/wildfirePoster.png }   # stand-in until the live map exists
+  links:
+    - { type: github, url: 'https://github.com/dro0o/berkeley-capstone' }
+    - { type: report, url: 'https://github.com/dro0o/berkeley-capstone/blob/main/notebooks/analysis.ipynb' }
+  tech: [python, scikit-learn, pandas, jupyter, earth-engine]
+  location: { label: 'California', center: [-119.45, 37.17] }
+  region: { geojson: california }
+
 - id: croo-mobile
   title: Croo Mobile
   summary: >-

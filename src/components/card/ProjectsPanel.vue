@@ -5,6 +5,7 @@ import LoopVideo from '../LoopVideo.vue'
 import content from '../../content/index.js'
 import { ui, select } from '../../state/ui.js'
 import { placeLabel } from '../../lib/regions.js'
+import { formatRange } from '../../lib/dates.js'
 
 const { projects, tech, site } = content
 const linkIcon = { demo: 'mdi-near-me', github: 'mdi-github', youtube: 'mdi-youtube', report: 'mdi-file-document', website: 'mdi-web' }
@@ -29,6 +30,7 @@ watch(() => ui.selected, async (id) => {
       </button>
       <div v-if="ui.selected === p.id" class="body">
         <LoopVideo :src="p.media.video" :poster="p.media.poster" :label="p.title" class="video" />
+        <p v-if="p.dates" class="dates">{{ formatRange(p.dates).range }}</p>
         <p class="summary">{{ p.summary }}</p>
         <div class="actions">
           <v-tooltip v-for="l in p.links" :key="l.url" :text="linkLabel[l.type]" location="top">
@@ -58,6 +60,7 @@ watch(() => ui.selected, async (id) => {
 .where { display: block; font-size: 12px; color: rgba(255,255,255,.6); }
 .body { padding: 0 10px 8px; }
 .video { border-radius: 8px; overflow: hidden; }
+.dates { font-size: 12px; color: rgba(255,255,255,.6); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 .summary { font-size: 13.5px; line-height: 1.55; margin: 8px 0 4px; color: rgba(255,255,255,.92); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
 .tech-icon { width: 26px; height: 26px; object-fit: contain; margin-left: 6px; }

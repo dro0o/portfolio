@@ -49,8 +49,8 @@ certifications:
     issuer: AGI
     url: https://www.agi.com/
     logo: /media/img/certs/agi.png
-    date: 2015
-    location: { label: 'Tysons Corner, VA', center: [-77.2311, 38.9187] }   # with SAIC (2013-2016)
+    date: Dec 2016 - Jan 2017
+    location: { label: 'Tysons Corner, VA', center: [-77.2311, 38.9187] }   # with SAIC
 
 skills:
   - group: Development
