@@ -43,10 +43,11 @@ export const regionById = Object.fromEntries(regionFeatures.map((f) => [f.id, f]
 
 export const projectById = Object.fromEntries(content.projects.map((p) => [p.id, p]))
 
-// Pins for regions too small to see from orbit (city limits, a national park); they fade out as you zoom in
+// Pins for global projects anchored to an area too small to see from orbit (Zürich's city limits);
+// they fade out as you zoom in
 export const smallRegionPins = {
   type: 'FeatureCollection',
-  features: regionFeatures.filter((f) => f.properties.area < 2).map((f) => ({
+  features: regionFeatures.filter((f) => f.properties.global && f.properties.area < 2).map((f) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: projectById[f.id].location.center }, properties: f.properties,
   })),
 }

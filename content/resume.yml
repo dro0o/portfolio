@@ -24,30 +24,33 @@ education:
 
 certifications:
   # Shown like the companies: logo (links to url, the issuing organization's site), name, issuer.
-  # Optional: date (e.g. 'Mar 2024'; also places it on the timeline), credential_url (verification
+  # Optional: date ('Mar 2024', '2015' or a range 'Nov 2025 - May 2026'; places it on the timeline), credential_url (verification
   # link; makes the name clickable), location + remote (where it was earned, as for experience)
   - name: Foundry & AIP Builder Foundations
     issuer: Palantir Technologies
     url: https://www.palantir.com/
     logo: /media/img/certs/palantir.png
+    date: May 2026
     location: { label: 'Beale Air Force Base, CA', center: [-121.436, 39.136] }   # with Leidos
   - name: Professional Certificate in Machine Learning and Artificial Intelligence
     issuer: UC Berkeley Executive Education
     url: https://executive.berkeley.edu/
     logo: /media/img/certs/berkeley-exec-ed.png
-    remote: true
-    location: { label: 'Herndon, VA', center: [-77.3861, 38.9696] }   # with Bluechip
+    date: Nov 2025 - May 2026
+    location: { label: 'Berkeley, CA', center: [-122.2585, 37.8719] }   # UC Berkeley
   - name: Certified Usability Architect (CUA™)
     issuer: Human Factors International
     url: https://www.humanfactors.com/
     logo: /media/img/certs/hfi.png
+    date: Dec 2023
     remote: true
     location: { label: 'Herndon, VA', center: [-77.3861, 38.9696] }   # with Bluechip
   - name: STK Level 1
     issuer: AGI
     url: https://www.agi.com/
     logo: /media/img/certs/agi.png
-    location: { label: 'McLean, VA', center: [-77.1773, 38.9339] }   # with SAIC (2013-2016)
+    date: 2015
+    location: { label: 'Tysons Corner, VA', center: [-77.2311, 38.9187] }   # with SAIC (2013-2016)
 
 skills:
   - group: Development

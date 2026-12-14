@@ -117,7 +117,7 @@ function focusOn(id) {
     if (cam) return map.flyTo({ ...opts, center: [(w + e) / 2, (so + n) / 2], zoom: Math.min(8, cam.zoom - (cam.zoom < 3 ? 0.2 : 0.7)), padding: pad })
   }
   const c = careerById[id]
-  if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: c.kind === 'edu' ? 6.2 : 4.2, padding: pad })
+  if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: c.kind === 'edu' ? 6.2 : 8.5, padding: pad })
 }
 
 // Keep the focus point clear of the floating card (left on desktop, bottom sheet on phones)

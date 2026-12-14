@@ -58,7 +58,7 @@ watch(() => ui.selected, async (id) => {
         <div class="min-w-0">
           <a v-if="c.credential_url" :href="c.credential_url" target="_blank" rel="noopener" class="cert-name cert-link">{{ c.name }}</a>
           <div v-else class="cert-name">{{ c.name }}</div>
-          <div v-if="c.issuer || c.date" class="entry-sub">{{ [c.issuer, c.date].filter(Boolean).join(' · ') }}</div>
+          <div v-if="c.issuer || c.date" class="entry-sub">{{ [c.issuer, c.date && formatRange(c.date).range].filter(Boolean).join(' · ') }}</div>
         </div>
         <v-btn v-if="hasPin(c)" icon="mdi-map-marker-outline" size="x-small" variant="text" class="ml-auto flex-none" :aria-label="`Show where ${c.name} was earned`" @click="select(c.id)" />
       </div>
