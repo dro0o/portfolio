@@ -143,11 +143,15 @@ function startPulse() {
   const still = reducedMotion()
   const step = (t) => {
     if (!map?.getLayer('career-pulse')) { pulse = null; return }
-    const ph = still ? 0.45 : (t % 1600) / 1600
+    // push out and fade over 1.3 s, then rest 0.9 s with nothing shown, and repeat
+    const EXPAND = 1300, CYCLE = 2200
+    const k = t % CYCLE
+    const ph = still ? 0.45 : Math.min(1, k / EXPAND)
+    const eased = 1 - (1 - ph) ** 2 // fast start, gentle finish
+    const visible = still || k < EXPAND
     for (const l of ['career-pulse', 'region-pulse']) {
-      const base = l === 'career-pulse' ? 5 : 5
-      map.setPaintProperty(l, 'circle-radius', base + 16 * ph)
-      map.setPaintProperty(l, 'circle-stroke-opacity', 0.9 * (1 - ph))
+      map.setPaintProperty(l, 'circle-radius', 5 + 17 * eased)
+      map.setPaintProperty(l, 'circle-stroke-opacity', visible ? 0.9 * (1 - ph) : 0)
     }
     pulse = still ? null : requestAnimationFrame(step)
   }
@@ -188,7 +192,7 @@ function addLayers() {
     'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6, 0] } })
 
   map.addLayer({ id: 'region-pulse', type: 'circle', source: 'region-pins', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#5cc7ff', 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#5cc7ff', 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
@@ -209,7 +213,7 @@ function addLayers() {
 
   // the selected pin pulses: an expanding ring that fades out, as in the wireframes
   map.addLayer({ id: 'career-pulse', type: 'circle', source: 'career', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   // hover labels; clicks select into the card
   popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'globe-tip' })
