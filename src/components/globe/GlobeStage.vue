@@ -88,7 +88,9 @@ function applyHighlight() {
   map.setPaintProperty('career-pin', 'circle-opacity', ['case', ['get', 'hollow'], 0, op])
   map.setPaintProperty('career-pin', 'circle-stroke-opacity', op)
   const cert = ['==', ['get', 'kind'], 'cert']
-  map.setPaintProperty('career-pin', 'circle-radius', ['case', ['==', ['get', 'id'], sel], ['case', cert, 6, 9], ['case', cert, 3.5, 6]])
+  map.setPaintProperty('career-pin', 'circle-radius', ['case', cert, 3.5, 6])
+  for (const l of ['career-pulse', 'region-pulse']) map.setFilter(l, ['==', ['get', 'id'], sel])
+  if (sel) startPulse(); else stopPulse()
   map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.28, 0.14])
   map.setPaintProperty('region-line', 'line-opacity', ['case', ['==', ['get', 'id'], sel], 1, 0.55])
   map.setPaintProperty('region-line', 'line-width', ['case', ['==', ['get', 'id'], sel], 2.2, 1])
@@ -135,6 +137,27 @@ function focusRange() {
   map.easeTo({ center: [lon, lat], zoom: Math.min(map.getZoom(), ui.playing ? 2 : 3), duration: reducedMotion() ? 0 : 1200, padding: cardPadding() })
 }
 
+let pulse
+function startPulse() {
+  if (pulse || !map) return
+  const still = reducedMotion()
+  const step = (t) => {
+    if (!map?.getLayer('career-pulse')) { pulse = null; return }
+    const ph = still ? 0.45 : (t % 1600) / 1600
+    for (const l of ['career-pulse', 'region-pulse']) {
+      const base = l === 'career-pulse' ? 5 : 5
+      map.setPaintProperty(l, 'circle-radius', base + 16 * ph)
+      map.setPaintProperty(l, 'circle-stroke-opacity', 0.9 * (1 - ph))
+    }
+    pulse = still ? null : requestAnimationFrame(step)
+  }
+  pulse = requestAnimationFrame(step)
+}
+function stopPulse() {
+  cancelAnimationFrame(pulse); pulse = null
+  for (const l of ['career-pulse', 'region-pulse']) if (map?.getLayer(l)) map.setPaintProperty(l, 'circle-stroke-opacity', 0)
+}
+
 function startSpin() {
   if (reducedMotion()) return
   let last = performance.now()
@@ -164,6 +187,9 @@ function addLayers() {
     'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.95, 6, 0],
     'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6, 0] } })
 
+  map.addLayer({ id: 'region-pulse', type: 'circle', source: 'region-pins', filter: ['==', ['get', 'id'], ''],
+    paint: { 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#5cc7ff', 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
     'circle-radius': ['interpolate', ['linear'], ['get', 'photos'], 1, 2.2, 40, 5],
@@ -180,6 +206,10 @@ function addLayers() {
     'circle-stroke-opacity': 0.95,
     'circle-pitch-alignment': 'map',
   } })
+
+  // the selected pin pulses: an expanding ring that fades out, as in the wireframes
+  map.addLayer({ id: 'career-pulse', type: 'circle', source: 'career', filter: ['==', ['get', 'id'], ''],
+    paint: { 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   // hover labels; clicks select into the card
   popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'globe-tip' })
@@ -246,7 +276,7 @@ onMounted(async () => {
   if (map?.getSource('stops')) refreshJourneys()
 })
 
-onBeforeUnmount(() => { stopSpin(); popup?.remove(); map?.remove(); map = null; overlay = null })
+onBeforeUnmount(() => { stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
 
 watch(() => ui.selected, (id) => { applyHighlight(); focusOn(id) })
 watch(() => ui.range, () => { applyHighlight(); refreshJourneys() }, { deep: true })

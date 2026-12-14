@@ -26,6 +26,13 @@ for (const g of groups) {
 const edu = education.map((e) => ({ ...e, id: idOf.get(e), when: e.dates ? formatRange(e.dates).range : '' }))
 const certs = certifications.map((c) => ({ ...c, id: idOf.get(c) }))
 
+// Entries with a location select on click anywhere (links inside them still work as links)
+const geoAttrs = (x) => (hasPin(x) ? { role: 'button', tabindex: 0, 'aria-label': `Show ${x.role || x.degree || x.name} on the globe`, 'aria-pressed': ui.selected === x.id } : {})
+function pick(e, x) {
+  if (!hasPin(x) || e.target.closest('a')) return
+  select(x.id)
+}
+
 watch(() => ui.selected, async (id) => {
   await nextTick()
   document.getElementById(`r-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -35,7 +42,8 @@ watch(() => ui.selected, async (id) => {
 <template>
   <div class="resume">
     <h2 class="section-title">Education</h2>
-    <div v-for="e in edu" :id="`r-${e.id}`" :key="e.degree" class="entry" :class="{ sel: ui.selected === e.id }">
+    <div v-for="e in edu" :id="`r-${e.id}`" :key="e.degree" class="entry" :class="{ sel: ui.selected === e.id, geo: hasPin(e) }"
+      v-bind="geoAttrs(e)" @click="pick($event, e)" @keydown.enter="pick($event, e)">
       <component :is="e.url ? 'a' : 'div'" :href="e.url" target="_blank" rel="noopener" class="flex-none" :aria-label="e.school">
         <v-avatar v-if="e.logo" :image="e.logo" size="40" />
         <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(e.school) }}</v-avatar>
@@ -45,12 +53,13 @@ watch(() => ui.selected, async (id) => {
         <div class="entry-sub">{{ e.school }}<template v-if="e.detail">, {{ e.detail }}</template></div>
         <div v-if="e.when" class="when">{{ e.when }}<template v-if="e.remote"> · remote</template></div>
       </div>
-      <v-btn v-if="hasPin(e)" icon="mdi-map-marker-outline" size="x-small" variant="text" :aria-label="`Show ${e.school} on the globe`" @click="select(e.id)" />
+      <v-icon v-if="hasPin(e)" icon="mdi-map-marker-outline" size="16" class="pin" aria-hidden="true" />
     </div>
 
     <template v-if="certifications.length">
       <h2 class="section-title mt-4">Certifications</h2>
-      <div v-for="c in certs" :id="`r-${c.id}`" :key="c.name" class="entry" :class="{ sel: ui.selected === c.id }">
+      <div v-for="c in certs" :id="`r-${c.id}`" :key="c.name" class="entry" :class="{ sel: ui.selected === c.id, geo: hasPin(c) }"
+        v-bind="geoAttrs(c)" @click="pick($event, c)" @keydown.enter="pick($event, c)">
         <component :is="c.url ? 'a' : 'div'" :href="c.url" target="_blank" rel="noopener" class="flex-none" :aria-label="c.issuer || c.name">
           <v-avatar v-if="c.logo" :image="c.logo" size="40" />
           <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(c.issuer || c.name) }}</v-avatar>
@@ -60,7 +69,7 @@ watch(() => ui.selected, async (id) => {
           <div v-else class="cert-name">{{ c.name }}</div>
           <div v-if="c.issuer || c.date" class="entry-sub">{{ [c.issuer, c.date && formatRange(c.date).range].filter(Boolean).join(' · ') }}</div>
         </div>
-        <v-btn v-if="hasPin(c)" icon="mdi-map-marker-outline" size="x-small" variant="text" class="ml-auto flex-none" :aria-label="`Show where ${c.name} was earned`" @click="select(c.id)" />
+        <v-icon v-if="hasPin(c)" icon="mdi-map-marker-outline" size="16" class="pin ml-auto" aria-hidden="true" />
       </div>
     </template>
 
@@ -82,11 +91,11 @@ watch(() => ui.selected, async (id) => {
           <span class="when">{{ g.when.range }}<template v-if="g.when.duration"> · {{ g.when.duration }}</template></span>
         </div>
         <div :class="{ roles: g.roles.length > 1 }">
-          <div v-for="r in g.roles" :id="`r-${r.id}`" :key="r.role + r.dates" class="role" :class="{ sel: ui.selected === r.id }">
+          <div v-for="r in g.roles" :id="`r-${r.id}`" :key="r.role + r.dates" class="role" :class="{ sel: ui.selected === r.id, geo: hasPin(r) }"
+            v-bind="geoAttrs(r)" @click="pick($event, r)" @keydown.enter="pick($event, r)">
             <div class="line">
               <span :class="g.roles.length > 1 ? 'role-title' : 'entry-head'">{{ r.role }}</span>
-              <v-btn v-if="hasPin(r)" icon="mdi-map-marker-outline" size="x-small" variant="text" class="pin"
-                :aria-label="`Show ${r.role} on the globe`" @click="select(r.id)" />
+              <v-icon v-if="hasPin(r)" icon="mdi-map-marker-outline" size="16" class="pin" aria-hidden="true" />
             </div>
             <div v-if="g.roles.length === 1" class="entry-sub">{{ g.org }}</div>
             <div class="when">{{ r.when.range }}<template v-if="r.when.duration"> · {{ r.when.duration }}</template><template v-if="r.remote"> · remote</template><template v-if="r.location"> · {{ r.location.label }}</template></div>
@@ -104,8 +113,13 @@ watch(() => ui.selected, async (id) => {
 .resume { color: #fff; }
 .section-title { font-size: 20px; margin: 2px 0 10px; }
 .entry { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-radius: 10px; }
-.entry.sel, .role.sel { background: rgba(92,199,255,.12); box-shadow: 0 0 0 1px rgba(92,199,255,.5); border-radius: 8px; }
-.role { padding: 2px 4px; margin: 0 -4px; }
+.entry, .role { border-radius: 8px; transition: background .15s; }
+.geo { cursor: pointer; }
+.geo:hover { background: rgba(255,255,255,.05); }
+.geo:focus-visible { outline: 2px solid rgba(92,199,255,.7); outline-offset: 1px; }
+.entry.sel, .role.sel { background: rgba(92,199,255,.12); box-shadow: 0 0 0 1px rgba(92,199,255,.5); }
+.entry.geo { padding: 4px 6px; margin: 0 -6px 10px; }
+.role { padding: 3px 6px; margin: 0 -6px; }
 .entry-head { font-size: 15px; font-weight: 600; }
 .skill-head { font-size: 14px; font-weight: 600; }
 .entry-sub { color: rgba(255,255,255,.85); font-size: 13.5px; }
@@ -114,7 +128,7 @@ watch(() => ui.selected, async (id) => {
 .min-w-0 { min-width: 0; }
 .line { display: flex; align-items: center; gap: 6px; }
 .line > :first-child { flex: 1 1 auto; }
-.pin { margin: -6px -4px -6px 0; opacity: .75; }
+.pin { flex: none; opacity: .55; }
 .when { font-size: 12px; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
 .roles { margin: 6px 0 0 2px; padding-left: 12px; border-left: 2px solid rgba(255,255,255,.18); }
 .role + .role { margin-top: 10px; }

@@ -154,7 +154,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
 .dock { position: fixed; z-index: 5; left: 452px; right: 16px; bottom: 16px; padding: 10px 14px 6px;
   background: rgba(10, 14, 24, .78); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; backdrop-filter: blur(8px); color: #fff; }
 .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; }
-.play { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-gradient); color: #fff; display: grid; place-items: center; }
+.play { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-gradient); color: var(--on-brand); display: grid; place-items: center; }
 .range-label { font-weight: 600; min-width: 80px; }
 .clear { font-size: 12px; color: #8fd4ff; }
 .hint { margin-left: auto; font-size: 11.5px; color: rgba(255,255,255,.45); }

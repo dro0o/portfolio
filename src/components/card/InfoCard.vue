@@ -46,7 +46,7 @@ function pick(key) { ui.tab = key; ui.sheetOpen = true }
 .tabs { display: flex; gap: 4px; margin-left: auto; }
 .tab { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 16px; font-size: 13px; color: rgba(255,255,255,.75); }
 .tab:hover { color: #fff; background: rgba(255,255,255,.07); }
-.tab.on { background: var(--brand-gradient); color: #fff; }
+.tab.on { background: var(--brand-gradient); color: var(--on-brand); font-weight: 500; }
 .scroll { flex: 1; overflow-y: auto; padding: 14px 16px 18px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
 .grip { display: none; }
 @media (max-width: 760px) {

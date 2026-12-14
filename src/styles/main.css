@@ -19,7 +19,10 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; }
   backdrop-filter: blur(2px);
 }
 .gradient-hover { transition: background 0.2s; }
-.gradient-hover:hover, .gradient-hover:focus-visible { background: var(--brand-gradient) !important; color: #fff; }
+/* Brand buttons: the bright gradient always carries dark text/icons, which reads better than white */
+:root { --on-brand: #0b1726; }
+.gradient-hover:hover, .gradient-hover:focus-visible { background: var(--brand-gradient) !important; color: var(--on-brand) !important; }
+.brand-on { background: var(--brand-gradient) !important; color: var(--on-brand) !important; }
 
 .page { padding: 30px 16px 60px; }
 .section-title { font-family: var(--font-display); font-size: 26px; margin: 4px 0 12px; }
