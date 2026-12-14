@@ -12,7 +12,14 @@ const regions = Object.fromEntries(
   Object.entries(regionFiles).map(([path, text]) => [path.split('/').pop().replace(/\.geojson$/, ''), JSON.parse(text)]),
 )
 
-const { content, errors } = loadContent({ site, about, tech, projects, resume, journeys, regions })
+// footprints (content/footprints) are large: each becomes its own chunk, loaded when needed
+const footprintFiles = import.meta.glob('../../content/footprints/*.geojson', { query: '?raw', import: 'default' })
+const footprintLoaders = Object.fromEntries(
+  Object.entries(footprintFiles).map(([path, load]) => [path.split('/').pop().replace(/\.geojson$/, ''), load]),
+)
+export const loadFootprint = async (name) => (footprintLoaders[name] ? JSON.parse(await footprintLoaders[name]()) : null)
+
+const { content, errors } = loadContent({ site, about, tech, projects, resume, journeys, regions, footprints: Object.keys(footprintLoaders) })
 if (errors.length) console.error('Content errors:\n' + errors.join('\n'))
 
 export const contentErrors = errors

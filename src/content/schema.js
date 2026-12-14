@@ -74,6 +74,11 @@ const projects = z.array(
         z.object({ radius_km: z.number().positive().max(5000) }),
       ])
       .optional(),
+    // global projects: the region is only an anchor (where it was prototyped, an HQ); the card says
+    // "Global", and selecting it shows the whole globe (tinted, or with the footprint below)
+    scope: z.enum(['global']).optional(),
+    // optional extent drawn while the project is selected: a file in content/footprints
+    footprint: z.object({ geojson: z.string().regex(/^[a-z0-9-]+$/, 'footprint file name, without .geojson') }).optional(),
   }),
 )
 
@@ -179,6 +184,8 @@ export function loadContent(raw, fileExists) {
     if (p.region && !p.location) errors.push(`content/projects.yml: ${p.id}: region needs a location (its label and center)`)
     if (p.region?.geojson && raw.regions && !raw.regions[p.region.geojson])
       errors.push(`content/projects.yml: ${p.id}: no content/regions/${p.region.geojson}.geojson (npm run regions)`)
+    if (p.footprint && raw.footprints && !raw.footprints.includes(p.footprint.geojson))
+      errors.push(`content/projects.yml: ${p.id}: no content/footprints/${p.footprint.geojson}.geojson (npm run regions)`)
   }
   content.regions = raw.regions ?? {}
 

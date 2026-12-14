@@ -25,15 +25,28 @@ function bbox(geom) {
   return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]
 }
 
+/** "San Jose, CA", or "Global · prototyped with San Jose" for global projects */
+export const placeLabel = (p) => (p.scope === 'global' ? `Global · ${p.location?.label ?? ''}`.replace(/ · $/, '') : p.location?.label ?? '')
+
 export const regionFeatures = content.projects
   .filter((p) => p.location && p.region)
   .map((p) => {
     const geometry = p.region.geojson ? content.regions[p.region.geojson].geometry : circle(p.location.center, p.region.radius_km)
     const box = bbox(geometry)
     const area = (box[1][0] - box[0][0]) * (box[1][1] - box[0][1]) * Math.cos(((box[0][1] + box[1][1]) / 2) * (Math.PI / 180))
-    return { type: 'Feature', id: p.id, geometry, properties: { id: p.id, title: p.title, label: p.location.label, area }, bbox: box }
+    return { type: 'Feature', id: p.id, geometry, properties: { id: p.id, title: p.title, label: placeLabel(p), area, global: p.scope === 'global' }, bbox: box }
   })
   // largest first, so smaller regions (Croo Mobile inside the US) draw on top and win hover and clicks
   .sort((a, b) => b.properties.area - a.properties.area)
 
 export const regionById = Object.fromEntries(regionFeatures.map((f) => [f.id, f]))
+
+export const projectById = Object.fromEntries(content.projects.map((p) => [p.id, p]))
+
+// Pins for regions too small to see from orbit (city limits, a national park); they fade out as you zoom in
+export const smallRegionPins = {
+  type: 'FeatureCollection',
+  features: regionFeatures.filter((f) => f.properties.area < 2).map((f) => ({
+    type: 'Feature', geometry: { type: 'Point', coordinates: projectById[f.id].location.center }, properties: f.properties,
+  })),
+}

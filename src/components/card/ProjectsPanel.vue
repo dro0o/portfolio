@@ -4,6 +4,7 @@ import { watch, nextTick } from 'vue'
 import LoopVideo from '../LoopVideo.vue'
 import content from '../../content/index.js'
 import { ui, select } from '../../state/ui.js'
+import { placeLabel } from '../../lib/regions.js'
 
 const { projects, tech, site } = content
 const linkIcon = { demo: 'mdi-near-me', github: 'mdi-github', youtube: 'mdi-youtube', report: 'mdi-file-document', website: 'mdi-web' }
@@ -22,7 +23,7 @@ watch(() => ui.selected, async (id) => {
         <img :src="p.media.poster" alt="" class="thumb" loading="lazy" />
         <span class="min-w-0">
           <span class="title">{{ p.title }}</span>
-          <span v-if="p.location" class="where"><v-icon icon="mdi-map-marker-outline" size="13" /> {{ p.location.label }}</span>
+          <span v-if="p.location" class="where"><v-icon :icon="p.scope === 'global' ? 'mdi-earth' : 'mdi-map-marker-outline'" size="13" /> {{ placeLabel(p) }}</span>
         </span>
         <v-icon :icon="ui.selected === p.id ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="18" class="ml-auto" />
       </button>

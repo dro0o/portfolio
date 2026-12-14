@@ -27,8 +27,10 @@ const regions = Object.fromEntries(
   (existsSync(rdir) ? readdirSync(rdir) : []).filter((f) => f.endsWith('.geojson'))
     .map((f) => [f.replace(/\.geojson$/, ''), JSON.parse(readFileSync(join(rdir, f), 'utf8'))]),
 )
+const fdir = join(root, 'content', 'footprints')
+const footprints = (existsSync(fdir) ? readdirSync(fdir) : []).filter((f) => f.endsWith('.geojson')).map((f) => f.replace(/\.geojson$/, ''))
 const raw = { site: read('site.yml'), about: read('about.yml'), tech: read('tech.yml'),
-  projects: read('projects.yml'), resume: read('resume.yml'), journeys, regions }
+  projects: read('projects.yml'), resume: read('resume.yml'), journeys, regions, footprints }
 
 const { content, errors } = loadContent(raw, (p) => existsSync(join(root, 'public', p)))
 if (errors.length) {

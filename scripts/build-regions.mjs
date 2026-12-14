@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Regenerates the project region outlines in content/regions/ from public-domain map data
-// (Natural Earth via world-atlas, US Census via us-atlas, NPS boundaries saved in scripts/regions-src).
+// (Natural Earth via world-atlas, US Census via us-atlas; NPS and OpenStreetMap boundaries saved in scripts/regions-src).
 // Run: npm run regions
 // Each file is a GeoJSON Feature; projects.yml refers to it by file name (region.geojson).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -54,7 +54,30 @@ const us50 = merge(states, states.objects.states.geometries.filter((g) => !NOT_U
 // NPS Land Resources Division boundary for GLAC, generalized to ~100 m by the NPS ArcGIS service
 const glacier = JSON.parse(readFileSync(join(root, 'scripts', 'regions-src', 'glacier-np.json'), 'utf8'))
 
-const NE = 'Natural Earth (world-atlas)', CENSUS = 'US Census (us-atlas)', NPS = 'National Park Service'
+// City limits from OpenStreetMap (Nominatim), generalized to ~50-100 m; © OpenStreetMap contributors, ODbL
+const cityFile = (f) => JSON.parse(readFileSync(join(root, 'scripts', 'regions-src', f), 'utf8'))
+
+// FIFA member associations, approximated by country/territory outlines. Excluded: places with no
+// FIFA member of their own (Greenland, Monaco, Vatican, Micronesia, Kiribati, ...), uninhabited
+// territories and Antarctica. England, Scotland, Wales and Northern Ireland share the UK outline.
+const NOT_FIFA = ['Antarctica', 'Ashmore and Cartier Is.', 'Br. Indian Ocean Ter.', 'Falkland Is.', 'Fr. S. Antarctic Lands', 'Greenland',
+  'Heard I. and McDonald Is.', 'Indian Ocean Ter.', 'Kiribati', 'Marshall Is.', 'Micronesia', 'Monaco', 'N. Cyprus', 'N. Mariana Is.', 'Nauru',
+  'Niue', 'Norfolk Island', 'Palau', 'Pitcairn Is.', 'S. Geo. and the Is.', 'Saint Helena', 'Sint Maarten', 'St-Barthélemy', 'St-Martin',
+  'St. Pierre and Miquelon', 'Vatican', 'W. Sahara', 'Wallis and Futuna Is.']
+function fifaMembers() {
+  const keep = world.objects.countries.geometries.filter((g) => !NOT_FIFA.includes(g.properties.name))
+  // one polygon list, country by country, so the outline layer also draws the borders between members
+  return { type: 'MultiPolygon', coordinates: keep.flatMap((g) => {
+    const geom = feature(world, g).geometry
+    const coarse = simplify(geom, 0.2, 0.3).coordinates
+    if (coarse.length) return coarse
+    // small island members would vanish at this tolerance: keep their largest island, finely
+    const fine = simplify(geom, 0.01).coordinates
+    return fine.length ? [fine.reduce((a, b) => (b[0].length > a[0].length ? b : a))] : []
+  }).map((p) => p.map((r) => r.map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]))) }
+}
+
+const NE = 'Natural Earth (world-atlas)', CENSUS = 'US Census (us-atlas)', NPS = 'National Park Service', OSM = '© OpenStreetMap contributors (ODbL)'
 const regions = {
   'africa': { name: 'Africa', source: NE, geometry: africa() },
   'usa': { name: 'United States', source: CENSUS, geometry: simplify(us50, 0.003, 0.005) },
@@ -62,11 +85,17 @@ const regions = {
   'north-dakota': { name: 'North Dakota', source: CENSUS, geometry: simplify(state('North Dakota').geometry, 0.004) },
   'malawi': { name: 'Malawi', source: NE, geometry: simplify(feature(world, country('Malawi')).geometry, 0.02) },
   'south-africa': { name: 'South Africa', source: 'Natural Earth 1:10m (world-atlas)', geometry: simplify(feature(world10, country('South Africa', world10)).geometry, 0.006, 0.05) },
+  'san-jose': { name: 'San Jose, CA', source: OSM, geometry: cityFile('san-jose.json') },
+  'zurich': { name: 'Zürich', source: OSM, geometry: cityFile('zurich.json') },
+  'fifa-members': { name: 'FIFA member associations', source: NE, geometry: fifaMembers() },
   'glacier-np': { name: 'Glacier National Park', source: NPS, geometry: { type: 'MultiPolygon', coordinates: [glacier.coordinates] } },
 }
-mkdirSync(join(root, 'content', 'regions'), { recursive: true })
+// footprints are large and only drawn when their project is selected, so the site loads them on demand
+const FOOTPRINTS = ['fifa-members']
+for (const d of ['regions', 'footprints']) mkdirSync(join(root, 'content', d), { recursive: true })
 for (const [id, r] of Object.entries(regions)) {
   const f = { type: 'Feature', properties: { id, name: r.name, source: r.source }, geometry: r.geometry }
-  writeFileSync(join(root, 'content', 'regions', `${id}.geojson`), JSON.stringify(f) + '\n')
-  console.log(`content/regions/${id}.geojson  ${JSON.stringify(f).length} bytes`)
+  const dir = FOOTPRINTS.includes(id) ? 'footprints' : 'regions'
+  writeFileSync(join(root, 'content', dir, `${id}.geojson`), JSON.stringify(f) + '\n')
+  console.log(`content/${dir}/${id}.geojson  ${JSON.stringify(f).length} bytes`)
 }

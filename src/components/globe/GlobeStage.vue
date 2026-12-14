@@ -4,7 +4,8 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { MapLibreOverlay } from '@deck.gl/maplibre'
 import { createMap, maplibregl, point, collection, reducedMotion, webglSupported } from '../../lib/map.js'
-import { regionFeatures, regionById } from '../../lib/regions.js'
+import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
+import { loadFootprint } from '../../content/index.js'
 import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
 import { loadIndex, loadYear, yearColor, yearToDays } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
@@ -67,8 +68,20 @@ function renderArcs() {
   })
 }
 
+let footprintFor = null
+async function applySelectionExtent() {
+  const p = projectById[ui.selected]
+  map.setPaintProperty('global-tint', 'fill-opacity', p?.scope === 'global' && !p.footprint ? 0.1 : 0)
+  const want = p?.footprint?.geojson ?? null
+  if (want === footprintFor) return
+  footprintFor = want
+  const f = want ? await loadFootprint(want) : null
+  if (footprintFor === want) map?.getSource('footprint')?.setData(collection(f ? [f] : []))
+}
+
 function applyHighlight() {
   if (!map?.getLayer('career-pin')) return
+  applySelectionExtent()
   const [a, b] = ui.range ?? [0, 9999]
   const on = ui.range ? activeIn(a, b).map((c) => c.id) : career.map((c) => c.id)
   const sel = ui.selected ?? ''
@@ -84,7 +97,7 @@ function applyHighlight() {
 function applyLayers() {
   if (!map?.getLayer('career-pin')) return
   const vis = (on) => (on ? 'visible' : 'none')
-  for (const id of ['region-fill', 'region-line']) map.setLayoutProperty(id, 'visibility', vis(ui.layers.projects))
+  for (const id of ['region-fill', 'region-line', 'region-pin', 'footprint-fill', 'footprint-line', 'global-tint']) map.setLayoutProperty(id, 'visibility', vis(ui.layers.projects))
   map.setLayoutProperty('career-pin', 'visibility', vis(ui.layers.career))
   map.setLayoutProperty('stop-dot', 'visibility', vis(ui.layers.journeys))
   renderArcs()
@@ -95,6 +108,12 @@ function focusOn(id) {
   stopSpin()
   const opts = { duration: reducedMotion() ? 0 : 1800, essential: true }
   const pad = cardPadding()
+  const proj = projectById[id]
+  if (proj?.scope === 'global' && proj.location) {
+    // whole planet, turned to the anchor
+    const w = el.value?.clientWidth ?? 1200
+    return map.flyTo({ ...opts, center: proj.location.center, zoom: w < 760 ? 0.8 : 1.45, padding: pad })
+  }
   if (regionById[id]) {
     // frame the region with some context around it (less for continents, which are already wide)
     const cam = map.cameraForBounds(regionById[id].bbox, { padding: pad })
@@ -135,9 +154,25 @@ function startSpin() {
 function stopSpin() { cancelAnimationFrame(spin); spin = null }
 
 function addLayers() {
+  // whole-globe tint for a selected global project without a footprint (two halves: no ring spans 360°)
+  const half = (w, e) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[w, -85], [e, -85], [e, 85], [w, 85], [w, -85]]] } })
+  map.addSource('world', { type: 'geojson', data: collection([half(-180, 0), half(0, 180)]) })
+  map.addLayer({ id: 'global-tint', type: 'fill', source: 'world', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 600 }, 'fill-antialias': false } })
+  // footprint of the selected project (e.g. FIFA member associations), loaded on demand
+  map.addSource('footprint', { type: 'geojson', data: collection([]) })
+  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.13 } })
+  map.addLayer({ id: 'footprint-line', type: 'line', source: 'footprint', paint: { 'line-color': '#5cc7ff', 'line-width': 0.6, 'line-opacity': 0.45 } })
+
   map.addSource('regions', { type: 'geojson', data: collection(regionFeatures) })
   map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.14 } })
   map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': '#5cc7ff', 'line-width': 1, 'line-opacity': 0.55 } })
+
+  map.addSource('region-pins', { type: 'geojson', data: smallRegionPins })
+  map.addLayer({ id: 'region-pin', type: 'circle', source: 'region-pins', paint: {
+    'circle-radius': ['case', ['get', 'global'], 5, 4], 'circle-color': '#02A1F9',
+    'circle-stroke-color': '#bfe8ff', 'circle-stroke-width': ['case', ['get', 'global'], 2, 1],
+    'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.95, 6, 0],
+    'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6, 0] } })
 
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
@@ -160,12 +195,14 @@ function addLayers() {
   const tip = (html) => (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(e.lngLat).setHTML(html(e.features[0].properties)).addTo(map) }
   const untip = () => { map.getCanvas().style.cursor = ''; popup.remove() }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-  map.on('mousemove', 'region-fill', tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.label)}`))
+  const regionTip = tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.label)}`)
+  map.on('mousemove', 'region-fill', regionTip)
+  map.on('mousemove', 'region-pin', regionTip)
   map.on('mousemove', 'career-pin', tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.org)} · ${esc(p.label)}${p.remote ? '<br><i>remote</i>' : ''}`))
   map.on('mousemove', 'stop-dot', tip((p) => `<b>${esc(p.place)}</b><br>${p.year} · ${p.photos} photo${p.photos > 1 ? 's' : ''}`))
-  for (const l of ['region-fill', 'career-pin', 'stop-dot']) map.on('mouseleave', l, untip)
+  for (const l of ['region-fill', 'region-pin', 'career-pin', 'stop-dot']) map.on('mouseleave', l, untip)
   map.on('click', (e) => {
-    const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
+    const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'region-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
     if (!f) return
     select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects')
     ui.sheetOpen = true
