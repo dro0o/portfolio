@@ -35,6 +35,19 @@ const country = (name, topo = world) => topo.objects.countries.geometries.find((
 const state = (name) => feature(states, states.objects.states).features.find((f) => f.properties.name === name)
 
 const AFRICA = ['Algeria','Angola','Benin','Botswana','Burkina Faso','Burundi','Cameroon','Cabo Verde','Central African Rep.','Chad','Comoros','Congo','Dem. Rep. Congo',"Côte d'Ivoire",'Djibouti','Egypt','Eq. Guinea','Eritrea','eSwatini','Ethiopia','Gabon','Gambia','Ghana','Guinea','Guinea-Bissau','Kenya','Lesotho','Liberia','Libya','Madagascar','Malawi','Mali','Mauritania','Mauritius','Morocco','Mozambique','Namibia','Niger','Nigeria','Rwanda','São Tomé and Principe','Senegal','Seychelles','Sierra Leone','Somalia','Somaliland','South Africa','S. Sudan','Sudan','Tanzania','Togo','Tunisia','Uganda','W. Sahara','Zambia','Zimbabwe']
+// Mainland and large islands are simplified coarsely; the island nations would vanish at that
+// tolerance (or under the minimum-area filter), so they are added back at a fine tolerance.
+const AFRICA_ISLANDS = ['Cabo Verde', 'Comoros', 'Mauritius', 'Seychelles', 'São Tomé and Principe']
+function africa() {
+  const main = simplify(merge(world, world.objects.countries.geometries.filter((g) => AFRICA.includes(g.properties.name) && !AFRICA_ISLANDS.includes(g.properties.name))), 0.12, 0.5)
+  const islands = AFRICA_ISLANDS.flatMap((n) => {
+    const geom = feature(world, country(n)).geometry
+    if (!geom) throw new Error(`world-atlas has no country named ${n}`)
+    return simplify(geom, 0.004).coordinates
+  })
+  return { type: 'MultiPolygon', coordinates: [...main.coordinates, ...islands] }
+}
+
 const NOT_LOWER48 = ['Alaska', 'Hawaii', 'Puerto Rico', 'United States Virgin Islands', 'Guam', 'Commonwealth of the Northern Mariana Islands', 'American Samoa']
 const lower48 = merge(states, states.objects.states.geometries.filter((g) => !NOT_LOWER48.includes(g.properties.name)))
 // NPS Land Resources Division boundary for GLAC, generalized to ~100 m by the NPS ArcGIS service
@@ -42,7 +55,7 @@ const glacier = JSON.parse(readFileSync(join(root, 'scripts', 'regions-src', 'gl
 
 const NE = 'Natural Earth (world-atlas)', CENSUS = 'US Census (us-atlas)', NPS = 'National Park Service'
 const regions = {
-  'africa': { name: 'Africa', source: NE, geometry: simplify(merge(world, world.objects.countries.geometries.filter((g) => AFRICA.includes(g.properties.name))), 0.12, 0.5) },
+  'africa': { name: 'Africa', source: NE, geometry: africa() },
   'usa-lower48': { name: 'United States', source: CENSUS, geometry: simplify(lower48, 0.003, 0.002) },
   'wisconsin': { name: 'Wisconsin', source: CENSUS, geometry: simplify(state('Wisconsin').geometry, 0.004, 0.001) },
   'north-dakota': { name: 'North Dakota', source: CENSUS, geometry: simplify(state('North Dakota').geometry, 0.004) },
