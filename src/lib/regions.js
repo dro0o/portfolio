@@ -22,7 +22,11 @@ export const regionFeatures = content.projects
   .filter((p) => p.location && p.region)
   .map((p) => {
     const geometry = p.region.geojson ? content.regions[p.region.geojson].geometry : circle(p.location.center, p.region.radius_km)
-    return { type: 'Feature', id: p.id, geometry, properties: { id: p.id, title: p.title, label: p.location.label }, bbox: bbox(geometry) }
+    const box = bbox(geometry)
+    const area = (box[1][0] - box[0][0]) * (box[1][1] - box[0][1]) * Math.cos(((box[0][1] + box[1][1]) / 2) * (Math.PI / 180))
+    return { type: 'Feature', id: p.id, geometry, properties: { id: p.id, title: p.title, label: p.location.label, area }, bbox: box }
   })
+  // largest first, so smaller regions (Croo Mobile inside the US) draw on top and win hover and clicks
+  .sort((a, b) => b.properties.area - a.properties.area)
 
 export const regionById = Object.fromEntries(regionFeatures.map((f) => [f.id, f]))

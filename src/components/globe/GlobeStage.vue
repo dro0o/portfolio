@@ -95,7 +95,11 @@ function focusOn(id) {
   stopSpin()
   const opts = { duration: reducedMotion() ? 0 : 1800, essential: true }
   const pad = cardPadding()
-  if (regionById[id]) return map.fitBounds(regionById[id].bbox, { ...opts, padding: pad, maxZoom: 4.6 })
+  if (regionById[id]) {
+    // frame the region with some context around it: small parks zoom in, continents stay whole
+    const cam = map.cameraForBounds(regionById[id].bbox, { padding: pad })
+    if (cam) return map.flyTo({ ...opts, center: cam.center, zoom: Math.min(8, cam.zoom - 0.7), padding: pad })
+  }
   const c = careerById[id]
   if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: 4.2, padding: pad })
 }
@@ -129,8 +133,8 @@ function stopSpin() { cancelAnimationFrame(spin); spin = null }
 
 function addLayers() {
   map.addSource('regions', { type: 'geojson', data: collection(regionFeatures) })
-  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.14 } })
-  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', paint: { 'line-color': '#5cc7ff', 'line-width': 1, 'line-opacity': 0.55 } })
+  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.14 } })
+  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': '#5cc7ff', 'line-width': 1, 'line-opacity': 0.55 } })
 
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
