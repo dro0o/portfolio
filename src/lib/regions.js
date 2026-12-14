@@ -12,8 +12,15 @@ function circle([lon, lat], km, steps = 72) {
   return { type: 'Polygon', coordinates: [ring] }
 }
 
+const ringArea = (r) => Math.abs(r.reduce((s, p, i) => (i ? s + (r[i - 1][0] * p[1] - p[0] * r[i - 1][1]) : 0), 0)) / 2
+
+// Bounds used for framing: only the main landmass(es). Outlying islands (Cabo Verde for Africa)
+// stay in the outline but would otherwise drag the camera out over open ocean.
 function bbox(geom) {
-  const pts = (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates).flatMap((p) => p[0])
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates
+  const areas = polys.map((p) => ringArea(p[0]))
+  const big = Math.max(...areas)
+  const pts = polys.filter((_, i) => areas[i] >= big * 0.05).flatMap((p) => p[0])
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
   return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]
 }

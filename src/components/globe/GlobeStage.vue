@@ -96,9 +96,12 @@ function focusOn(id) {
   const opts = { duration: reducedMotion() ? 0 : 1800, essential: true }
   const pad = cardPadding()
   if (regionById[id]) {
-    // frame the region with some context around it: small parks zoom in, continents stay whole
+    // frame the region with some context around it (less for continents, which are already wide)
     const cam = map.cameraForBounds(regionById[id].bbox, { padding: pad })
-    if (cam) return map.flyTo({ ...opts, center: cam.center, zoom: Math.min(8, cam.zoom - 0.7), padding: pad })
+    // cameraForBounds already shifts its center for the padding; flyTo applies the padding again,
+    // so center on the middle of the bounds and only take the zoom from it
+    const [[w, so], [e, n]] = regionById[id].bbox
+    if (cam) return map.flyTo({ ...opts, center: [(w + e) / 2, (so + n) / 2], zoom: Math.min(8, cam.zoom - (cam.zoom < 3 ? 0.2 : 0.7)), padding: pad })
   }
   const c = careerById[id]
   if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: 4.2, padding: pad })
