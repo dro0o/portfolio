@@ -75,7 +75,7 @@ const projects = z.array(
       ])
       .optional(),
     // global projects: the region is only an anchor (where it was prototyped, an HQ); the card says
-    // "Global", and selecting it shows the whole globe (tinted, or with the footprint below)
+    // "Global · <location label>" and the globe shows just the region
     scope: z.enum(['global']).optional(),
     // optional extent drawn while the project is selected: a file in content/footprints
     footprint: z.object({ geojson: z.string().regex(/^[a-z0-9-]+$/, 'footprint file name, without .geojson') }).optional(),

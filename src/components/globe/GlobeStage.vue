@@ -71,7 +71,6 @@ function renderArcs() {
 let footprintFor = null
 async function applySelectionExtent() {
   const p = projectById[ui.selected]
-  map.setPaintProperty('global-tint', 'fill-opacity', p?.scope === 'global' && !p.footprint ? 0.1 : 0)
   const want = p?.footprint?.geojson ?? null
   if (want === footprintFor) return
   footprintFor = want
@@ -97,7 +96,7 @@ function applyHighlight() {
 function applyLayers() {
   if (!map?.getLayer('career-pin')) return
   const vis = (on) => (on ? 'visible' : 'none')
-  for (const id of ['region-fill', 'region-line', 'region-pin', 'footprint-fill', 'footprint-line', 'global-tint']) map.setLayoutProperty(id, 'visibility', vis(ui.layers.projects))
+  for (const id of ['region-fill', 'region-line', 'region-pin', 'footprint-fill', 'footprint-line']) map.setLayoutProperty(id, 'visibility', vis(ui.layers.projects))
   map.setLayoutProperty('career-pin', 'visibility', vis(ui.layers.career))
   map.setLayoutProperty('stop-dot', 'visibility', vis(ui.layers.journeys))
   renderArcs()
@@ -108,12 +107,6 @@ function focusOn(id) {
   stopSpin()
   const opts = { duration: reducedMotion() ? 0 : 1800, essential: true }
   const pad = cardPadding()
-  const proj = projectById[id]
-  if (proj?.scope === 'global' && proj.location) {
-    // whole planet, turned to the anchor
-    const w = el.value?.clientWidth ?? 1200
-    return map.flyTo({ ...opts, center: proj.location.center, zoom: w < 760 ? 0.8 : 1.45, padding: pad })
-  }
   if (regionById[id]) {
     // frame the region with some context around it (less for continents, which are already wide)
     const cam = map.cameraForBounds(regionById[id].bbox, { padding: pad })
@@ -154,10 +147,6 @@ function startSpin() {
 function stopSpin() { cancelAnimationFrame(spin); spin = null }
 
 function addLayers() {
-  // whole-globe tint for a selected global project without a footprint (two halves: no ring spans 360°)
-  const half = (w, e) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[w, -85], [e, -85], [e, 85], [w, 85], [w, -85]]] } })
-  map.addSource('world', { type: 'geojson', data: collection([half(-180, 0), half(0, 180)]) })
-  map.addLayer({ id: 'global-tint', type: 'fill', source: 'world', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 600 }, 'fill-antialias': false } })
   // footprint of the selected project (e.g. FIFA member associations), loaded on demand
   map.addSource('footprint', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.13 } })

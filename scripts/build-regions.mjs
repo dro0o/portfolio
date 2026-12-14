@@ -54,7 +54,8 @@ const us50 = merge(states, states.objects.states.geometries.filter((g) => !NOT_U
 // NPS Land Resources Division boundary for GLAC, generalized to ~100 m by the NPS ArcGIS service
 const glacier = JSON.parse(readFileSync(join(root, 'scripts', 'regions-src', 'glacier-np.json'), 'utf8'))
 
-// City limits from OpenStreetMap (Nominatim), generalized to ~50-100 m; © OpenStreetMap contributors, ODbL
+// Saved boundaries in scripts/regions-src: Zürich city limits from OpenStreetMap (© OpenStreetMap contributors,
+// ODbL) and the Bay Area from US Census counties, each generalized to ~50-150 m
 const cityFile = (f) => JSON.parse(readFileSync(join(root, 'scripts', 'regions-src', f), 'utf8'))
 
 // FIFA member associations, approximated by country/territory outlines. Excluded: places with no
@@ -85,7 +86,10 @@ const regions = {
   'north-dakota': { name: 'North Dakota', source: CENSUS, geometry: simplify(state('North Dakota').geometry, 0.004) },
   'malawi': { name: 'Malawi', source: NE, geometry: simplify(feature(world, country('Malawi')).geometry, 0.02) },
   'south-africa': { name: 'South Africa', source: 'Natural Earth 1:10m (world-atlas)', geometry: simplify(feature(world10, country('South Africa', world10)).geometry, 0.006, 0.05) },
-  'san-jose': { name: 'San Jose, CA', source: OSM, geometry: cityFile('san-jose.json') },
+  // the nine Bay Area counties (Alameda, Contra Costa, Marin, Napa, San Francisco, San Mateo, Santa Clara,
+  // Solano, Sonoma) dissolved into one outline, from Census 1:500k cartographic counties (shoreline-clipped)
+  'bay-area': { name: 'San Francisco Bay Area', source: 'US Census 1:500k counties', geometry: cityFile('bay-area.json') },
+  // scripts/regions-src/san-jose.json (San Jose city limits) is kept for reference; add a 'san-jose' entry to use it
   'zurich': { name: 'Zürich', source: OSM, geometry: cityFile('zurich.json') },
   'fifa-members': { name: 'FIFA member associations', source: NE, geometry: fifaMembers() },
   'glacier-np': { name: 'Glacier National Park', source: NPS, geometry: { type: 'MultiPolygon', coordinates: [glacier.coordinates] } },
