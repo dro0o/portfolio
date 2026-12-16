@@ -14,7 +14,7 @@ import { ui, select } from '../../state/ui.js'
 const props = defineProps({ playhead: { type: Number, default: null } }) // decimal year while playing
 const el = ref(null)
 const failed = ref(!webglSupported())
-let map, overlay, popup, spin
+let map, overlay, popup, spin, resizeObs
 let index = { years: {} }, yearSpan = [2000, 2000]
 let journeyData = { arcs: [], stops: [] }
 
@@ -122,10 +122,33 @@ function focusOn(id) {
   if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: c.kind === 'edu' ? 6.2 : 8.5, padding: pad })
 }
 
-// Keep the focus point clear of the floating card (left on desktop, bottom sheet on phones)
+// The open sky between the card, the timeline and the window edges. Map padding keeps the globe
+// (and anything we fly to) centered in that space rather than in the whole window.
+function freeArea() {
+  const w = el.value?.clientWidth ?? window.innerWidth, h = el.value?.clientHeight ?? window.innerHeight
+  const card = document.querySelector('.card')?.getBoundingClientRect()
+  const dock = document.querySelector('.dock')?.getBoundingClientRect()
+  if (w < 760) // phones: timeline across the top, card as a bottom sheet
+    return { top: (dock?.bottom ?? 56) + 8, bottom: h - (card?.top ?? h * 0.62) + 8, left: 8, right: 8 }
+  return { top: 16, bottom: h - (dock?.top ?? h - 160) + 16, left: (card?.right ?? 436) + 16, right: 16 }
+}
+
+// focus padding: the free area plus some breathing room around the subject
 function cardPadding() {
-  const w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
-  return w < 760 ? { top: 60, bottom: h * 0.45, left: 30, right: 30 } : { top: 80, bottom: 170, left: Math.min(460, w * 0.4), right: 60 }
+  const a = freeArea(), m = (el.value?.clientWidth ?? 1200) < 760 ? 16 : 40
+  return { top: a.top + m, bottom: a.bottom + m, left: a.left + m, right: a.right + m }
+}
+
+// zoom at which the whole globe fills most of the free area (radius = 512 * 2^z / 2π px)
+function globeZoom() {
+  const a = freeArea(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
+  const r = 0.44 * Math.min(w - a.left - a.right, h - a.top - a.bottom)
+  return Math.log2((2 * Math.PI * r) / 512)
+}
+
+function fitToFreeArea() {
+  if (!map) return
+  map.setPadding(freeArea())
 }
 
 function focusRange() {
@@ -273,7 +296,12 @@ onMounted(async () => {
     map.setSky?.({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 6, 0.2] })
     addLayers()
     refreshJourneys()
-    if (ui.selected) focusOn(ui.selected); else startSpin()
+    fitToFreeArea()
+    if (ui.selected) focusOn(ui.selected)
+    else { map.jumpTo({ zoom: globeZoom() }); startSpin() }
+    // keep the globe centered when the window, the timeline or the phone sheet changes size
+    resizeObs = new ResizeObserver(() => { if (!map.isMoving()) fitToFreeArea() })
+    for (const n of [el.value, document.querySelector('.dock'), document.querySelector('.card')]) if (n) resizeObs.observe(n)
   })
   index = await loadIndex()
   const ys = Object.keys(index.years).map(Number)
@@ -281,7 +309,7 @@ onMounted(async () => {
   if (map?.getSource('stops')) refreshJourneys()
 })
 
-onBeforeUnmount(() => { stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
+onBeforeUnmount(() => { resizeObs?.disconnect(); stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
 
 watch(() => ui.selected, (id) => { applyHighlight(); focusOn(id) })
 watch(() => ui.range, () => { applyHighlight(); refreshJourneys() }, { deep: true })
