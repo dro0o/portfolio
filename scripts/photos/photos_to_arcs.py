@@ -89,6 +89,7 @@ def load_config(path: Path | None) -> dict:
         text = path.read_text()
     cfg = tomllib.loads(text)
     cfg.setdefault("albums", [])
+    cfg.setdefault("library", "")  # path to a .photoslibrary; empty = the one Photos last opened
     cfg.setdefault("skip_shared", True)
     cfg.setdefault("buffer_days", 90)
     cfg.setdefault("coord_decimals", 2)
@@ -118,12 +119,37 @@ def _place_from_names(names) -> str:
     return ", ".join(p for p in (city, tail) if p)
 
 
+DEFAULT_LIBRARY = Path.home() / "Pictures" / "Photos Library.photoslibrary"
+
+
+def open_library(osxphotos, library: str):
+    """Open the configured library, else the one Photos last used, else ~/Pictures/Photos Library."""
+    if library:
+        path = Path(library).expanduser()
+        if not path.exists():
+            sys.exit(f"Photos library not found: {path}")
+        return osxphotos.PhotosDB(dbfile=str(path))
+    try:
+        return osxphotos.PhotosDB()
+    except FileNotFoundError:
+        # osxphotos finds the last-used library through Photos' own preferences, which need
+        # Full Disk Access to read; fall back to the default location
+        if DEFAULT_LIBRARY.exists():
+            return osxphotos.PhotosDB(dbfile=str(DEFAULT_LIBRARY))
+        sys.exit(
+            "Couldn't find the Photos library.\n"
+            "  1. Give your terminal app Full Disk Access (System Settings > Privacy & Security), then reopen it, or\n"
+            "  2. pass it explicitly:  --library \"~/Pictures/Photos Library.photoslibrary\"\n"
+            "     (Photos > Settings > General shows the library's location)"
+        )
+
+
 def read_photos_library(cfg: dict) -> list[Photo]:
     try:
         import osxphotos  # type: ignore
     except ImportError:
         sys.exit("osxphotos is not installed. On macOS run:  uv sync --extra mac")
-    db = osxphotos.PhotosDB()
+    db = open_library(osxphotos, cfg["library"])
     found = db.photos(albums=cfg["albums"]) if cfg["albums"] else db.photos()
     out: list[Photo] = []
     for p in found:
@@ -321,6 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", type=Path, help="default: config.local.toml next to this script")
     ap.add_argument("--input-json", type=Path, help="read photos from JSON instead of the Photos library")
+    ap.add_argument("--library", help="path to a .photoslibrary (overrides 'library' in the config)")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
     ap.add_argument("--rebuild", type=int, action="append", default=[], metavar="YEAR", help="rewrite a final year")
     ap.add_argument("--now", help="pretend it is this ISO date (testing)")
@@ -329,6 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
+    if args.library:
+        cfg["library"] = args.library
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=UTC) if args.now else dt.datetime.now(UTC)
     cutoff = now - dt.timedelta(days=cfg["buffer_days"])
     out_dir = (args.out or (HERE / cfg["out_dir"])).resolve()

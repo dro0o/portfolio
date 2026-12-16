@@ -1,6 +1,7 @@
 # Copy to config.local.toml (git-ignored) and fill in. Never commit real mask boxes.
 
 # Which photos to read. Empty list = every photo in the library that has a location.
+# library = "~/Pictures/Photos Library.photoslibrary"   # optional; default is the library Photos last opened
 albums = []
 # Skip photos in shared iCloud albums: they may be other people's photos and locations.
 skip_shared = true
