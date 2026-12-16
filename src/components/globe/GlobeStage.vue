@@ -286,6 +286,8 @@ watch(() => ui.selected, (id) => { applyHighlight(); focusOn(id) })
 watch(() => ui.range, () => { applyHighlight(); refreshJourneys() }, { deep: true })
 watch(() => ui.range?.join(), () => focusRange())
 watch(() => ({ ...ui.layers }), applyLayers)
+// hiding work & study clears a selected work, study or certification entry (focusOn(null) leaves the camera alone)
+watch(() => ui.layers.career, (on) => { if (!on && careerById[ui.selected]) ui.selected = null })
 watch(() => props.playhead, renderArcs)
 
 defineExpose({ focusOn })
