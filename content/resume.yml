@@ -96,7 +96,7 @@ experience:
 
   - role: Senior Software Engineer
     org: Leidos
-    dates: Mar 2026 - Nov 2026
+    dates: Mar 2026 - Oct 2026
     url: https://www.leidos.com/
     logo: /media/img/resume/leidos.png
     location: { label: 'Beale Air Force Base, CA', center: [-121.436, 39.136] }
@@ -148,7 +148,7 @@ experience:
 
   - role: Geospatial Software & Data Engineer
     org: Quevera
-    dates: Oct 2018 - Jul 2020
+    dates: Oct 2018 - Jun 2020
     logo: /media/img/resume/qlogo.jpeg
     location: { label: 'Reston, VA', center: [-77.3570, 38.9586] }
     bullets:
@@ -207,7 +207,7 @@ experience:
 
   - role: Engineering Analyst Team Lead
     org: SAIC
-    dates: Feb 2016 - Feb 2017
+    dates: Feb 2016 - Jan 2017
     logo: /media/img/resume/saic.png
     location: { label: 'Arlington, VA', center: [-77.0910, 38.8816] }
     bullets:
