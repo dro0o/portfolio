@@ -115,6 +115,7 @@ const resume = z.object({
     z.object({
       role: z.string(),
       org: z.string(),
+      short: z.string().optional(), // timeline label, e.g. 'BAH'
       dates: z.string(),
       remote: z.boolean().default(false), // hollow pin at the organization's location
       url: z.string().optional(),

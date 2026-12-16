@@ -19,7 +19,7 @@ let index = { years: {} }, yearSpan = [2000, 2000]
 let journeyData = { arcs: [], stops: [] }
 
 const careerPins = collection(career.filter((c) => c.location).map((c) =>
-  point(c.location.center, { id: c.id, kind: c.kind, remote: c.remote, hollow: c.remote && c.kind !== 'cert', title: c.title, org: c.short, label: c.location.label, color: colorOf(c.kind) })))
+  point(c.location.center, { id: c.id, kind: c.kind, remote: c.remote, hollow: c.remote && c.kind !== 'cert', title: c.title, org: c.org, label: c.location.label, color: colorOf(c.kind) })))
 
 function windowYears() {
   const ys = Object.keys(index.years).map(Number)

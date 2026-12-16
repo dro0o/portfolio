@@ -3,6 +3,7 @@
 # location (optional) puts an entry on the career map: { label, center: [lng, lat] }
 # remote: true draws it as a hollow pin at the organization's location (not where you were)
 # dates (education) feed the timeline lanes, same format as experience
+# short (optional) is the label on the timeline bar when the name doesn't fit, e.g. BAH
 # Entries without a location simply don't appear on the map.
 # ─────────────────────────────────────────────────────────────────────────────
 education:
@@ -30,13 +31,13 @@ certifications:
     issuer: Palantir Technologies
     url: https://www.palantir.com/
     logo: /media/img/certs/palantir.png
-    date: May 2026
+    date: Jun 2026
     location: { label: 'Beale Air Force Base, CA', center: [-121.436, 39.136] }   # with Leidos
   - name: Professional Certificate in Machine Learning and Artificial Intelligence
     issuer: UC Berkeley Executive Education
     url: https://executive.berkeley.edu/
     logo: /media/img/certs/berkeley-exec-ed.png
-    date: Nov 2025 - Jun 2026
+    date: Nov 2025 - May 2026
     location: { label: 'Berkeley, CA', center: [-122.2585, 37.8719] }   # UC Berkeley
   - name: Certified Usability Architect (CUA™)
     issuer: Human Factors International
@@ -120,7 +121,7 @@ experience:
 
   - role: Principal Software Engineer
     org: Bluechip Technologies, LLC
-    dates: Jul 2020 - Mar 2026
+    dates: Jul 2020 - Feb 2026
     remote: true
     url: http://www.bluechip.tech/
     logo: /media/img/resume/bluechip.png
@@ -164,6 +165,7 @@ experience:
 
   - role: Geospatial Software Engineer
     org: Booz Allen Hamilton
+    short: BAH
     dates: Dec 2017 - Sep 2018
     logo: /media/img/resume/bah.jpeg
     location: { label: 'Reston, VA', center: [-77.3570, 38.9586] }
@@ -179,7 +181,8 @@ experience:
 
   - role: System Modeling Engineer, Wargame Analyst
     org: Booz Allen Hamilton
-    dates: Feb 2017 - Dec 2017
+    short: BAH
+    dates: Feb 2017 - Nov 2017
     logo: /media/img/resume/bah.jpeg
     location: { label: 'Chantilly, VA', center: [-77.4311, 38.8943] }
     bullets:
@@ -215,7 +218,7 @@ experience:
 
   - role: Systems Engineer, Engineering Analyst
     org: SAIC
-    dates: Apr 2013 - Feb 2016
+    dates: May 2013 - Jan 2016
     logo: /media/img/resume/saic.png
     location: { label: 'McLean, VA', center: [-77.1773, 38.9339] }
     bullets:
@@ -264,6 +267,7 @@ experience:
 
   - role: Engineering Missionary
     org: 'Villages of Hope: Africa Society'
+    short: VOH
     dates: Feb 2012 - May 2012
     url: https://vohafrica.com/
     logo: /media/img/resume/vohafrica.png

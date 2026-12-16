@@ -26,7 +26,7 @@ function entry(kind, src, title, org, dates) {
   return {
     id: `${kind}-${slug(org)}-${slug(title)}`.slice(0, 80),
     kind, present,
-    title, org, short: org.replace(/,.*$/, ''), dates: dates ?? '',
+    title, org, short: src.short ?? org.replace(/,.*$/, ''), dates: dates ?? '',
     remote: !!src.remote, url: src.url, logo: src.logo, location: src.location,
     start: r ? startOf(r.start) : null, end: r ? endOf(r.end) : null,
     src,

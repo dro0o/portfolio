@@ -138,8 +138,8 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
         <div v-for="(row, i) in l.rows" :key="i" class="lane-row">
           <button v-for="c in row" :key="c.id" class="lane-bar" :class="{ off: !active(c), sel: ui.selected === c.id }"
             :style="{ left: pct(c.start), width: `calc(${width(c.start, c.end)} - 2px)`, '--c': colorOf(c.kind) }"
-            :title="`${c.title} · ${c.short} · ${c.dates}`" @click="select(c.id, 'resume'); ui.sheetOpen = true">
-            <span>{{ c.short }}</span>
+            :title="`${c.title} · ${c.org} · ${c.dates}`" @click="select(c.id, 'resume'); ui.sheetOpen = true">
+            <span v-if="c.kind !== 'cert'">{{ c.short }}</span>
           </button>
         </div>
       </div>
