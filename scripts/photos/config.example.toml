@@ -7,6 +7,13 @@ albums = []
 skip_shared = true
 start_year = 0          # ignore photos taken before this year (0 = no limit)
 
+# Cameras: keep only photos taken with your own phones. `--list-cameras` prints the model names.
+# Each entry is a model, or a model limited to the years you had it (someone else may have the same phone):
+#   cameras = ["iPhone 15 Pro", { model = "iPhone 8", from = 2017, to = 2020 }]
+cameras = []
+exclude_cameras = []    # models to drop even when cameras is empty
+unknown_camera = true   # keep photos with no camera model (scans, some messaging apps strip it)
+
 # Privacy
 buffer_days = 90        # only photos older than this are published; a year is final once it is fully past the buffer
 coord_decimals = 2      # ~1.1 km; published coordinates are rounded to this many decimals

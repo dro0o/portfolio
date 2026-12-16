@@ -50,6 +50,7 @@ class Photo:
     lon: float
     alt: float | None = None
     place: str = ""
+    camera: str = ""  # EXIF camera model, e.g. "iPhone 12 Pro"; "" when the photo has none
 
 
 @dataclass
@@ -90,6 +91,9 @@ def load_config(path: Path | None) -> dict:
     cfg = tomllib.loads(text)
     cfg.setdefault("albums", [])
     cfg.setdefault("start_year", 0)  # ignore photos taken before this year (0 = no limit)
+    cfg.setdefault("cameras", [])  # keep only these camera models (empty = any); see camera_filter
+    cfg.setdefault("exclude_cameras", [])
+    cfg.setdefault("unknown_camera", True)  # keep photos with no camera model in their metadata
     cfg.setdefault("library", "")  # path to a .photoslibrary; empty = the one Photos last opened
     cfg.setdefault("skip_shared", True)
     cfg.setdefault("buffer_days", 90)
@@ -145,6 +149,48 @@ def open_library(osxphotos, library: str):
         )
 
 
+def _camera(make, model) -> str:
+    """Camera model as Photos shows it ("iPhone 12 Pro"); the make only when there is no model."""
+    return str(model or make or "").strip()
+
+
+def camera_filter(cfg: dict):
+    """Build a test for Photo.camera from the config.
+
+    cameras: models to keep, each a string ("iPhone 12 Pro") or a table limiting it to the
+    years you had it ({ model = "iPhone 8", from = 2017, to = 2020 }). Empty = keep any.
+    exclude_cameras: models to drop. unknown_camera: keep photos without a model.
+    Models match case-insensitively and exactly; --list-cameras prints the names to use.
+    """
+    allow = []
+    for c in cfg["cameras"]:
+        if isinstance(c, str):
+            allow.append((c.casefold(), 0, 9999))
+        else:
+            allow.append((str(c["model"]).casefold(), int(c.get("from", 0)), int(c.get("to", 9999))))
+    deny = {str(c).casefold() for c in cfg["exclude_cameras"]}
+
+    def keep(p: Photo) -> bool:
+        cam = p.camera.casefold()
+        if not cam:
+            return bool(cfg["unknown_camera"])
+        if cam in deny:
+            return False
+        return not allow or any(cam == m and lo <= p.when.year <= hi for m, lo, hi in allow)
+    return keep
+
+
+def list_cameras(photos: list[Photo]) -> None:
+    by: dict[str, list[int]] = {}
+    for p in photos:
+        by.setdefault(p.camera or "(no camera info)", []).append(p.when.year)
+    rows = sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    width = max((len(k) for k, _ in rows), default=10)
+    print(f"{'camera model':<{width}}  photos  years")
+    for name, years in rows:
+        print(f"{name:<{width}}  {len(years):>6}  {min(years)}-{max(years)}")
+
+
 def read_photos_library(cfg: dict) -> list[Photo]:
     try:
         import osxphotos  # type: ignore
@@ -161,11 +207,13 @@ def read_photos_library(cfg: dict) -> list[Photo]:
         lat, lon = getattr(p, "latitude", None), getattr(p, "longitude", None)
         if lat is None or lon is None or p.date is None:
             continue
-        alt = getattr(getattr(p, "exif_info", None), "altitude", None)
+        exif = getattr(p, "exif_info", None)
+        alt = getattr(exif, "altitude", None)
         place = getattr(p, "place", None)
         out.append(Photo(when=p.date.astimezone(UTC), lat=float(lat), lon=float(lon),
                          alt=float(alt) if isinstance(alt, (int, float)) else None,
-                         place=_place_from_names(getattr(place, "names", None)) if place else ""))
+                         place=_place_from_names(getattr(place, "names", None)) if place else "",
+                         camera=_camera(getattr(exif, "camera_make", None), getattr(exif, "camera_model", None))))
     return out
 
 
@@ -179,6 +227,9 @@ def read_json(path: Path) -> list[Photo]:
             continue
         if r.get("shared"):
             continue
+        exif = r.get("exif_info") or {}
+        camera = _camera(exif.get("camera_make"), exif.get("camera_model")) if isinstance(exif, dict) else ""
+        camera = r.get("camera") or camera
         place = r.get("place") or ""
         if isinstance(place, dict):  # osxphotos JSON: place.name is the full name; keep its first parts
             place = ", ".join((place.get("name") or "").split(", ")[:2])
@@ -186,7 +237,7 @@ def read_json(path: Path) -> list[Photo]:
         if d.tzinfo is None:
             d = d.replace(tzinfo=UTC)
         out.append(Photo(when=d.astimezone(UTC), lat=float(lat), lon=float(lon),
-                         alt=r.get("altitude"), place=str(place)))
+                         alt=r.get("altitude"), place=str(place), camera=str(camera)))
     return out
 
 
@@ -354,6 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--input-json", type=Path, help="read photos from JSON instead of the Photos library")
     ap.add_argument("--library", help="path to a .photoslibrary (overrides 'library' in the config)")
     ap.add_argument("--start-year", type=int, help="ignore photos taken before this year (overrides 'start_year')")
+    ap.add_argument("--list-cameras", action="store_true", help="print the camera models in the library and exit")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
     ap.add_argument("--rebuild", type=int, action="append", default=[], metavar="YEAR", help="rewrite a final year")
     ap.add_argument("--now", help="pretend it is this ISO date (testing)")
@@ -376,6 +428,13 @@ def main(argv: list[str] | None = None) -> int:
         before = len(photos)
         photos = [p for p in photos if p.when.year >= cfg["start_year"]]
         print(f"{before - len(photos)} photos before {cfg['start_year']} ignored")
+    if args.list_cameras:
+        list_cameras(photos)
+        return 0
+    if cfg["cameras"] or cfg["exclude_cameras"] or not cfg["unknown_camera"]:
+        before = len(photos)
+        photos = [p for p in photos if camera_filter(cfg)(p)]
+        print(f"{before - len(photos)} photos from other cameras ignored")
     photos = sorted((p for p in photos if p.when <= cutoff), key=lambda p: p.when)
     photos, masked = apply_masks(photos, cfg["mask"])
     stops = build_stops(photos, masked, cfg["merge_km"])
