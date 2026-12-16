@@ -92,6 +92,7 @@ function keys(e) {
 let raf
 function play() {
   if (ui.playing) return stop()
+  ui.selected = null // playback drives the view; clear any selected entry first
   const w = ui.range ? ui.range[1] - ui.range[0] : 2
   let head = ui.range && ui.range[1] < y1 ? ui.range[0] : y0.value
   ui.playing = true
