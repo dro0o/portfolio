@@ -43,7 +43,7 @@ function pick(key) { ui.tab = key; ui.sheetOpen = true }
 </template>
 
 <style scoped>
-.card { position: fixed; z-index: 7; top: 16px; left: 16px; bottom: calc(var(--dock-h, 150px) + 28px); width: 420px; display: flex; flex-direction: column;
+.card { position: fixed; z-index: 7; top: 16px; left: 16px; bottom: 16px; width: 420px; display: flex; flex-direction: column;
   background: rgba(10, 14, 24, .8); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; backdrop-filter: blur(10px);
   box-shadow: 0 10px 40px rgba(0,0,0,.45); color: #fff; overflow: hidden; }
 .top { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
