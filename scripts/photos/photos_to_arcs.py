@@ -308,6 +308,10 @@ def write_output(years: dict[int, dict], out_dir: Path, cfg: dict, now: dt.datet
         index_years[key] = {"file": f"{y}.json", "arcs": len(data["arcs"]), "stops": len(data["stops"]),
                             "photos": sum(data["months"]), "months": data["months"],
                             "final": is_final(y, now, cfg["buffer_days"])}
+    # drop years whose file was deleted or that fall before start_year
+    for key in list(index_years):
+        if not (out_dir / index_years[key]["file"]).exists() or int(key) < (cfg.get("start_year") or 0):
+            del index_years[key]
     index = {"version": FORMAT_VERSION, "buffer_days": cfg["buffer_days"],
              "years": dict(sorted(index_years.items()))}
     text = dump(index)
