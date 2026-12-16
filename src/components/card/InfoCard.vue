@@ -34,6 +34,11 @@ function pick(key) { ui.tab = key; ui.sheetOpen = true }
       <ProjectsPanel v-else-if="ui.tab === 'projects'" />
       <ResumePanel v-else />
     </div>
+    <footer v-if="site.map?.attribution_note" class="credit">
+      <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ·
+      <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ·
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+    </footer>
   </aside>
 </template>
 
@@ -49,6 +54,9 @@ function pick(key) { ui.tab = key; ui.sheetOpen = true }
 .tab.on { background: var(--brand-gradient); color: var(--on-brand); font-weight: 500; }
 .scroll { flex: 1; overflow-y: auto; padding: 14px 16px 18px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
 .grip { display: none; }
+.credit { flex: none; padding: 6px 16px 8px; font-size: 10.5px; color: rgba(255,255,255,.45); border-top: 1px solid rgba(255,255,255,.08); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.credit a { color: inherit; text-decoration: none; }
+.credit a:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 760px) {
   .card { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 38vh; border-radius: 16px 16px 0 0; transition: height .3s ease; }
   .card.open { height: 82vh; }

@@ -19,6 +19,7 @@ theme:
 map:
   # Any MapLibre style URL. OpenFreeMap needs no key: liberty, bright, positron, dark
   style: https://tiles.openfreemap.org/styles/dark
+  # shown at the foot of the card (the map's own attribution control is hidden)
   attribution_note: Basemap © OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors
 
 hero:

@@ -265,7 +265,8 @@ function addLayers() {
 
 onMounted(async () => {
   if (failed.value) return
-  map = createMap(el.value, { center: [-60, 28], zoom: window.innerWidth < 760 ? 0.9 : 1.6, minZoom: 0.6, maxZoom: 9 })
+  // the map's own attribution sits under the timeline; the credit is shown in the card instead (InfoCard)
+  map = createMap(el.value, { center: [-60, 28], zoom: window.innerWidth < 760 ? 0.9 : 1.6, minZoom: 0.6, maxZoom: 9, attributionControl: false })
   map.on('error', () => {})
   map.on('style.load', () => {
     map.setProjection({ type: 'globe' })
