@@ -125,7 +125,7 @@ function focusOn(id) {
 // Keep the focus point clear of the floating card (left on desktop, bottom sheet on phones)
 function cardPadding() {
   const w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
-  return w < 760 ? { top: 60, bottom: h * 0.45, left: 30, right: 30 } : { top: 80, bottom: 170, left: Math.min(460, w * 0.4), right: 60 }
+  return w < 760 ? { top: 60, bottom: h * 0.45, left: 30, right: 30 } : { top: 80, bottom: (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 150) + 40, left: Math.min(460, w * 0.4), right: 60 }
 }
 
 function focusRange() {
