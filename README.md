@@ -80,6 +80,26 @@ and a 90-day buffer. See [`scripts/photos/README.md`](scripts/photos/README.md).
    captions. Options: `--slug`, `--date`, `--color "#FFB347"`, `--precision 3` (coarser
    coordinates), `--force` (overwrite an existing journey file).
 
+## Tests
+
+```bash
+npm test                      # every suite, then a summary
+npm test -- unit python       # only some suites
+npm test -- --skip e2e        # all but some
+```
+
+| Suite | Command | What it covers |
+|---|---|---|
+| Unit | `npm run test:unit` | `tests/unit`: dates, career/timeline entries (incl. no overlapping jobs), regions, journey colors, the content schema |
+| Integration | `npm run test:integration` | `tests/integration`: card panels, timeline dock and routes mounted with Vuetify; `check:content` and region files |
+| Python | `npm run test:py` | `scripts/photos/tests`: masking, merging, trips, camera filter, frozen years, and the privacy check on the synthetic fixture |
+| End-to-end | `npm run test:e2e` | `tests/e2e`: a production build in Chromium (desktop and phone): tabs, deep links, selection, layers, play, timeline brush |
+
+First time only: `npx playwright install chromium` (or set `PW_CHROMIUM` to an installed Chrome).
+The e2e run is offline: it serves a plain basemap and the synthetic journeys in
+`tests/e2e/fixtures/journeys` (regenerate with the fixture command in `scripts/photos/README.md`).
+`npm run test:watch` reruns unit and integration tests as you edit. CI runs all four.
+
 ## Versioning
 
 `v1-legacy` is the original Create React App site; `v2.x.x` is the multi-page Vue site. v3 (the

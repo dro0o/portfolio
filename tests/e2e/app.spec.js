@@ -1,0 +1,79 @@
+import { test, expect } from './test.js'
+
+test('home shows the card, the globe, the timeline and the layer chips', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.tab.on')).toHaveText(/About/)
+  await expect(page.getByRole('heading', { name: 'Andrew Pittman' })).toBeVisible()
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible()
+  await expect(page.locator('.lane-name')).toHaveText(['Study', 'Work', 'Certs'])
+  await expect(page.locator('.chip')).toHaveCount(3)
+})
+
+test('tabs change the URL and the panel', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('tab', { name: /Projects/ }).click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.locator('.proj').first()).toBeVisible()
+  await page.getByRole('tab', { name: /Resume/ }).click()
+  await expect(page).toHaveURL(/\/resume$/)
+  await expect(page.getByText('Certifications')).toBeVisible()
+  await page.getByRole('tab', { name: /About/ }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('a deep link opens and expands a project', async ({ page }) => {
+  await page.goto('/projects#glacier-social')
+  await expect(page.locator('#p-glacier-social')).toHaveClass(/open/)
+  await expect(page).toHaveTitle(/^Projects · /)
+})
+
+test('old /map links land on the selection', async ({ page }) => {
+  await page.goto('/map?focus=project:fifa-governance')
+  await expect(page).toHaveURL(/#fifa-governance$/)
+})
+
+test('clicking a resume entry selects it; hiding Work & Study clears it', async ({ page }) => {
+  await page.goto('/resume')
+  const entry = page.locator('.role.geo', { hasText: 'Geospatial Software & Data Engineer' })
+  await entry.locator('.bullets').click()
+  await expect(page).toHaveURL(/#job-quevera/)
+  await expect(entry).toHaveClass(/sel/)
+  await page.getByRole('button', { name: /work & study/i }).click()
+  await expect(page).toHaveURL(/\/resume$/)
+  await expect(entry).not.toHaveClass(/sel/)
+})
+
+test('layer chips toggle', async ({ page }) => {
+  await page.goto('/')
+  const chip = page.getByRole('button', { name: 'Travels' })
+  await expect(chip).toHaveAttribute('aria-pressed', 'true')
+  await chip.click()
+  await expect(chip).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('play clears the selection and can be paused', async ({ page }) => {
+  await page.goto('/projects#glacier-social')
+  await page.getByRole('button', { name: 'Play through time' }).click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await expect(page.getByRole('button', { name: 'Play through time' })).toBeVisible()
+})
+
+test('dragging across the timeline focuses a range; Show all clears it', async ({ page }) => {
+  await page.goto('/')
+  const box = await page.locator('.hist').boundingBox()
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 6 })
+  await page.mouse.up()
+  await expect(page.locator('.range-label')).toHaveText(/^\d{4} – \d{4}$/)
+  await page.getByRole('button', { name: 'Show all' }).click()
+  await expect(page.locator('.range-label')).toHaveText('All years')
+})
+
+test('the basemap is credited in the card, not on the map', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.credit')).toContainText('OpenStreetMap contributors')
+  await expect(page.locator('.maplibregl-ctrl-attrib')).toHaveCount(0)
+})

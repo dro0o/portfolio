@@ -31,7 +31,7 @@ watch(() => [ui.tab, ui.selected], ([tab, sel]) => {
   if (route.path !== path || route.hash !== hash) router.replace({ path, hash })
   const label = { about: '', projects: 'Projects · ', resume: 'Resume · ' }[tab]
   document.title = label + content.site.title
-})
+}, { immediate: true }) // immediate: a deep link sets the title too
 </script>
 
 <template>

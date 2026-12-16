@@ -1,0 +1,49 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { nextTick } from 'vue'
+import ResumePanel from '../../src/components/card/ResumePanel.vue'
+import { ui } from '../../src/state/ui.js'
+import content from '../../src/content/index.js'
+import { mountWithApp, resetUi } from './helpers.js'
+
+describe('Resume panel', () => {
+  beforeEach(resetUi)
+
+  it('renders every job, degree and certification', () => {
+    const w = mountWithApp(ResumePanel)
+    const text = w.text()
+    for (const x of content.resume.experience) expect(text).toContain(x.role)
+    for (const e of content.resume.education) expect(text).toContain(e.degree)
+    for (const c of content.resume.certifications) expect(text).toContain(c.name)
+  })
+
+  it('selects an entry with a location when it is clicked anywhere', async () => {
+    const w = mountWithApp(ResumePanel)
+    const entry = w.findAll('.geo').find((e) => e.text().includes('Quevera'))
+    await entry.find('.bullets').trigger('click')
+    expect(ui.selected).toMatch(/^job-quevera/)
+    await nextTick()
+    expect(entry.classes()).toContain('sel')
+    await entry.trigger('click') // a second click deselects
+    expect(ui.selected).toBeNull()
+  })
+
+  it('lets links inside an entry open instead of selecting it', async () => {
+    const w = mountWithApp(ResumePanel)
+    const entry = w.findAll('.geo').find((e) => e.find('a').exists())
+    const link = entry.find('a')
+    link.element.addEventListener('click', (e) => e.preventDefault()) // don't let the test browser navigate
+    await link.trigger('click')
+    expect(ui.selected).toBeNull()
+  })
+
+  it('marks location entries as keyboard buttons, and only those', () => {
+    const w = mountWithApp(ResumePanel)
+    for (const e of w.findAll('.geo')) expect(e.attributes('role')).toBe('button')
+    expect(w.findAll('.entry:not(.geo)').every((e) => e.attributes('role') === undefined)).toBe(true)
+  })
+
+  it('formats certification dates', () => {
+    expect(mountWithApp(ResumePanel).text()).toContain('Nov 2025 – May 2026')
+  })
+})

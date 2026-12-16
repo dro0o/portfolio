@@ -12,3 +12,8 @@ scripts/photos/uv.lock
 __pycache__/
 public/data/journeys-dev/
 .env*.local
+
+# tests
+.e2e-dist/
+test-results/
+playwright-report/

@@ -9,5 +9,12 @@ dependencies = []
 # Reading the Photos library needs macOS. CI and tests run without it.
 mac = ["osxphotos>=0.68"]
 
+[dependency-groups]
+# uv run --group dev pytest  (from scripts/photos)
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.uv]
 package = false
