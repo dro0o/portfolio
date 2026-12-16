@@ -89,6 +89,7 @@ def load_config(path: Path | None) -> dict:
         text = path.read_text()
     cfg = tomllib.loads(text)
     cfg.setdefault("albums", [])
+    cfg.setdefault("start_year", 0)  # ignore photos taken before this year (0 = no limit)
     cfg.setdefault("library", "")  # path to a .photoslibrary; empty = the one Photos last opened
     cfg.setdefault("skip_shared", True)
     cfg.setdefault("buffer_days", 90)
@@ -348,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, help="default: config.local.toml next to this script")
     ap.add_argument("--input-json", type=Path, help="read photos from JSON instead of the Photos library")
     ap.add_argument("--library", help="path to a .photoslibrary (overrides 'library' in the config)")
+    ap.add_argument("--start-year", type=int, help="ignore photos taken before this year (overrides 'start_year')")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
     ap.add_argument("--rebuild", type=int, action="append", default=[], metavar="YEAR", help="rewrite a final year")
     ap.add_argument("--now", help="pretend it is this ISO date (testing)")
@@ -358,12 +360,18 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config(args.config)
     if args.library:
         cfg["library"] = args.library
+    if args.start_year is not None:
+        cfg["start_year"] = args.start_year
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=UTC) if args.now else dt.datetime.now(UTC)
     cutoff = now - dt.timedelta(days=cfg["buffer_days"])
     out_dir = (args.out or (HERE / cfg["out_dir"])).resolve()
 
     photos = read_json(args.input_json) if args.input_json else read_photos_library(cfg)
     total = len(photos)
+    if cfg["start_year"]:
+        before = len(photos)
+        photos = [p for p in photos if p.when.year >= cfg["start_year"]]
+        print(f"{before - len(photos)} photos before {cfg['start_year']} ignored")
     photos = sorted((p for p in photos if p.when <= cutoff), key=lambda p: p.when)
     photos, masked = apply_masks(photos, cfg["mask"])
     stops = build_stops(photos, masked, cfg["merge_km"])

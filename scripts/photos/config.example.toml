@@ -5,6 +5,7 @@
 albums = []
 # Skip photos in shared iCloud albums: they may be other people's photos and locations.
 skip_shared = true
+start_year = 0          # ignore photos taken before this year (0 = no limit)
 
 # Privacy
 buffer_days = 90        # only photos older than this are published; a year is final once it is fully past the buffer
