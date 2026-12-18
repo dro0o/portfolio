@@ -46,12 +46,30 @@ const site = z.object({
   ),
 })
 
+// 'YYYY-MM-DD' (YAML may hand over a Date object)
+const isoDate = z
+  .union([z.string(), z.date()])
+  .transform((d) => (d instanceof Date ? d.toISOString().slice(0, 10) : d))
+  .refine((d) => /^\d{4}-\d{2}-\d{2}$/.test(d), { message: "dates are 'YYYY-MM-DD'" })
+
 const about = z.object({
   photo: media.optional(),
   photo_caption: z.string().optional(),
   tagline: z.array(z.string()).default([]),
   paragraphs: z.array(z.string()).min(1),
   closing: z.string().optional(),
+  // featured trips replayed on the globe from the About tab
+  trips: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/, 'ids use lowercase letters, digits and dashes'),
+        title: z.string(),
+        start: isoDate,
+        end: isoDate,
+        summary: z.string().optional(),
+      }).refine((t) => t.start <= t.end, { message: 'start must not be after end' }),
+    )
+    .default([]),
 })
 
 const tech = z.record(z.object({ name: z.string(), icon: media }))

@@ -87,3 +87,14 @@ test('choosing a year clears a selected job and frames that year', async ({ page
   await expect(page).toHaveURL(/\/resume$/)
   await expect(page.locator('.range-label')).toHaveText(/^\d{4}$/)
 })
+
+test('a featured trip plays on the globe and Show all ends it', async ({ page }) => {
+  await page.goto('/')
+  const trip = page.locator('.trip', { hasText: 'Two islands' })
+  await trip.click()
+  await expect(trip).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.range-label')).toHaveText('2023')
+  await expect(page.locator('.trip-summary')).toContainText('Haleakal')
+  await page.getByRole('button', { name: 'Show all' }).click()
+  await expect(trip).toHaveAttribute('aria-pressed', 'false')
+})

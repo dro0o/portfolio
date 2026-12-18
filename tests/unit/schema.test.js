@@ -35,6 +35,10 @@ describe('content schema', () => {
     expect(errorsFor((r) => { r.projects[1].id = r.projects[0].id })).toMatch(/duplicate id/)
     expect(errorsFor((r) => { r.projects[0].location.center = [500, 0] })).not.toBe('')
   })
+  it('validates featured trip dates', () => {
+    expect(errorsFor((r) => { r.about.trips[0].start = '2012/02/01' })).toMatch(/YYYY-MM-DD/)
+    expect(errorsFor((r) => { r.about.trips[0].end = '2011-01-01' })).toMatch(/start must not be after end/)
+  })
   it('checks media paths when a file checker is given', () => {
     const { errors } = loadContent(raw(), () => false)
     expect(errors.join('\n')).toMatch(/file not found in public\//)

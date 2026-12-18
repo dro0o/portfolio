@@ -10,6 +10,8 @@ export const ui = reactive({
   playing: false,
   sheetOpen: false, // phones: bottom sheet expanded
   brushing: false, // the timeline window is being dragged (the map waits for the drop)
+  trip: null, // id of the featured trip being replayed (content/about.yml trips)
+  tripRun: 0, // bumps to replay the same trip
 })
 
 export function select(id, tab) {
@@ -19,4 +21,12 @@ export function select(id, tab) {
 
 export function setRange(r) {
   ui.range = r
+}
+
+/** Replay a featured trip (or replay it again); the globe and timeline follow ui.trip */
+export function playTrip(id) {
+  ui.selected = null
+  ui.playing = false
+  ui.trip = id
+  ui.tripRun++
 }

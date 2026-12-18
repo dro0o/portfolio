@@ -14,6 +14,9 @@ export function loadIndex() {
 
 function yearStart(y) { return Date.UTC(y, 0, 1) / 1000 }
 const toDays = (year, t) => (yearStart(year) + t - EPOCH) / DAY
+/** 'YYYY-MM-DD' → days since 2000 (the arcs' time scale) */
+export const dateToDays = (iso) => (Date.parse(`${iso}T00:00:00Z`) / 1000 - EPOCH) / DAY
+
 export const yearToDays = (y) => (yearStart(Math.floor(y)) - EPOCH) / DAY + (y % 1) * 365.25
 
 export function loadYear(year, meta) {

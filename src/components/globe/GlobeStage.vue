@@ -3,14 +3,14 @@
 // deck.gl (interleaved MapLibreOverlay) draws the animated photo-journey arcs.
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { MapLibreOverlay } from '@deck.gl/maplibre'
-import { createMap, maplibregl, point, collection, reducedMotion, webglSupported } from '../../lib/map.js'
+import { createMap, maplibregl, point, collection, reducedMotion, webglSupported, km } from '../../lib/map.js'
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
-import { loadFootprint } from '../../content/index.js'
+import content, { loadFootprint } from '../../content/index.js'
 import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
-import { loadIndex, loadYear, yearColor, yearToDays } from '../../lib/journeys.js'
+import { loadIndex, loadYear, yearColor, yearToDays, dateToDays } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
 import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
-import { ui, select } from '../../state/ui.js'
+import { ui, select, setRange } from '../../state/ui.js'
 
 const props = defineProps({ playhead: { type: Number, default: null } }) // decimal year while playing
 const el = ref(null)
@@ -38,20 +38,85 @@ async function refreshJourneys() {
     arcs: parts.flatMap((p) => p?.arcs ?? []).sort((x, y) => x.d1 - y.d1),
     stops: parts.flatMap((p) => p?.stops ?? []),
   }
-  map?.getSource('stops')?.setData(collection(journeyData.stops.map((s) =>
-    point([s.lon, s.lat], { place: s.place, photos: s.photos, year: s.year, color: `rgb(${yearColor(s.year, ...yearSpan).join(',')})` }))))
+  if (trip) return // a featured trip owns the arcs and stops while it is shown
+  setStops(journeyData.stops)
   renderArcs()
 }
+
+function setStops(stops) {
+  map?.getSource('stops')?.setData(collection(stops.map((s) =>
+    point([s.lon, s.lat], { place: s.place, photos: s.photos, year: s.year, color: `rgb(${yearColor(s.year, ...yearSpan).join(',')})` }))))
+}
+
+// ── Featured trips (About tab): replay one trip's arcs in order, framed to its extent ──────────────
+const tripById = Object.fromEntries((content.about?.trips ?? []).map((t) => [t.id, t]))
+let trip = null // { startD, endD, head, arcs, stops, shown, raf }
+
+async function startTrip() {
+  cancelAnimationFrame(trip?.raf)
+  const t = tripById[ui.trip]
+  if (!t || !map) {
+    trip = null
+    if (map) { setStops(journeyData.stops); renderArcs() }
+    return
+  }
+  trip = { pending: true }
+  const [y0, y1] = [+t.start.slice(0, 4), +t.end.slice(0, 4)]
+  if (ui.range?.[0] !== y0 || ui.range?.[1] !== y1) setRange([y0, y1]) // the timeline shows the trip's years
+  const parts = await Promise.all(Object.entries(index.years)
+    .filter(([y]) => +y >= y0 && +y <= y1).map(([y, meta]) => loadYear(+y, meta)))
+  if (tripById[ui.trip] !== t) return // another trip was chosen meanwhile
+  const startD = dateToDays(t.start), endD = dateToDays(t.end) + 1
+  // arcs that touch the trip window; the flight out and home are clipped to it so they animate in time
+  const arcs = parts.flatMap((p) => p?.arcs ?? [])
+    .filter((a) => a.d2 >= startD && a.d1 < endD)
+    .map((a) => ({ ...a, d1: Math.max(a.d1, startD), d2: Math.min(Math.max(a.d2, startD), endD) }))
+    .sort((a, b) => a.d1 - b.d1)
+  const stops = parts.flatMap((p) => p?.stops ?? []).filter((s) => s.d >= startD && s.d < endD)
+  trip = { startD, endD, head: startD, arcs, stops, shown: -1, raf: 0 }
+
+  // frame the whole route when it is regional (CA to PA to AZ); for a far-away trip frame where it went,
+  // and let the flights in and out arc in from off screen
+  const route = [...stops.map((s) => [s.lon, s.lat]), ...arcs.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]])]
+  let ext = route.length ? lonLatExtent(route) : null
+  if (ext && stops.length && (ext.east - ext.west > 90 || ext.north - ext.south > 60)) {
+    // the destination: stops within 2,500 km of the one with the most photos (leaves out home)
+    const hub = stops.reduce((m, s) => (s.photos > m.photos ? s : m))
+    const near = stops.filter((s) => km([hub.lon, hub.lat], [s.lon, s.lat]) <= 2500)
+    ext = lonLatExtent(near.map((s) => [s.lon, s.lat]))
+  }
+  if (ext) {
+    const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
+    stopSpin()
+    map.easeTo({ center: extentCenter(ext), padding: pad, duration: reducedMotion() ? 0 : 1400,
+      zoom: Math.max(globeZoom(), zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { maxZoom: 8 }) - 0.3) }) // a little room around it
+  }
+
+  // draw over 6 to 14 seconds depending on the trip's length (all at once with reduced motion)
+  const ms = Math.min(14000, Math.max(6000, (endD - startD) * 400)), t0 = performance.now() + (reducedMotion() ? 0 : 900)
+  const step = (now) => {
+    if (!trip?.arcs) return
+    const k = reducedMotion() ? 1 : Math.min(1, Math.max(0, (now - t0) / ms))
+    trip.head = startD + (endD - startD) * k
+    const visible = trip.stops.filter((s) => s.d <= trip.head)
+    if (visible.length !== trip.shown) { trip.shown = visible.length; setStops(visible) }
+    renderArcs()
+    if (k < 1) trip.raf = requestAnimationFrame(step)
+  }
+  trip.raf = requestAnimationFrame(step)
+}
+
 
 function renderArcs() {
   if (!overlay) return
   const [a, b] = windowYears()
-  const start = yearToDays(a), end = yearToDays(b + 1)
-  const now = props.playhead != null ? yearToDays(props.playhead) : end
+  let start = yearToDays(a), now = props.playhead != null ? yearToDays(props.playhead) : yearToDays(b + 1)
+  let data = journeyData.arcs
+  if (trip?.arcs) ({ startD: start, head: now, arcs: data } = trip)
   overlay.setProps({
     layers: [new AnimatedArcLayer({
       id: 'journeys',
-      data: journeyData.arcs,
+      data,
       visible: ui.layers.journeys,
       getSourcePosition: (d) => [d.lon1, d.lat1, 0],
       getTargetPosition: (d) => [d.lon2, d.lat2, 0],
@@ -155,7 +220,7 @@ function fitToFreeArea() {
 // Frame the travel in the timeline window: every stop and arc end in those years, fitted to the open area
 // with a little margin. Years without travel fall back to where you worked or studied then.
 function focusRange() {
-  if (!map || !ui.range) return
+  if (!map || !ui.range || ui.trip) return
   let pts = journeyData.stops.map((s) => [s.lon, s.lat])
   if (!pts.length) pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
   if (!pts.length) return
@@ -315,9 +380,10 @@ onMounted(async () => {
   if (map?.getSource('stops')) refreshJourneys()
 })
 
-onBeforeUnmount(() => { resizeObs?.disconnect(); stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
+onBeforeUnmount(() => { cancelAnimationFrame(trip?.raf); resizeObs?.disconnect(); stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
 
-watch(() => ui.selected, (id) => { applyHighlight(); focusOn(id) })
+watch(() => ui.selected, (id) => { if (id) ui.trip = null; applyHighlight(); focusOn(id) })
+watch(() => [ui.trip, ui.tripRun], startTrip)
 // a new window loads its years first, then frames their travel (after the drop when dragging)
 watch(() => ui.range?.join(), async () => { applyHighlight(); await refreshJourneys(); if (!ui.brushing) focusRange() })
 watch(() => ui.brushing, async (b) => { if (!b && ui.range) { await refreshJourneys(); focusRange() } })

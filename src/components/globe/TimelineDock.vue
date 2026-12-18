@@ -60,7 +60,7 @@ const yearAt = (e) => {
   return Math.max(y0.value, Math.min(y1, Math.floor(y0.value + ((e.clientX - r.left) / r.width) * span.value)))
 }
 // choosing years on the timeline clears a selected job, degree or certification
-const clearCareerSelection = () => { if (careerById[ui.selected]) ui.selected = null }
+const clearCareerSelection = () => { if (careerById[ui.selected]) ui.selected = null; ui.trip = null }
 
 function down(e) {
   if (e.button > 0 || e.target.closest('.lane-bar')) return
@@ -98,7 +98,8 @@ function keys(e) {
 let raf
 function play() {
   if (ui.playing) return stop()
-  ui.selected = null // playback drives the view; clear any selected entry first
+  ui.selected = null // playback drives the view; clear any selected entry or featured trip first
+  ui.trip = null
   const w = ui.range ? ui.range[1] - ui.range[0] : 2
   let head = ui.range && ui.range[1] < y1 ? ui.range[0] : y0.value
   ui.playing = true
@@ -128,7 +129,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
         <v-icon :icon="ui.playing ? 'mdi-pause' : 'mdi-play'" size="18" />
       </button>
       <span class="range-label">{{ label }}</span>
-      <button v-if="ui.range" class="clear" @click="stop(); setRange(null)">Show all</button>
+      <button v-if="ui.range" class="clear" @click="stop(); ui.trip = null; setRange(null)">Show all</button>
       <span class="hint">Drag across years to focus</span>
     </div>
 
