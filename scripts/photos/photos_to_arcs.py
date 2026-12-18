@@ -395,7 +395,7 @@ def published_point(lat: float, lon: float, place: str, cfg: dict, masked: bool 
         return round(s["lat"], n), round(s["lon"], n), s.get("place", place)
     if masked:
         return rlat, rlon, place
-    city = place.split(", ")[0] if ", " in place else ""  # a bare "Japan" is a country, not a city
+    city = "" if not place or places.is_country(place) else place.split(", ")[0]  # a bare "Japan" is no city
     return rlat, rlon, places.label(lat, lon, city) if city else places.label(rlat, rlon)
 
 

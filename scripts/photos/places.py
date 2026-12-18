@@ -38,6 +38,17 @@ def _country(cc: str) -> str:
     return (getattr(c, "common_name", None) or c.name) if c else cc
 
 
+@lru_cache(maxsize=None)
+def is_country(name: str) -> bool:
+    """True for a bare country name such as "Japan" (Photos gives one when it has no city)."""
+    if not AVAILABLE or not name:
+        return False
+    try:
+        return bool(pycountry.countries.lookup(name))
+    except LookupError:
+        return False
+
+
 def region(lat: float, lon: float) -> str:
     """'VA' for US states, otherwise the country's name."""
     g = _nearest(round(lat, 3), round(lon, 3))
