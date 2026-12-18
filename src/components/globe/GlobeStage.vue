@@ -80,14 +80,16 @@ async function startTrip() {
   stopSpin()
   if (!trip.follow && trip.overview) map.jumpTo(trip.overview)
 
-  // draw over 6 to 14 seconds depending on the trip's length (all at once with reduced motion); the camera
-  // follows the route loosely, then settles on the whole trip
-  const ms = Math.min(14000, Math.max(6000, (endD - startD) * 400)), t0 = performance.now() + (trip.animate ? 700 : 0)
+  // every trip draws in about 10 seconds (all at once with reduced motion); the camera follows the route
+  // loosely, then settles on the whole trip. Time runs by events as much as by days, so a three-month
+  // stay doesn't idle while a busy weekend rushes past.
+  const ms = 10000, t0 = performance.now() + (trip.animate ? 700 : 0)
+  const pace = tripPace(startD, endD, stops, arcs)
   let last = performance.now()
   const step = (now) => {
     if (!trip?.arcs) return
     const k = trip.animate ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1
-    trip.head = startD + (endD - startD) * k
+    trip.head = pace(k)
     const visible = trip.stops.filter((s) => s.d <= trip.head)
     if (visible.length !== trip.shown) { trip.shown = visible.length; setStops(visible) }
     renderArcs()
@@ -97,6 +99,24 @@ async function startTrip() {
     else if (trip.follow && trip.overview) map.easeTo({ ...trip.overview, duration: 1800 })
   }
   trip.raf = requestAnimationFrame(step)
+}
+
+// Map animation progress (0..1) to trip time: half by calendar days, half by events (stops, departures,
+// arrivals), each event getting an equal share. Returns k -> days since 2000.
+function tripPace(startD, endD, stops, arcs) {
+  const times = [...new Set([startD, endD, ...stops.map((s) => s.d), ...arcs.flatMap((a) => [a.d1, a.d2])])]
+    .filter((t) => t >= startD && t <= endD).sort((a, b) => a - b)
+  if (times.length < 2) return (k) => startD + (endD - startD) * k
+  const span = endD - startD, n = times.length - 1
+  const cum = [0]
+  for (let i = 1; i < times.length; i++) cum.push(cum[i - 1] + 0.5 / n + (0.5 * (times[i] - times[i - 1])) / span)
+  return (k) => {
+    const x = k * cum.at(-1)
+    let i = 1
+    while (i < cum.length - 1 && cum[i] < x) i++
+    const f = (x - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)
+    return times[i - 1] + (times[i] - times[i - 1]) * Math.min(1, Math.max(0, f))
+  }
 }
 
 // The whole trip in view: the route when it is regional (CA to PA to AZ); for a far-away trip, where it
