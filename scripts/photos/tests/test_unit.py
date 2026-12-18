@@ -115,11 +115,11 @@ def test_a_point_that_rounds_into_a_mask_becomes_the_stand_in():
 
 
 def test_source_filter_drops_received_and_excluded_apps():
-    keep = pta.source_filter({"skip_received": True, "exclude_sources": ["WhatsApp"]})
+    keep = pta.source_filter({"skip_received": True, "exclude_sources": ["WhatsApp"], "exclude_photos": []})
     assert keep(photo(T(2023, 1, 1), 0, 0, source="Camera / com.apple.camera"))
     assert not keep(photo(T(2023, 1, 1), 0, 0, received=True))
     assert not keep(photo(T(2023, 1, 1), 0, 0, source="WhatsApp / net.whatsapp.WhatsApp"))
-    assert pta.source_filter({"skip_received": False, "exclude_sources": []})(photo(T(2023, 1, 1), 0, 0, received=True))
+    assert pta.source_filter({"skip_received": False, "exclude_sources": [], "exclude_photos": []})(photo(T(2023, 1, 1), 0, 0, received=True))
 
 
 def test_config_rejects_a_mask_without_a_shape(tmp_path):
@@ -148,3 +148,14 @@ def test_published_points_normalize_photos_regions():
     assert pta.published_point(38.89, -77.43, "Chantilly, Baltimore-Washington Metropolitan Area", cfg)[2] == "Chantilly, VA"
     lat, lon, place = pta.published_point(40.44, -79.99, "", cfg)
     assert place.endswith(", PA") and (lat, lon) == (40.4, -80.0)
+
+
+def test_exclude_photos_by_uuid():
+    keep = pta.source_filter({"skip_received": False, "exclude_sources": [], "exclude_photos": ["abc-123"]})
+    assert not keep(photo(T(2015, 9, 2), 26.3, 127.8, uuid="ABC-123"))
+    assert keep(photo(T(2015, 9, 2), 26.3, 127.8, uuid="DEF-456"))
+
+
+def test_a_bare_country_is_not_used_as_a_city():
+    lat, lon, place = pta.published_point(26.33, 127.80, "Japan", {"coord_decimals": 1, "mask": []})
+    assert place.endswith(", Japan") and not place.startswith("Japan,")

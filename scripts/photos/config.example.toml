@@ -15,6 +15,7 @@ exclude_cameras = []    # models to drop even when cameras is empty
 unknown_camera = true   # keep photos with no camera model (scans, some messaging apps strip it)
 skip_received = true    # skip photos sent to you (Messages "Shared with You" and the like)
 exclude_sources = []    # apps whose imports are skipped, by name or bundle id, e.g. ["Messages", "WhatsApp"]
+exclude_photos = []     # single photos to skip, by the uuid that --explain prints
 
 # Privacy
 buffer_days = 90        # only photos older than this are published; a year is final once it is fully past the buffer

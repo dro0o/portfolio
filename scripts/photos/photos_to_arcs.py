@@ -58,6 +58,7 @@ class Photo:
     camera: str = ""  # EXIF camera model, e.g. "iPhone 12 Pro"; "" when the photo has none
     source: str = ""  # app that added it to the library, e.g. "Camera" / "com.apple.camera", "Messages"
     received: bool = False  # sent to you (Messages "Shared with You", saved from a conversation)
+    uuid: str = ""  # Photos' id for the photo (shown by --explain; used by exclude_photos)
 
 
 @dataclass
@@ -126,6 +127,7 @@ def load_config(path: Path | None) -> dict:
     cfg.setdefault("unknown_camera", True)  # keep photos with no camera model in their metadata
     cfg.setdefault("skip_received", True)  # skip photos sent to you (Messages "Shared with You" and the like)
     cfg.setdefault("exclude_sources", [])  # apps whose imports are skipped, by name or bundle id ("WhatsApp")
+    cfg.setdefault("exclude_photos", [])  # individual photos to skip, by the uuid --explain prints
     cfg.setdefault("library", "")  # path to a .photoslibrary; empty = the one Photos last opened
     cfg.setdefault("skip_shared", True)
     cfg.setdefault("buffer_days", 90)
@@ -236,10 +238,14 @@ def list_cameras(photos: list[Photo]) -> None:
 
 
 def source_filter(cfg: dict):
-    """Drop photos sent to you (skip_received) and photos added by apps listed in exclude_sources."""
+    """Drop photos listed in exclude_photos, photos sent to you (skip_received) and photos added by apps
+    listed in exclude_sources."""
     deny = [str(s).casefold() for s in cfg["exclude_sources"]]
+    skip_ids = {str(u).upper() for u in cfg["exclude_photos"]}
 
     def keep(p: Photo) -> bool:
+        if p.uuid and p.uuid.upper() in skip_ids:
+            return False
         if cfg["skip_received"] and p.received:
             return False
         src = p.source.casefold()
@@ -254,10 +260,10 @@ def explain(photos: list[Photo], text: str, cfg: dict) -> None:
     print(f"{len(hits)} photos with '{text}' in their place name")
     for p in sorted(hits, key=lambda p: p.when):
         why = [r for r, bad in (("before start_year", cfg["start_year"] and p.when.year < cfg["start_year"]),
-                                ("camera", not cam(p)), ("received/source", not src(p))) if bad]
+                                ("camera", not cam(p)), ("excluded/received/source", not src(p))) if bad]
         print(f"  {p.when:%Y-%m-%d}  {p.place:<32.32}  camera={p.camera or '(none)':<22.22} "
               f"source={p.source or '(none)':<34.34} received={'yes' if p.received else 'no':<3}  "
-              f"-> {'dropped: ' + ', '.join(why) if why else 'KEPT'}")
+              f"-> {'dropped: ' + ', '.join(why) if why else 'KEPT'}  uuid={p.uuid or '-'}")
 
 
 def read_photos_library(cfg: dict) -> list[Photo]:
@@ -285,7 +291,8 @@ def read_photos_library(cfg: dict) -> list[Photo]:
                          alt=float(alt) if isinstance(alt, (int, float)) else None,
                          place=_place_from_names(getattr(place, "names", None)) if place else "",
                          camera=_camera(getattr(exif, "camera_make", None), getattr(exif, "camera_model", None)),
-                         source=" / ".join(x for x in (by_name, by_id) if x), received=received))
+                         source=" / ".join(x for x in (by_name, by_id) if x), received=received,
+                         uuid=str(getattr(p, "uuid", "") or "")))
     return out
 
 
@@ -310,7 +317,8 @@ def read_json(path: Path) -> list[Photo]:
             d = d.replace(tzinfo=UTC)
         out.append(Photo(when=d.astimezone(UTC), lat=float(lat), lon=float(lon),
                          alt=r.get("altitude"), place=str(place), camera=str(camera),
-                         source=str(r.get("source") or ""), received=bool(r.get("received") or r.get("syndicated"))))
+                         source=str(r.get("source") or ""), received=bool(r.get("received") or r.get("syndicated")),
+                         uuid=str(r.get("uuid") or "")))
     return out
 
 
@@ -387,7 +395,7 @@ def published_point(lat: float, lon: float, place: str, cfg: dict, masked: bool 
         return round(s["lat"], n), round(s["lon"], n), s.get("place", place)
     if masked:
         return rlat, rlon, place
-    city = place.split(", ")[0] if place else ""
+    city = place.split(", ")[0] if ", " in place else ""  # a bare "Japan" is a country, not a city
     return rlat, rlon, places.label(lat, lon, city) if city else places.label(rlat, rlon)
 
 
