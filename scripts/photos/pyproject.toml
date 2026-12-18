@@ -3,7 +3,11 @@ name = "portfolio-photos"
 version = "1.0.0"
 description = "Turns Apple Photos location metadata into privacy-screened arc data for pittman.dev"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  # offline place labels for photos without one (GeoNames towns over 1,000 people) and state/country names
+  "reverse_geocoder>=1.5.1",
+  "pycountry>=23.12",
+]
 
 [project.optional-dependencies]
 # Reading the Photos library needs macOS. CI and tests run without it.

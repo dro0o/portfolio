@@ -38,7 +38,7 @@ jobs:
       - run: npm run test:integration
 
       - name: Photo pipeline tests
-        run: pip install pytest && cd scripts/photos && python -m pytest -q
+        run: pip install pytest reverse_geocoder pycountry && cd scripts/photos && python -m pytest -q
 
       - name: End-to-end tests
         run: npx playwright install --with-deps chromium && npm run test:e2e

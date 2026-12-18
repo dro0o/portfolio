@@ -60,7 +60,7 @@ def test_shape_rounds_skips_short_arcs_and_uses_departure_year():
     assert years[2019]["stops"][0]["lat"] == 39.12 and years[2019]["stops"][0]["alt"] == 1609
     assert years[2019]["arcs"] == []
     (arc,) = years[2020]["arcs"]
-    assert (arc["place1"], arc["place2"]) == ("B", "C")
+    assert (arc["place1"], arc["place2"]) == ("B, CO", "C, WY")  # state added from the gazetteer
     assert (arc["time1"], arc["time2"]) == (1, 4)  # whole days since Jan 1
     assert years[2019]["stops"][0]["time"] == 363
     assert years[2019]["months"][11] == 1
@@ -111,7 +111,7 @@ def test_a_point_that_rounds_into_a_mask_becomes_the_stand_in():
     cfg = {"coord_decimals": 1, "mask": [HOME]}
     # just outside the box, but at one decimal it rounds to 39.8, -105.2: inside
     assert pta.published_point(39.83, -105.21, "Golden, CO", cfg) == (39.7, -105.0, "Denver, CO")
-    assert pta.published_point(40.5, -105.0, "Elsewhere", cfg) == (40.5, -105.0, "Elsewhere")
+    assert pta.published_point(40.5, -105.0, "Elsewhere", cfg) == (40.5, -105.0, "Elsewhere, CO")
 
 
 def test_source_filter_drops_received_and_excluded_apps():
@@ -127,3 +127,24 @@ def test_config_rejects_a_mask_without_a_shape(tmp_path):
     p.write_text('[[mask]]\nname = "x"\nstand_in = { lat = 0.0, lon = 0.0 }\n')
     with pytest.raises(SystemExit):
         pta.load_config(p)
+
+
+places = pytest.importorskip("places")
+pytest.importorskip("reverse_geocoder")
+
+
+def test_places_use_state_codes_and_country_names():
+    assert places.label(37.33, -80.64, "Pembroke") == "Pembroke, VA"
+    assert places.label(51.75, -1.26, "Oxford") == "Oxford, United Kingdom"
+
+
+def test_places_fill_a_missing_name_with_the_nearest_town():
+    name, state = places.label(40.44, -79.99).split(", ")
+    assert state == "PA" and name
+
+
+def test_published_points_normalize_photos_regions():
+    cfg = {"coord_decimals": 1, "mask": []}
+    assert pta.published_point(38.89, -77.43, "Chantilly, Baltimore-Washington Metropolitan Area", cfg)[2] == "Chantilly, VA"
+    lat, lon, place = pta.published_point(40.44, -79.99, "", cfg)
+    assert place.endswith(", PA") and (lat, lon) == (40.4, -80.0)

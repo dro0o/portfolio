@@ -40,6 +40,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import places
+
 HERE = Path(__file__).resolve().parent
 UTC = dt.timezone.utc
 FORMAT_VERSION = 2  # 2: times are whole days (time_unit: day); 1 was seconds
@@ -129,7 +131,7 @@ def load_config(path: Path | None) -> dict:
     cfg.setdefault("buffer_days", 90)
     cfg.setdefault("coord_decimals", 1)
     cfg.setdefault("merge_km", 25.0)
-    cfg.setdefault("min_arc_km", 25.0)
+    cfg.setdefault("min_arc_km", 10.0)
     cfg.setdefault("out_dir", "../../public/data/journeys")
     cfg.setdefault("mask", [])
     for m in cfg["mask"]:
@@ -372,15 +374,21 @@ def days(t: dt.datetime, epoch: dt.datetime) -> int:
     return (t - epoch).days  # whole days, rounded down
 
 
-def published_point(lat: float, lon: float, place: str, cfg: dict) -> tuple[float, float, str]:
-    """Round a point; if rounding lands it inside a mask, publish that mask's stand-in instead."""
+def published_point(lat: float, lon: float, place: str, cfg: dict, masked: bool = False) -> tuple[float, float, str]:
+    """Round a point; if rounding lands it inside a mask, publish that mask's stand-in instead.
+
+    Stand-ins keep the label from the config. Other points get a consistent "City, ST" / "City, Country"
+    label: the city Photos gave, or else the town nearest the rounded point (never nearer than that)."""
     n = cfg["coord_decimals"]
     rlat, rlon = round(lat, n), round(lon, n)
     m = find_mask(rlat, rlon, cfg.get("mask", []))
     if m:
         s = m["stand_in"]
         return round(s["lat"], n), round(s["lon"], n), s.get("place", place)
-    return rlat, rlon, place
+    if masked:
+        return rlat, rlon, place
+    city = place.split(", ")[0] if place else ""
+    return rlat, rlon, places.label(lat, lon, city) if city else places.label(rlat, rlon)
 
 
 def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
@@ -395,7 +403,7 @@ def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
 
     for s in stops:
         y = year_of(s.first)
-        lat, lon, place = published_point(s.lat, s.lon, s.place, cfg)
+        lat, lon, place = published_point(s.lat, s.lon, s.place, cfg, s.masked)
         y["stops"].append({"trip": s.trip, "time": days(s.first, year_epoch(s.first.year)),
                            "lon": lon, "lat": lat, "alt": rnd(s.alt, 0), "place": place, "photos": s.photos})
         y["months"][s.first.month - 1] += s.photos
@@ -404,8 +412,8 @@ def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
         if km < cfg["min_arc_km"]:
             continue
         epoch = year_epoch(a.last.year)  # an arc belongs to the year it departs
-        lat1, lon1, place1 = published_point(a.lat, a.lon, a.place, cfg)
-        lat2, lon2, place2 = published_point(b.lat, b.lon, b.place, cfg)
+        lat1, lon1, place1 = published_point(a.lat, a.lon, a.place, cfg, a.masked)
+        lat2, lon2, place2 = published_point(b.lat, b.lon, b.place, cfg, b.masked)
         if (lat1, lon1) == (lat2, lon2):
             continue  # both ends rounded to the same point
         year_of(a.last)["arcs"].append({

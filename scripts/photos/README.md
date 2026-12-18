@@ -13,10 +13,11 @@ with photo 1 as the start and photo 2 as the stop.
 | Only photos at least 90 days old | `buffer_days` |
 | Coordinates rounded to 1 decimal (~11 km); a point that rounds into a mask becomes its stand-in | `coord_decimals` |
 | Times stored as whole days | always |
+| Place labels read "City, ST" / "City, Country"; photos without a name get the nearest town (offline GeoNames data) | always |
 | Shared-album, hidden and deleted photos are skipped | always |
 | Photos sent to you (Messages "Shared with You") and photos added by listed apps are skipped | `skip_received`, `exclude_sources` |
 | Only your cameras (optionally per year) | `cameras`, `exclude_cameras`, `unknown_camera` |
-| Stops within 25 km merge; no arcs shorter than 25 km | `merge_km`, `min_arc_km` |
+| Stops within 25 km merge; no arcs shorter than 10 km | `merge_km`, `min_arc_km` |
 
 Output, one file per year, in `public/data/journeys/`:
 
