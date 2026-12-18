@@ -33,14 +33,21 @@ trips:
       Three months supporting engineering and outreach work based in Mongu, with trips into the
       Zambian bush to small villages near the Botswana, Namibia and Angola borders.
   - id: japan-2017
-    title: Okinawa and mainland Japan
+    title: Okinawa, mainland Japan and China
     start: '2017-12-26'
     end: '2018-01-15'
     summary: >-
       A family visit to Okinawa with time on mainland Japan, flying by way of Beijing on the way
       in and out.
+  - id: cross-country-2021
+    title: Cross-country road trip
+    start: '2021-11-10'
+    end: '2021-11-27'
+    summary: >-
+      Virginia to California by car in two and a half weeks, by way of Pennsylvania, Indiana,
+      Illinois, Wisconsin, South Dakota, Wyoming, Utah and Nevada.
   - id: weddings-2022
-    title: The double-header wedding weekend
+    title: Double-header wedding
     start: '2022-05-12'
     end: '2022-05-17'
     summary: >-

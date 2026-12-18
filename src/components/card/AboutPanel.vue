@@ -71,7 +71,7 @@ function onClick(e) {
 .trip { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 10px; text-align: left; font-size: 13.5px;
   color: #fff; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); transition: background .15s, border-color .15s; }
 .trip:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.25); }
-.trip-year { font-variant-numeric: tabular-nums; opacity: .7; min-width: 46px; }
+.trip-year { font-variant-numeric: tabular-nums; opacity: .7; flex: none; width: 4.6em; } /* fits '2017–18', so titles line up */
 .trip.brand-on .trip-year { opacity: .85; }
 .trip-name { flex: 1; min-width: 0; }
 .trip-summary { margin: 8px 2px 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.85); }

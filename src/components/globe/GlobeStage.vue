@@ -75,35 +75,63 @@ async function startTrip() {
   const stops = parts.flatMap((p) => p?.stops ?? []).filter((s) => s.d >= startD && s.d < endD)
   trip = { startD, endD, head: startD, arcs, stops, shown: -1, raf: 0 }
 
-  // frame the whole route when it is regional (CA to PA to AZ); for a far-away trip frame where it went,
-  // and let the flights in and out arc in from off screen
+  trip.overview = tripOverview(stops, arcs)
+  trip.animate = trip.follow = !reducedMotion() // follow ends if you take hold of the map; drawing goes on
+  stopSpin()
+  if (!trip.follow && trip.overview) map.jumpTo(trip.overview)
+
+  // draw over 6 to 14 seconds depending on the trip's length (all at once with reduced motion); the camera
+  // follows the route loosely, then settles on the whole trip
+  const ms = Math.min(14000, Math.max(6000, (endD - startD) * 400)), t0 = performance.now() + (trip.animate ? 700 : 0)
+  let last = performance.now()
+  const step = (now) => {
+    if (!trip?.arcs) return
+    const k = trip.animate ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1
+    trip.head = startD + (endD - startD) * k
+    const visible = trip.stops.filter((s) => s.d <= trip.head)
+    if (visible.length !== trip.shown) { trip.shown = visible.length; setStops(visible) }
+    renderArcs()
+    if (trip.follow) followRoute(Math.min(64, now - last))
+    last = now
+    if (k < 1) trip.raf = requestAnimationFrame(step)
+    else if (trip.follow && trip.overview) map.easeTo({ ...trip.overview, duration: 1800 })
+  }
+  trip.raf = requestAnimationFrame(step)
+}
+
+// The whole trip in view: the route when it is regional (CA to PA to AZ); for a far-away trip, where it
+// went, with the flights in and out arcing in from off screen.
+function tripOverview(stops, arcs) {
   const route = [...stops.map((s) => [s.lon, s.lat]), ...arcs.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]])]
   let ext = route.length ? lonLatExtent(route) : null
   if (ext && stops.length && (ext.east - ext.west > 90 || ext.north - ext.south > 60)) {
     // the destination: stops within 2,500 km of the one with the most photos (leaves out home)
     const hub = stops.reduce((m, s) => (s.photos > m.photos ? s : m))
-    const near = stops.filter((s) => km([hub.lon, hub.lat], [s.lon, s.lat]) <= 2500)
-    ext = lonLatExtent(near.map((s) => [s.lon, s.lat]))
+    ext = lonLatExtent(stops.filter((s) => km([hub.lon, hub.lat], [s.lon, s.lat]) <= 2500).map((s) => [s.lon, s.lat]))
   }
-  if (ext) {
-    const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
-    stopSpin()
-    map.easeTo({ center: extentCenter(ext), padding: pad, duration: reducedMotion() ? 0 : 1400,
-      zoom: Math.max(globeZoom(), zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { maxZoom: 8 }) - 0.3) }) // a little room around it
-  }
+  return ext && cameraFor(ext, 0.3)
+}
 
-  // draw over 6 to 14 seconds depending on the trip's length (all at once with reduced motion)
-  const ms = Math.min(14000, Math.max(6000, (endD - startD) * 400)), t0 = performance.now() + (reducedMotion() ? 0 : 900)
-  const step = (now) => {
-    if (!trip?.arcs) return
-    const k = reducedMotion() ? 1 : Math.min(1, Math.max(0, (now - t0) / ms))
-    trip.head = startD + (endD - startD) * k
-    const visible = trip.stops.filter((s) => s.d <= trip.head)
-    if (visible.length !== trip.shown) { trip.shown = visible.length; setStops(visible) }
-    renderArcs()
-    if (k < 1) trip.raf = requestAnimationFrame(step)
-  }
-  trip.raf = requestAnimationFrame(step)
+function cameraFor(ext, margin = 0, maxZoom = 7.5) {
+  const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
+  const z = zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { maxZoom }) - margin
+  return { center: extentCenter(ext), zoom: Math.max(globeZoom(), z), padding: pad }
+}
+
+// Ease the camera toward what is happening now: the arc in flight (both ends) and the stops within a
+// short window around the playhead (about 8% of the trip, at least a day).
+function followRoute(dt) {
+  const { head, startD, endD } = trip
+  const w = Math.max(1, (endD - startD) * 0.08)
+  const pts = []
+  for (const a of trip.arcs) if (a.d1 <= head + w && a.d2 >= head - w) pts.push([a.lon1, a.lat1], [a.lon2, a.lat2])
+  for (const s of trip.stops) if (Math.abs(s.d - head) <= w) pts.push([s.lon, s.lat])
+  if (!pts.length) return
+  const target = cameraFor(lonLatExtent(pts), 0.4, 6) // never closer than regional, to keep some context
+  const c = map.getCenter(), z = map.getZoom()
+  const a = 1 - Math.exp(-dt / 500) // smoothing: about half a second to close most of the gap
+  const dLon = ((((target.center[0] - c.lng) % 360) + 540) % 360) - 180 // the short way round
+  map.jumpTo({ center: [c.lng + dLon * a, c.lat + (target.center[1] - c.lat) * a], zoom: z + (target.zoom - z) * a, padding: target.padding })
 }
 
 
@@ -350,7 +378,8 @@ function addLayers() {
     select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects')
     ui.sheetOpen = true
   })
-  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, stopSpin)
+  // taking hold of the map stops the spin and any trip camera-follow
+  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); if (trip) trip.follow = false })
 
   overlay = new MapLibreOverlay({ interleaved: true, layers: [] })
   map.addControl(overlay)
