@@ -3,7 +3,7 @@
 CI guard for published photo journeys (public/data/journeys). Fails the build when:
 
   1. any stop or arc endpoint lies inside a mask box anywhere other than that box's stand-in
-  2. coordinates carry more decimals than coord_decimals
+  2. coordinates carry more decimals than coord_decimals, or times are finer than whole days
   3. a year that was final at the base commit changed, unless ALLOW_REBUILD lists it (e.g. "2019,2020")
   4. a year file is missing from, or disagrees with, index.json
 
@@ -21,6 +21,8 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+
+from photos_to_arcs import in_mask
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -65,16 +67,21 @@ def main() -> int:
         body = json.loads(f.read_text())
         if len(body.get("arcs", [])) != meta.get("arcs") or len(body.get("stops", [])) != meta.get("stops"):
             errors.append(f"{f.name}: counts disagree with index.json")
+        if body.get("time_unit") != "day":
+            errors.append(f"{f.name}: times must be whole days (time_unit: day); regenerate it")
+        times = [s.get("time") for s in body.get("stops", [])] + [t for a in body.get("arcs", []) for t in (a.get("time1"), a.get("time2"))]
+        if any(not isinstance(t, int) for t in times):
+            errors.append(f"{f.name}: a time is not a whole number of days")
         if cfg:
-            n = cfg.get("coord_decimals", 2)
+            n = cfg.get("coord_decimals", 1)
+            # messages name the file, the kind of point and its place, never coordinates: CI logs can be public
+            stand_ins = {(round(m["stand_in"]["lat"], n), round(m["stand_in"]["lon"], n)) for m in cfg.get("mask", [])}
             for kind, lat, lon, place in points(body):
                 if decimals(lat) > n or decimals(lon) > n:
-                    errors.append(f"{f.name}: {kind} {lat},{lon} has more than {n} decimals")
+                    errors.append(f"{f.name}: a {kind} ({place}) has more than {n} decimals")
                 for m in cfg.get("mask", []):
-                    s, w, nn, e = m["box"]
-                    si = m["stand_in"]
-                    if s <= lat <= nn and w <= lon <= e and (round(lat, n), round(lon, n)) != (round(si["lat"], n), round(si["lon"], n)):
-                        errors.append(f"{f.name}: {kind} at {lat},{lon} ({place}) is inside mask '{m.get('name')}'")
+                    if in_mask(lat, lon, m) and (lat, lon) not in stand_ins:
+                        errors.append(f"{f.name}: a {kind} ({place}) is inside mask '{m.get('name')}'")
 
     if args.base:
         allowed = {y.strip() for y in os.environ.get("ALLOW_REBUILD", "").split(",") if y.strip()}

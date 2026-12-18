@@ -9,16 +9,19 @@ with photo 1 as the start and photo 2 as the stop.
 
 | Rule | Where it's set |
 |---|---|
-| Photos inside the home box are moved to the stand-in (William "Bill" Hughes Park) | `config.local.toml` (git-ignored) |
+| Photos inside a mask (home and other sensitive areas) are moved to that mask's stand-in | `[[mask]]` in `config.local.toml` (git-ignored) |
 | Only photos at least 90 days old | `buffer_days` |
-| Coordinates rounded to 2 decimals (~1 km) | `coord_decimals` |
+| Coordinates rounded to 1 decimal (~11 km); a point that rounds into a mask becomes its stand-in | `coord_decimals` |
+| Times stored as whole days | always |
 | Shared-album, hidden and deleted photos are skipped | always |
+| Photos sent to you (Messages "Shared with You") and photos added by listed apps are skipped | `skip_received`, `exclude_sources` |
+| Only your cameras (optionally per year) | `cameras`, `exclude_cameras`, `unknown_camera` |
 | Stops within 25 km merge; no arcs shorter than 25 km | `merge_km`, `min_arc_km` |
 
 Output, one file per year, in `public/data/journeys/`:
 
 - `index.json`: `{ version, buffer_days, years: { "2025": { file, arcs, stops, photos, months[12], final } } }`
-- `2025.json`: `{ arcs: [...], stops: [...] }`. Times are seconds since Jan 1 (UTC) of that year.
+- `2025.json`: `{ time_unit: "day", arcs: [...], stops: [...] }`. Times are whole days since Jan 1 (UTC) of that year.
 
 A year is **final** once Jan 1 of the next year plus the buffer has passed. Final files are never
 rewritten unless you ask (`--rebuild 2025`), and CI rejects changes to them unless the PR sets
@@ -49,7 +52,20 @@ uv run --extra mac photos_to_arcs.py --rebuild 2024  # rewrite a final year on p
 uv run privacy_check.py --dir ../../public/data/journeys --config config.local.toml
 ```
 
-Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`.
+Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`,
+`--start-year YEAR`, `--library PATH`, `--list-cameras` (models and counts),
+`--explain PLACE` (every photo whose place mentions PLACE, with its camera, source and why it is kept or dropped).
+
+Masks take three shapes (first match wins):
+```toml
+[[mask]]
+name = "home"
+box = [south, west, north, east]            # or
+polygon = [[lon, lat], [lon, lat], ...]     # or
+center = [lat, lon]
+radius_km = 3.0
+stand_in = { lat = ..., lon = ..., place = "Town, ST" }   # a public place inside the mask
+```
 
 ## Weekly schedule (launchd)
 

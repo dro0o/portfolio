@@ -18,9 +18,14 @@ export const yearToDays = (y) => (yearStart(Math.floor(y)) - EPOCH) / DAY + (y %
 
 export function loadYear(year, meta) {
   if (!yearFiles.has(year)) {
-    yearFiles.set(year, fetch(`${BASE}/${meta.file}`).then((r) => (r.ok ? r.json() : null)).then((b) => b && {
-      arcs: b.arcs.map((a) => ({ ...a, year, d1: toDays(year, a.time1), d2: toDays(year, a.time2) })),
-      stops: b.stops.map((s) => ({ ...s, year, d: toDays(year, s.time) })),
+    yearFiles.set(year, fetch(`${BASE}/${meta.file}`).then((r) => (r.ok ? r.json() : null)).then((b) => {
+      if (!b) return null
+      // format 2 stores whole days since Jan 1; format 1 stored seconds
+      const t = b.time_unit === 'day' ? (v) => v * DAY : (v) => v
+      return {
+        arcs: b.arcs.map((a) => ({ ...a, year, d1: toDays(year, t(a.time1)), d2: toDays(year, t(a.time2)) })),
+        stops: b.stops.map((s) => ({ ...s, year, d: toDays(year, t(s.time)) })),
+      }
     }).catch(() => null))
   }
   return yearFiles.get(year)

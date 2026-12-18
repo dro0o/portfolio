@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { yearColor, yearToDays, rgb } from '../../src/lib/journeys.js'
+import { describe, it, expect, vi } from 'vitest'
+import { yearColor, yearToDays, rgb, loadYear } from '../../src/lib/journeys.js'
 
 describe('yearColor', () => {
   it('runs violet (oldest) to amber (newest)', () => {
@@ -18,5 +18,20 @@ describe('yearToDays', () => {
     expect(yearToDays(2000)).toBe(0)
     expect(yearToDays(2001)).toBe(366) // 2000 was a leap year
     expect(yearToDays(2001.5)).toBeCloseTo(366 + 182.6, 0)
+  })
+})
+
+describe('loadYear', () => {
+  it('reads whole-day times (format 2) and seconds (format 1) onto the same scale', async () => {
+    const day = { time_unit: 'day', arcs: [{ time1: 1, time2: 4 }], stops: [{ time: 10 }] }
+    const sec = { arcs: [{ time1: 86400, time2: 4 * 86400 }], stops: [{ time: 10 * 86400 }] }
+    vi.stubGlobal('fetch', vi.fn(async (u) => ({ ok: true, json: async () => (u.endsWith('2020.json') ? day : sec) })))
+    const a = await loadYear(2020, { file: '2020.json' })
+    const b = await loadYear(2021, { file: '2021.json' })
+    expect(a.arcs[0].d2 - a.arcs[0].d1).toBe(3)
+    expect(a.stops[0].d).toBe(yearToDays(2020) + 10)
+    expect(b.arcs[0].d2 - b.arcs[0].d1).toBe(3)
+    expect(b.stops[0].d).toBe(yearToDays(2021) + 10)
+    vi.unstubAllGlobals()
   })
 })

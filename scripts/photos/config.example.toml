@@ -13,10 +13,12 @@ start_year = 0          # ignore photos taken before this year (0 = no limit)
 cameras = []
 exclude_cameras = []    # models to drop even when cameras is empty
 unknown_camera = true   # keep photos with no camera model (scans, some messaging apps strip it)
+skip_received = true    # skip photos sent to you (Messages "Shared with You" and the like)
+exclude_sources = []    # apps whose imports are skipped, by name or bundle id, e.g. ["Messages", "WhatsApp"]
 
 # Privacy
 buffer_days = 90        # only photos older than this are published; a year is final once it is fully past the buffer
-coord_decimals = 2      # ~1.1 km; published coordinates are rounded to this many decimals
+coord_decimals = 1      # ~11 km; published coordinates are rounded to this many decimals
 
 # Shaping the data
 merge_km = 25           # consecutive photos within this distance of the current stop merge into it
@@ -24,9 +26,16 @@ min_arc_km = 25         # moves shorter than this don't produce an arc
 
 out_dir = "../../public/data/journeys"
 
-# Any photo inside a mask box is moved to its stand-in, so trips still start and end somewhere believable.
-# box = [south, west, north, east]
+# Masks: any photo inside one is moved to its stand-in, so trips still start and end somewhere believable.
+# Keep real masks only in config.local.toml (git-ignored) and the PHOTO_PRIVACY_TOML secret, never here.
+# Shapes: box = [south, west, north, east], polygon = [[lon, lat], ...], or center = [lat, lon] + radius_km.
 [[mask]]
 name = "home"
 box = [0.0, 0.0, 0.0, 0.0]
-stand_in = { lat = 0.0, lon = 0.0, alt = 0.0, place = "City, ST" }
+stand_in = { lat = 0.0, lon = 0.0, place = "City, ST" }
+
+# [[mask]]
+# name = "old-neighborhood"
+# center = [0.0, 0.0]
+# radius_km = 3.0
+# stand_in = { lat = 0.0, lon = 0.0, place = "Town, ST" }

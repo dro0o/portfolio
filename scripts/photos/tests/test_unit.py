@@ -51,7 +51,7 @@ def test_trips_run_from_home_to_home():
 
 
 def test_shape_rounds_skips_short_arcs_and_uses_departure_year():
-    cfg = {"coord_decimals": 2, "min_arc_km": 25}
+    cfg = {"coord_decimals": 2, "min_arc_km": 25, "mask": []}
     stops = [pta.Stop(first=T(2019, 12, 30), last=T(2019, 12, 31), lat=39.123456, lon=-104.98765, alt=1609.4, place="A"),
              pta.Stop(first=T(2020, 1, 2), last=T(2020, 1, 2), lat=39.13, lon=-104.99, alt=None, place="B"),  # ~1 km: no arc
              pta.Stop(first=T(2020, 1, 5), last=T(2020, 1, 5), lat=41.0, lon=-105.0, alt=None, place="C")]
@@ -61,7 +61,8 @@ def test_shape_rounds_skips_short_arcs_and_uses_departure_year():
     assert years[2019]["arcs"] == []
     (arc,) = years[2020]["arcs"]
     assert (arc["place1"], arc["place2"]) == ("B", "C")
-    assert arc["time2"] > arc["time1"] >= 0
+    assert (arc["time1"], arc["time2"]) == (1, 4)  # whole days since Jan 1
+    assert years[2019]["stops"][0]["time"] == 363
     assert years[2019]["months"][11] == 1
 
 
@@ -87,5 +88,42 @@ def test_config_defaults(tmp_path):
     p = tmp_path / "c.toml"
     p.write_text('out_dir = "x"\n')
     cfg = pta.load_config(p)
-    assert cfg["buffer_days"] == 90 and cfg["coord_decimals"] == 2 and cfg["unknown_camera"] is True
+    assert cfg["buffer_days"] == 90 and cfg["coord_decimals"] == 1 and cfg["unknown_camera"] is True
+    assert cfg["skip_received"] is True and cfg["exclude_sources"] == []
     assert cfg["cameras"] == [] and cfg["start_year"] == 0 and cfg["mask"] == []
+
+
+def test_mask_shapes():
+    poly = {"polygon": [[-105.2, 39.6], [-105.2, 39.8], [-104.9, 39.8], [-104.9, 39.6], [-105.2, 39.6]]}
+    assert pta.in_mask(39.7, -105.0, poly) and not pta.in_mask(39.9, -105.0, poly)
+    circle = {"center": [39.74, -104.99], "radius_km": 3}
+    assert pta.in_mask(39.75, -104.99, circle) and not pta.in_mask(39.80, -104.99, circle)
+    assert pta.in_mask(39.7, -105.0, HOME)
+
+
+def test_masks_use_polygons_and_radii():
+    masks = [{"name": "r", "center": [41.0, -105.0], "radius_km": 2, "stand_in": {"lat": 41.0, "lon": -105.0, "place": "Town"}}]
+    out, masked = pta.apply_masks([photo(T(2020, 1, 1), 41.01, -105.0)], masks)
+    assert masked == {0} and out[0].place == "Town"
+
+
+def test_a_point_that_rounds_into_a_mask_becomes_the_stand_in():
+    cfg = {"coord_decimals": 1, "mask": [HOME]}
+    # just outside the box, but at one decimal it rounds to 39.8, -105.2: inside
+    assert pta.published_point(39.83, -105.21, "Golden, CO", cfg) == (39.7, -105.0, "Denver, CO")
+    assert pta.published_point(40.5, -105.0, "Elsewhere", cfg) == (40.5, -105.0, "Elsewhere")
+
+
+def test_source_filter_drops_received_and_excluded_apps():
+    keep = pta.source_filter({"skip_received": True, "exclude_sources": ["WhatsApp"]})
+    assert keep(photo(T(2023, 1, 1), 0, 0, source="Camera / com.apple.camera"))
+    assert not keep(photo(T(2023, 1, 1), 0, 0, received=True))
+    assert not keep(photo(T(2023, 1, 1), 0, 0, source="WhatsApp / net.whatsapp.WhatsApp"))
+    assert pta.source_filter({"skip_received": False, "exclude_sources": []})(photo(T(2023, 1, 1), 0, 0, received=True))
+
+
+def test_config_rejects_a_mask_without_a_shape(tmp_path):
+    p = tmp_path / "c.toml"
+    p.write_text('[[mask]]\nname = "x"\nstand_in = { lat = 0.0, lon = 0.0 }\n')
+    with pytest.raises(SystemExit):
+        pta.load_config(p)

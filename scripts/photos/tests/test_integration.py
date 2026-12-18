@@ -42,7 +42,7 @@ def test_no_published_point_is_inside_the_home_box(tmp_path):
         pts = [(s["lat"], s["lon"]) for s in body["stops"]]
         pts += [(a["lat1"], a["lon1"]) for a in body["arcs"]] + [(a["lat2"], a["lon2"]) for a in body["arcs"]]
         inside = [p for p in pts if south <= p[0] <= north and west <= p[1] <= east]
-        assert all(p == (39.74, -104.99) for p in inside), f"{f.name}: {inside}"  # only the stand-in
+        assert all(p == (39.7, -105.0) for p in inside), f"{f.name}: {inside}"  # only the stand-in
 
 
 def test_final_years_stay_frozen(tmp_path):
@@ -78,7 +78,43 @@ def test_privacy_check_passes_and_catches_a_leak(tmp_path):
     ok = privacy_check(tmp_path)
     assert ok.returncode == 0, ok.stdout + ok.stderr
     body = json.loads((tmp_path / "2019.json").read_text())
-    body["stops"][0]["lat"], body["stops"][0]["lon"] = 39.70, -105.00  # inside the box, not the stand-in
+    body["stops"][0]["lat"], body["stops"][0]["lon"] = 39.7, -105.1  # inside the box, not the stand-in
     (tmp_path / "2019.json").write_text(json.dumps(body))
     bad = privacy_check(tmp_path)
     assert bad.returncode == 1
+
+
+def test_output_is_coarse_days_and_one_decimal(tmp_path):
+    run(tmp_path)
+    for f in tmp_path.glob("20*.json"):
+        body = json.loads(f.read_text())
+        assert body["version"] == 2 and body["time_unit"] == "day"
+        for s in body["stops"]:
+            assert isinstance(s["time"], int) and 0 <= s["time"] <= 366
+            assert round(s["lat"], 1) == s["lat"] and round(s["lon"], 1) == s["lon"]
+
+
+def test_privacy_check_rejects_second_level_times_without_printing_coordinates(tmp_path):
+    run(tmp_path)
+    body = json.loads((tmp_path / "2019.json").read_text())
+    body["time_unit"] = "second"
+    body["stops"][0]["lat"], body["stops"][0]["lon"] = 39.7, -105.1  # inside the box, not the stand-in
+    (tmp_path / "2019.json").write_text(json.dumps(body))
+    bad = privacy_check(tmp_path)
+    assert bad.returncode == 1
+    assert "whole days" in bad.stdout and "inside mask" in bad.stdout
+    assert "39.7" not in bad.stdout and "105.1" not in bad.stdout
+
+
+def test_explain_reports_why_photos_are_kept_or_dropped(tmp_path, capsys):
+    rows = json.loads(FIXTURE.read_text())
+    rows[0]["camera"], rows[1]["received"], rows[2]["source"] = "iPhone 15 Pro Max", True, "WhatsApp / net.whatsapp.WhatsApp"
+    place = rows[0]["place"] if isinstance(rows[0]["place"], str) else rows[0]["place"]["name"]
+    f = tmp_path / "p.json"
+    f.write_text(json.dumps(rows))
+    head, masks = CONFIG.read_text().split("[[mask]]", 1)
+    cfg = tmp_path / "c.toml"
+    cfg.write_text(head + 'cameras = ["iPhone 13 Pro"]\nexclude_sources = ["WhatsApp"]\n\n[[mask]]' + masks)
+    pta.main(["--input-json", str(f), "--config", str(cfg), "--now", NOW, "--explain", place.split(",")[0]])
+    out = capsys.readouterr().out
+    assert "camera=iPhone 15 Pro Max" in out and "dropped: camera" in out

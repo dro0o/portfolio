@@ -42,7 +42,7 @@ nav:
 
 # type → icon. Supported: email, phone, github, linkedin, youtube, website
 contact:
-  - { type: email,    label: 'Email',    url: 'mailto:andrew@pittman.dev?cc=adp6729@gmail.com&subject=Reaching%20out' }
+  - { type: email,    label: 'Email',    url: 'mailto:andrew@pittman.dev' }
   - { type: phone,    label: 'Phone',    url: 'tel:+17033503056' }
   - { type: github,   label: 'GitHub',   url: 'https://github.com/dro0o/' }
   - { type: linkedin, label: 'LinkedIn', url: 'https://www.linkedin.com/in/pittmandev/' }

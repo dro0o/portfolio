@@ -1,6 +1,6 @@
 # Test-only config for fixtures/sample_photos.json. The mask box is a FAKE home near Denver.
 buffer_days = 90
-coord_decimals = 2
+coord_decimals = 1
 merge_km = 25
 min_arc_km = 25
 out_dir = "../../public/data/journeys-dev"
