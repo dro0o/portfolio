@@ -11,8 +11,8 @@ Only metadata is published (time, coarse location, place name, photo counts): ne
 
 Output (out_dir in the config), shaped like the deck.gl flight example:
     index.json   years -> monthly photo counts, arc/stop counts, final flag
-    <year>.json  time_unit: "day"
-                 arcs:  trip, time1, time2 (whole days since Jan 1 of that year, UTC), lon1, lat1, alt1,
+    <year>.json  time_unit: "day" or "hour" (config time_unit)
+                 arcs:  trip, time1, time2 (whole days or hours since Jan 1 of that year, UTC), lon1, lat1, alt1,
                         lon2, lat2, alt2, place1, place2, km, photos
                  stops: trip, time, lon, lat, alt, place, photos
 
@@ -44,7 +44,7 @@ import places
 
 HERE = Path(__file__).resolve().parent
 UTC = dt.timezone.utc
-FORMAT_VERSION = 2  # 2: times are whole days (time_unit: day); 1 was seconds
+FORMAT_VERSION = 2  # 2: times are whole units of time_unit (day or hour); 1 was seconds
 
 
 # ── Data ──────────────────────────────────────────────────────────────────────
@@ -133,6 +133,13 @@ def load_config(path: Path | None) -> dict:
     cfg.setdefault("buffer_days", 90)
     cfg.setdefault("coord_decimals", 1)
     cfg.setdefault("merge_km", 25.0)
+    cfg.setdefault("time_unit", "day")  # "day" or "hour"; times at a mask's stand-in are always whole days
+    cfg.setdefault("rename", [])  # [{ place = "Livingstone", near = [lat, lon], radius_km = 20, to = "Victoria Falls" }]
+    if cfg["time_unit"] not in ("day", "hour"):
+        sys.exit('time_unit must be "day" or "hour"')
+    for r in cfg["rename"]:
+        if not ({"near", "to"} <= r.keys()) or len(r["near"]) != 2:
+            sys.exit("rename entries need near = [lat, lon] and to = \"New name\" (place and radius_km optional)")
     cfg.setdefault("min_arc_km", 10.0)
     cfg.setdefault("out_dir", "../../public/data/journeys")
     cfg.setdefault("mask", [])
@@ -382,6 +389,28 @@ def days(t: dt.datetime, epoch: dt.datetime) -> int:
     return (t - epoch).days  # whole days, rounded down
 
 
+def stamp(t: dt.datetime, epoch: dt.datetime, unit: str, at_home: bool) -> int:
+    """Whole hours or days since epoch. Times at a mask's stand-in stay whole days (in that unit), so
+    the data never shows what time of day you left or came home."""
+    d = days(t, epoch)
+    if unit == "day":
+        return d
+    return d * 24 if at_home else int((t - epoch).total_seconds() // 3600)
+
+
+def renamed(lat: float, lon: float, place: str, cfg: dict) -> str:
+    """Apply the config's rename rules: a city name near a point becomes another ("Livingstone" near the
+    falls -> "Victoria Falls"). place, if given, must match the city ("Livingstone") or the whole label
+    ("Livingstone, Zimbabwe")."""
+    city = place.split(", ")[0] if place else ""
+    for r in cfg.get("rename", []):
+        if r.get("place") and r["place"].casefold() not in (city.casefold(), place.casefold()):
+            continue
+        if haversine_km(lat, lon, *r["near"]) <= r.get("radius_km", 10):
+            return r["to"]
+    return place
+
+
 def published_point(lat: float, lon: float, place: str, cfg: dict, masked: bool = False) -> tuple[float, float, str]:
     """Round a point; if rounding lands it inside a mask, publish that mask's stand-in instead.
 
@@ -396,11 +425,15 @@ def published_point(lat: float, lon: float, place: str, cfg: dict, masked: bool 
     if masked:
         return rlat, rlon, place
     city = "" if not place or places.is_country(place) else place.split(", ")[0]  # a bare "Japan" is no city
-    return rlat, rlon, places.label(lat, lon, city) if city else places.label(rlat, rlon)
+    label = places.label(lat, lon, city) if city else places.label(rlat, rlon)
+    new = renamed(lat, lon, label, cfg)
+    return rlat, rlon, (places.label(lat, lon, new) if new != label else label)
 
 
 def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
     n = cfg["coord_decimals"]
+    unit = cfg.get("time_unit", "day")
+    stand_ins = {(round(m["stand_in"]["lat"], n), round(m["stand_in"]["lon"], n)) for m in cfg.get("mask", [])}
     years: dict[int, dict] = {}
 
     def year_of(t: dt.datetime) -> dict:
@@ -412,7 +445,7 @@ def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
     for s in stops:
         y = year_of(s.first)
         lat, lon, place = published_point(s.lat, s.lon, s.place, cfg, s.masked)
-        y["stops"].append({"trip": s.trip, "time": days(s.first, year_epoch(s.first.year)),
+        y["stops"].append({"trip": s.trip, "time": stamp(s.first, year_epoch(s.first.year), unit, (lat, lon) in stand_ins),
                            "lon": lon, "lat": lat, "alt": rnd(s.alt, 0), "place": place, "photos": s.photos})
         y["months"][s.first.month - 1] += s.photos
     for a, b in zip(stops, stops[1:]):
@@ -426,7 +459,8 @@ def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
             continue  # both ends rounded to the same point
         year_of(a.last)["arcs"].append({
             "trip": b.trip,
-            "time1": days(a.last, epoch), "time2": days(b.first, epoch),
+            "time1": stamp(a.last, epoch, unit, (lat1, lon1) in stand_ins),
+            "time2": stamp(b.first, epoch, unit, (lat2, lon2) in stand_ins),
             "lon1": lon1, "lat1": lat1, "alt1": rnd(a.alt, 0),
             "lon2": lon2, "lat2": lat2, "alt2": rnd(b.alt, 0),
             "place1": place1, "place2": place2, "km": round(km), "photos": b.photos,
@@ -456,7 +490,7 @@ def write_output(years: dict[int, dict], out_dir: Path, cfg: dict, now: dt.datet
             continue  # final years are frozen
         data = years[y]
         body = {"version": FORMAT_VERSION, "year": y, "epoch": year_epoch(y).isoformat().replace("+00:00", "Z"),
-                "time_unit": "day", "arcs": data["arcs"], "stops": data["stops"]}
+                "time_unit": cfg.get("time_unit", "day"), "arcs": data["arcs"], "stops": data["stops"]}
         text = dump(body)
         path = out_dir / f"{y}.json"
         if not path.exists() or path.read_text() != text:

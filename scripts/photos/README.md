@@ -12,7 +12,7 @@ with photo 1 as the start and photo 2 as the stop.
 | Photos inside a mask (home and other sensitive areas) are moved to that mask's stand-in | `[[mask]]` in `config.local.toml` (git-ignored) |
 | Only photos at least 90 days old | `buffer_days` |
 | Coordinates rounded to 1 decimal (~11 km); a point that rounds into a mask becomes its stand-in | `coord_decimals` |
-| Times stored as whole days | always |
+| Times stored as whole days, or whole hours with `time_unit = "hour"`; times at a stand-in always stay whole days | `time_unit` |
 | Place labels read "City, ST" / "City, Country"; photos without a name get the nearest town (offline GeoNames data) | always |
 | Shared-album, hidden and deleted photos are skipped | always |
 | Photos sent to you (Messages "Shared with You") and photos added by listed apps are skipped | `skip_received`, `exclude_sources` |
@@ -22,7 +22,7 @@ with photo 1 as the start and photo 2 as the stop.
 Output, one file per year, in `public/data/journeys/`:
 
 - `index.json`: `{ version, buffer_days, years: { "2025": { file, arcs, stops, photos, months[12], final } } }`
-- `2025.json`: `{ time_unit: "day", arcs: [...], stops: [...] }`. Times are whole days since Jan 1 (UTC) of that year.
+- `2025.json`: `{ time_unit: "day" | "hour", arcs: [...], stops: [...] }`. Times are whole days or hours since Jan 1 (UTC) of that year.
 
 A year is **final** once Jan 1 of the next year plus the buffer has passed. Final files are never
 rewritten unless you ask (`--rebuild 2025`), and CI rejects changes to them unless the PR sets
@@ -56,6 +56,15 @@ uv run privacy_check.py --dir ../../public/data/journeys --config config.local.t
 Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`,
 `--start-year YEAR`, `--library PATH`, `--list-cameras` (models and counts),
 `--explain PLACE` (every photo whose place mentions PLACE, with its camera, source and why it is kept or dropped).
+
+Fix a place name Photos got wrong with a rename rule (the city, or the whole label, near a point):
+```toml
+[[rename]]
+place = "Livingstone, Zimbabwe"
+near = [-17.9, 25.8]
+radius_km = 25
+to = "Victoria Falls"
+```
 
 Masks take three shapes (first match wins):
 ```toml

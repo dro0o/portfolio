@@ -159,3 +159,23 @@ def test_exclude_photos_by_uuid():
 def test_a_bare_country_is_not_used_as_a_city():
     lat, lon, place = pta.published_point(26.33, 127.80, "Japan", {"coord_decimals": 1, "mask": []})
     assert place.endswith(", Japan") and not place.startswith("Japan,")
+
+
+def test_hourly_times_keep_stand_ins_to_the_day():
+    cfg = {"coord_decimals": 1, "min_arc_km": 10, "mask": [HOME], "time_unit": "hour"}
+    home = pta.Stop(first=T(2020, 1, 2, 6), last=T(2020, 1, 2, 7, 30), lat=39.74, lon=-104.99, alt=None, place="Denver, CO", masked=True)
+    away = pta.Stop(first=T(2020, 1, 2, 15, 45), last=T(2020, 1, 3, 9), lat=41.0, lon=-105.0, alt=None, place="C")
+    years = pta.shape([home, away], cfg)
+    (arc,) = years[2020]["arcs"]
+    assert arc["time1"] == 24  # leaving home: Jan 2, no hour
+    assert arc["time2"] == 24 + 15  # arriving away: Jan 2, 15:00
+    assert [s["time"] for s in years[2020]["stops"]] == [24, 39]
+
+
+def test_rename_rules():
+    cfg = {"coord_decimals": 1, "mask": [], "rename": [
+        {"place": "Livingstone", "near": [-17.92, 25.86], "radius_km": 20, "to": "Victoria Falls"},
+        {"place": "Senanga", "near": [-17.3, 23.0], "radius_km": 30, "to": "Sioma"}]}
+    assert pta.published_point(-17.93, 25.85, "Livingstone, Zambia", cfg)[2].startswith("Victoria Falls, ")
+    assert pta.published_point(-17.30, 23.02, "Senanga, Zambia", cfg)[2] == "Sioma, Zambia"
+    assert pta.published_point(-16.12, 23.30, "Senanga, Zambia", cfg)[2] == "Senanga, Zambia"  # the real Senanga

@@ -25,13 +25,17 @@ describe('loadYear', () => {
   it('reads whole-day times (format 2) and seconds (format 1) onto the same scale', async () => {
     const day = { time_unit: 'day', arcs: [{ time1: 1, time2: 4 }], stops: [{ time: 10 }] }
     const sec = { arcs: [{ time1: 86400, time2: 4 * 86400 }], stops: [{ time: 10 * 86400 }] }
-    vi.stubGlobal('fetch', vi.fn(async (u) => ({ ok: true, json: async () => (u.endsWith('2020.json') ? day : sec) })))
+    const hour = { time_unit: 'hour', arcs: [{ time1: 24, time2: 96 }], stops: [{ time: 240 }] }
+    vi.stubGlobal('fetch', vi.fn(async (u) => ({ ok: true, json: async () => (u.endsWith('2020.json') ? day : u.endsWith('2022.json') ? hour : sec) })))
     const a = await loadYear(2020, { file: '2020.json' })
     const b = await loadYear(2021, { file: '2021.json' })
     expect(a.arcs[0].d2 - a.arcs[0].d1).toBe(3)
     expect(a.stops[0].d).toBe(yearToDays(2020) + 10)
     expect(b.arcs[0].d2 - b.arcs[0].d1).toBe(3)
     expect(b.stops[0].d).toBe(yearToDays(2021) + 10)
+    const c = await loadYear(2022, { file: '2022.json' })
+    expect(c.arcs[0].d2 - c.arcs[0].d1).toBe(3)
+    expect(c.stops[0].d).toBe(yearToDays(2022) + 10)
     vi.unstubAllGlobals()
   })
 })

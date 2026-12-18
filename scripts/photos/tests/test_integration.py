@@ -102,7 +102,7 @@ def test_privacy_check_rejects_second_level_times_without_printing_coordinates(t
     (tmp_path / "2019.json").write_text(json.dumps(body))
     bad = privacy_check(tmp_path)
     assert bad.returncode == 1
-    assert "whole days" in bad.stdout and "inside mask" in bad.stdout
+    assert "time_unit is 'second'" in bad.stdout and "inside mask" in bad.stdout
     assert "39.7" not in bad.stdout and "105.1" not in bad.stdout
 
 
@@ -118,3 +118,22 @@ def test_explain_reports_why_photos_are_kept_or_dropped(tmp_path, capsys):
     pta.main(["--input-json", str(f), "--config", str(cfg), "--now", NOW, "--explain", place.split(",")[0]])
     out = capsys.readouterr().out
     assert "camera=iPhone 15 Pro Max" in out and "dropped: camera" in out
+
+
+def test_privacy_check_rejects_an_hour_of_day_at_home(tmp_path):
+    head, masks = CONFIG.read_text().split("[[mask]]", 1)
+    cfg = tmp_path / "c.toml"
+    cfg.write_text(head + 'time_unit = "hour"\n\n[[mask]]' + masks)
+    out = tmp_path / "out"
+    assert pta.main(["--input-json", str(FIXTURE), "--config", str(cfg), "--now", NOW, "--out", str(out)]) == 0
+    env = {k: v for k, v in os.environ.items() if k != "PHOTO_PRIVACY_TOML"}
+    check = lambda: subprocess.run([sys.executable, str(HERE / "privacy_check.py"), "--dir", str(out), "--config", str(cfg)],  # noqa: E731
+                                   capture_output=True, text=True, env=env)
+    assert check().returncode == 0, check().stdout
+    body = json.loads((out / "2019.json").read_text())
+    assert body["time_unit"] == "hour"
+    home = next(s for s in body["stops"] if (s["lat"], s["lon"]) == (39.7, -105.0))
+    home["time"] += 7
+    (out / "2019.json").write_text(json.dumps(body))
+    bad = check()
+    assert bad.returncode == 1 and "hour of day" in bad.stdout

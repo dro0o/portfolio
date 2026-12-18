@@ -3,7 +3,8 @@
 CI guard for published photo journeys (public/data/journeys). Fails the build when:
 
   1. any stop or arc endpoint lies inside a mask box anywhere other than that box's stand-in
-  2. coordinates carry more decimals than coord_decimals, or times are finer than whole days
+  2. coordinates carry more decimals than coord_decimals; times are finer than the configured time_unit
+     (day or hour), or a stand-in time carries an hour of day
   3. a year that was final at the base commit changed, unless ALLOW_REBUILD lists it (e.g. "2019,2020")
   4. a year file is missing from, or disagrees with, index.json
 
@@ -67,8 +68,10 @@ def main() -> int:
         body = json.loads(f.read_text())
         if len(body.get("arcs", [])) != meta.get("arcs") or len(body.get("stops", [])) != meta.get("stops"):
             errors.append(f"{f.name}: counts disagree with index.json")
-        if body.get("time_unit") != "day":
-            errors.append(f"{f.name}: times must be whole days (time_unit: day); regenerate it")
+        unit = body.get("time_unit")
+        allowed = {cfg.get("time_unit", "day")} if cfg else {"day", "hour"}
+        if unit not in allowed:
+            errors.append(f"{f.name}: time_unit is {unit!r}, expected {' or '.join(sorted(allowed))}; regenerate it")
         times = [s.get("time") for s in body.get("stops", [])] + [t for a in body.get("arcs", []) for t in (a.get("time1"), a.get("time2"))]
         if any(not isinstance(t, int) for t in times):
             errors.append(f"{f.name}: a time is not a whole number of days")
@@ -76,6 +79,12 @@ def main() -> int:
             n = cfg.get("coord_decimals", 1)
             # messages name the file, the kind of point and its place, never coordinates: CI logs can be public
             stand_ins = {(round(m["stand_in"]["lat"], n), round(m["stand_in"]["lon"], n)) for m in cfg.get("mask", [])}
+            if unit == "hour":  # arriving at or leaving a stand-in only ever shows the day
+                home = [s["time"] for s in body.get("stops", []) if (s["lat"], s["lon"]) in stand_ins]
+                home += [a["time1"] for a in body.get("arcs", []) if (a["lat1"], a["lon1"]) in stand_ins]
+                home += [a["time2"] for a in body.get("arcs", []) if (a["lat2"], a["lon2"]) in stand_ins]
+                if any(isinstance(t, int) and t % 24 for t in home):
+                    errors.append(f"{f.name}: a time at a stand-in shows the hour of day")
             for kind, lat, lon, place in points(body):
                 if decimals(lat) > n or decimals(lon) > n:
                     errors.append(f"{f.name}: a {kind} ({place}) has more than {n} decimals")

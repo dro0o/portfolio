@@ -23,9 +23,17 @@ coord_decimals = 1      # ~11 km; published coordinates are rounded to this many
 
 # Shaping the data
 merge_km = 25           # consecutive photos within this distance of the current stop merge into it
+time_unit = "day"       # "day" or "hour" (times at a stand-in always stay whole days)
 min_arc_km = 10         # moves shorter than this don't produce an arc (most under ~11 km also round to one point)
 
 out_dir = "../../public/data/journeys"
+
+# Rename Photos' place names near a point (place matches the city or the whole label):
+# [[rename]]
+# place = "Livingstone, Zimbabwe"
+# near = [-17.9, 25.8]
+# radius_km = 25
+# to = "Victoria Falls"
 
 # Masks: any photo inside one is moved to its stand-in, so trips still start and end somewhere believable.
 # Keep real masks only in config.local.toml (git-ignored) and the PHOTO_PRIVACY_TOML secret, never here.

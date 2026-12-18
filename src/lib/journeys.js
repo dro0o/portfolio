@@ -23,8 +23,9 @@ export function loadYear(year, meta) {
   if (!yearFiles.has(year)) {
     yearFiles.set(year, fetch(`${BASE}/${meta.file}`).then((r) => (r.ok ? r.json() : null)).then((b) => {
       if (!b) return null
-      // format 2 stores whole days since Jan 1; format 1 stored seconds
-      const t = b.time_unit === 'day' ? (v) => v * DAY : (v) => v
+      // format 2 stores whole days or hours since Jan 1; format 1 stored seconds
+      const per = { day: DAY, hour: 3600 }[b.time_unit] ?? 1
+      const t = (v) => v * per
       return {
         arcs: b.arcs.map((a) => ({ ...a, year, d1: toDays(year, t(a.time1)), d2: toDays(year, t(a.time2)) })),
         stops: b.stops.map((s) => ({ ...s, year, d: toDays(year, t(s.time)) })),
