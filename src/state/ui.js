@@ -9,6 +9,7 @@ export const ui = reactive({
   layers: { projects: true, career: true, journeys: true },
   playing: false,
   sheetOpen: false, // phones: bottom sheet expanded
+  brushing: false, // the timeline window is being dragged (the map waits for the drop)
 })
 
 export function select(id, tab) {

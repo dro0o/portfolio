@@ -3,7 +3,7 @@
 // study and work, a drag-to-select window, and play, which slides that window through time.
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ui, select, setRange } from '../../state/ui.js'
-import { career, colorOf } from '../../lib/career.js'
+import { career, careerById, colorOf } from '../../lib/career.js'
 import { loadIndex, yearColor, rgb } from '../../lib/journeys.js'
 import { reducedMotion } from '../../lib/map.js'
 
@@ -59,9 +59,14 @@ const yearAt = (e) => {
   const r = track.value.getBoundingClientRect()
   return Math.max(y0.value, Math.min(y1, Math.floor(y0.value + ((e.clientX - r.left) / r.width) * span.value)))
 }
+// choosing years on the timeline clears a selected job, degree or certification
+const clearCareerSelection = () => { if (careerById[ui.selected]) ui.selected = null }
+
 function down(e) {
   if (e.button > 0 || e.target.closest('.lane-bar')) return
   stop()
+  clearCareerSelection()
+  ui.brushing = true
   const y = yearAt(e)
   const inside = ui.range && y >= ui.range[0] && y <= ui.range[1]
   drag = { from: y, moved: false, move: inside ? [...ui.range] : null }
@@ -77,6 +82,7 @@ function moveP(e) {
   } else if (drag.moved) setRange([Math.min(drag.from, y), Math.max(drag.from, y)])
 }
 function up(e) {
+  ui.brushing = false
   if (!drag) return
   if (!drag.moved) setRange(drag.move ? null : [drag.from, drag.from])
   drag = null
@@ -84,7 +90,7 @@ function up(e) {
 function keys(e) {
   const r = ui.range ?? [y1, y1]
   const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
-  if (d && r[0] + d >= y0.value && r[1] + d <= y1) { setRange([r[0] + d, r[1] + d]); e.preventDefault() }
+  if (d && r[0] + d >= y0.value && r[1] + d <= y1) { clearCareerSelection(); setRange([r[0] + d, r[1] + d]); e.preventDefault() }
   if (e.key === 'Escape') setRange(null)
 }
 

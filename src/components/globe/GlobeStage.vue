@@ -9,6 +9,7 @@ import { loadFootprint } from '../../content/index.js'
 import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
 import { loadIndex, loadYear, yearColor, yearToDays } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
+import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
 import { ui, select } from '../../state/ui.js'
 
 const props = defineProps({ playhead: { type: Number, default: null } }) // decimal year while playing
@@ -151,13 +152,18 @@ function fitToFreeArea() {
   map.setPadding(freeArea())
 }
 
+// Frame the travel in the timeline window: every stop and arc end in those years, fitted to the open area
+// with a little margin. Years without travel fall back to where you worked or studied then.
 function focusRange() {
   if (!map || !ui.range) return
-  const pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
+  let pts = journeyData.stops.map((s) => [s.lon, s.lat])
+  if (!pts.length) pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
   if (!pts.length) return
-  const lon = pts.reduce((s, p) => s + p[0], 0) / pts.length, lat = pts.reduce((s, p) => s + p[1], 0) / pts.length
+  const ext = lonLatExtent(pts)
+  const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
+  const zoom = zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { minZoom: globeZoom(), maxZoom: 7 })
   stopSpin()
-  map.easeTo({ center: [lon, lat], zoom: Math.min(map.getZoom(), ui.playing ? 2 : 3), duration: reducedMotion() ? 0 : 1200, padding: cardPadding() })
+  map.easeTo({ center: extentCenter(ext), zoom, duration: reducedMotion() ? 0 : 1200, padding: pad })
 }
 
 let pulse
@@ -312,8 +318,9 @@ onMounted(async () => {
 onBeforeUnmount(() => { resizeObs?.disconnect(); stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
 
 watch(() => ui.selected, (id) => { applyHighlight(); focusOn(id) })
-watch(() => ui.range, () => { applyHighlight(); refreshJourneys() }, { deep: true })
-watch(() => ui.range?.join(), () => focusRange())
+// a new window loads its years first, then frames their travel (after the drop when dragging)
+watch(() => ui.range?.join(), async () => { applyHighlight(); await refreshJourneys(); if (!ui.brushing) focusRange() })
+watch(() => ui.brushing, async (b) => { if (!b && ui.range) { await refreshJourneys(); focusRange() } })
 watch(() => ({ ...ui.layers }), applyLayers)
 // hiding work & study clears a selected work, study or certification entry (focusOn(null) leaves the camera alone)
 watch(() => ui.layers.career, (on) => { if (!on && careerById[ui.selected]) ui.selected = null })

@@ -77,3 +77,13 @@ test('the basemap is credited in the card, not on the map', async ({ page }) => 
   await expect(page.locator('.credit')).toContainText('OpenStreetMap contributors')
   await expect(page.locator('.maplibregl-ctrl-attrib')).toHaveCount(0)
 })
+
+test('choosing a year clears a selected job and frames that year', async ({ page }) => {
+  await page.goto('/resume')
+  await page.locator('.role.geo', { hasText: 'Geospatial Software & Data Engineer' }).locator('.bullets').click()
+  await expect(page).toHaveURL(/#job-quevera/)
+  const box = await page.locator('.hist').boundingBox()
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2)
+  await expect(page).toHaveURL(/\/resume$/)
+  await expect(page.locator('.range-label')).toHaveText(/^\d{4}$/)
+})

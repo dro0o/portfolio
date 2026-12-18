@@ -5,6 +5,7 @@ import { flushPromises } from '@vue/test-utils'
 import TimelineDock from '../../src/components/globe/TimelineDock.vue'
 import { ui } from '../../src/state/ui.js'
 import { mountWithApp, resetUi } from './helpers.js'
+import { career } from '../../src/lib/career.js'
 
 const index = JSON.parse(readFileSync('tests/e2e/fixtures/journeys/index.json', 'utf8'))
 vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => index })))
@@ -65,5 +66,28 @@ describe('Timeline dock', () => {
     expect(w.find('.range-label').text()).toBe('2015 – 2016')
     await w.find('.clear').trigger('click')
     expect(ui.range).toBeNull()
+  })
+})
+
+describe('Timeline dock and selection', () => {
+  beforeEach(resetUi)
+
+  it('choosing years clears a selected job but keeps a selected project', async () => {
+    const w = mountWithApp(TimelineDock)
+    await flushPromises()
+    const track = w.find('.track')
+    track.element.setPointerCapture = () => {}
+    track.element.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 100 })
+    ui.selected = 'glacier-social'
+    await track.trigger('pointerdown', { clientX: 500, button: 0, pointerId: 1 })
+    await track.trigger('pointerup', { clientX: 500, pointerId: 1 })
+    expect(ui.selected).toBe('glacier-social')
+    ui.selected = career.find((c) => c.kind === 'job').id
+    await track.trigger('pointerdown', { clientX: 600, button: 0, pointerId: 1 })
+    expect(ui.selected).toBeNull()
+    expect(ui.brushing).toBe(true)
+    await track.trigger('pointerup', { clientX: 600, pointerId: 1 })
+    expect(ui.brushing).toBe(false)
+    expect(ui.range).not.toBeNull()
   })
 })
