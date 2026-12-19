@@ -11,6 +11,8 @@
     "preview": "vite preview",
     "check:content": "node scripts/check-content.mjs",
     "photos": "node scripts/photos-to-journey.mjs",
+    "journeys": "cd scripts/photos && uv run --extra mac photos_to_arcs.py",
+    "journeys:check": "cd scripts/photos && uv run privacy_check.py --dir ../../public/data/journeys --config config.local.toml",
     "regions": "node scripts/build-regions.mjs",
     "test": "node scripts/run-tests.mjs",
     "test:unit": "vitest run tests/unit",

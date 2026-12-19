@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 import photos_to_arcs as pta
 
 HERE = Path(__file__).resolve().parent.parent
@@ -71,6 +73,28 @@ def test_rebuild_rewrites_a_final_year(tmp_path):
     assert (tmp_path / "2019.json").read_text() == "{}\n"  # frozen
     run(tmp_path, "--rebuild", "2019")
     assert json.loads((tmp_path / "2019.json").read_text())["year"] == 2019
+
+
+def test_year_touches_only_that_year(tmp_path):
+    run(tmp_path)
+    for name in ("2019.json", "2023.json"):
+        (tmp_path / name).write_text("{}\n")
+    run(tmp_path, "--year", "2023")
+    assert (tmp_path / "2019.json").read_text() == "{}\n"  # left alone
+    assert json.loads((tmp_path / "2023.json").read_text())["year"] == 2023  # rewritten though final
+
+
+def test_year_current_means_the_now_year(tmp_path, capsys):
+    run(tmp_path)
+    (tmp_path / "2025.json").write_text("{}\n")
+    run(tmp_path, "--year", "current")  # 2026: everything is still inside the buffer
+    assert (tmp_path / "2025.json").read_text() == "{}\n"
+    assert "2026: no publishable photos" in capsys.readouterr().out
+
+
+def test_year_rejects_garbage(tmp_path):
+    with pytest.raises(SystemExit):
+        run(tmp_path, "--year", "last")
 
 
 def test_privacy_check_passes_and_catches_a_leak(tmp_path):

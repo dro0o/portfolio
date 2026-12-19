@@ -7,6 +7,7 @@ Only metadata is published (time, coarse location, place name, photo counts): ne
     uv run photos_to_arcs.py                      # read the Photos library (macOS), update non-final years
     uv run photos_to_arcs.py --input-json f.json  # read photos from a JSON file instead (tests, other sources)
     uv run photos_to_arcs.py --rebuild 2019       # deliberately rewrite a final year
+    uv run photos_to_arcs.py --year current       # touch only this year (or --year 2025, repeatable)
     uv run photos_to_arcs.py --publish            # also commit to a branch and open a pull request
 
 Output (out_dir in the config), shaped like the deck.gl flight example:
@@ -477,7 +478,9 @@ def dump(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=False) + "\n"
 
 
-def write_output(years: dict[int, dict], out_dir: Path, cfg: dict, now: dt.datetime, rebuild: set[int]) -> list[str]:
+def write_output(years: dict[int, dict], out_dir: Path, cfg: dict, now: dt.datetime, rebuild: set[int],
+                 only: set[int] | None = None) -> list[str]:
+    """Write changed year files and the index. With `only`, touch just those years (final ones included)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     idx_path = out_dir / "index.json"
     old = json.loads(idx_path.read_text()) if idx_path.exists() else {"years": {}}
@@ -485,8 +488,10 @@ def write_output(years: dict[int, dict], out_dir: Path, cfg: dict, now: dt.datet
     changed: list[str] = []
     for y in sorted(years):
         key = str(y)
+        if only is not None and y not in only:
+            continue
         prev = index_years.get(key)
-        if prev and prev.get("final") and y not in rebuild:
+        if prev and prev.get("final") and y not in rebuild and not (only and y in only):
             continue  # final years are frozen
         data = years[y]
         body = {"version": FORMAT_VERSION, "year": y, "epoch": year_epoch(y).isoformat().replace("+00:00", "Z"),
@@ -538,6 +543,15 @@ def publish(out_dir: Path, changed: list[str], base: str) -> None:
             run("git", "worktree", "remove", "--force", str(wt))
 
 
+def parse_year(text: str, now: dt.datetime) -> int:
+    if text.lower() in ("current", "this", "now"):
+        return now.year
+    try:
+        return int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a year: {text!r} (use a year like 2025, or 'current')") from None
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -549,6 +563,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--explain", metavar="PLACE", help="show why each photo whose place mentions PLACE is kept or dropped, then exit")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
     ap.add_argument("--rebuild", type=int, action="append", default=[], metavar="YEAR", help="rewrite a final year")
+    ap.add_argument("--year", action="append", default=[], metavar="YEAR",
+                    help="only update this year ('current' = this year); repeatable; rewrites it even if final")
     ap.add_argument("--now", help="pretend it is this ISO date (testing)")
     ap.add_argument("--publish", action="store_true", help="commit to a new branch and open a PR (needs gh)")
     ap.add_argument("--base", default="develop", help="branch the PR targets (default: develop)")
@@ -562,6 +578,10 @@ def main(argv: list[str] | None = None) -> int:
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=UTC) if args.now else dt.datetime.now(UTC)
     cutoff = now - dt.timedelta(days=cfg["buffer_days"])
     out_dir = (args.out or (HERE / cfg["out_dir"])).resolve()
+    try:
+        only = {parse_year(y, now) for y in args.year} or None
+    except argparse.ArgumentTypeError as e:
+        ap.error(str(e))
 
     photos = read_json(args.input_json) if args.input_json else read_photos_library(cfg)
     total = len(photos)
@@ -588,11 +608,14 @@ def main(argv: list[str] | None = None) -> int:
     stops = build_stops(photos, masked, cfg["merge_km"])
     assign_trips(stops)
     years = shape(stops, cfg)
-    changed = write_output(years, out_dir, cfg, now, set(args.rebuild))
+    changed = write_output(years, out_dir, cfg, now, set(args.rebuild), only)
 
     arcs = sum(len(y["arcs"]) for y in years.values())
     print(f"{total} photos with location, {len(photos)} older than {cfg['buffer_days']} days "
           f"({len(masked)} masked) -> {len(stops)} stops, {arcs} arcs across {len(years)} years")
+    if only:
+        for y in sorted(only - set(years)):
+            print(f"{y}: no publishable photos (newer than {cfg['buffer_days']} days, filtered out, or before start_year)")
     print("changed: " + (", ".join(changed) if changed else "nothing"))
     if args.publish:
         publish(out_dir, changed, args.base)

@@ -46,10 +46,16 @@ uv sync --extra mac           # Python 3.11+ venv with osxphotos
 
 ## Run
 
+From the repo root, `npm run journeys` runs the script and `npm run journeys:check` runs the privacy check;
+pass flags after `--`, e.g. `npm run journeys -- --year current` or `npm run journeys -- --year 2025`.
+`--year` reads the whole library (so arcs across New Year still line up) but writes only the named
+years, rewriting them even if final. Photos still need to be older than `buffer_days` (90) to appear.
+
 ```bash
 uv run --extra mac photos_to_arcs.py                 # write public/data/journeys/
 uv run --extra mac photos_to_arcs.py --publish       # ...then branch, commit, push, open a PR to develop
 uv run --extra mac photos_to_arcs.py --rebuild 2024  # rewrite a final year on purpose
+uv run --extra mac photos_to_arcs.py --year current # touch only this year (or --year 2025; repeatable)
 uv run privacy_check.py --dir ../../public/data/journeys --config config.local.toml
 ```
 
