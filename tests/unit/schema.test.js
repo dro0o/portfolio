@@ -39,15 +39,6 @@ describe('content schema', () => {
     expect(errorsFor((r) => { r.about.trips[0].start = '2012/02/01' })).toMatch(/YYYY-MM-DD/)
     expect(errorsFor((r) => { r.about.trips[0].end = '2011-01-01' })).toMatch(/start must not be after end/)
   })
-  it('defaults a trip to zooming out at the end, unless overview: false', () => {
-    const r = raw()
-    r.about.trips[0].overview = false
-    delete r.about.trips[1].overview
-    const trips = loadContent(r).content.about.trips
-    expect(trips[0].overview).toBe(false)
-    expect(trips[1].overview).toBe(true)
-    expect(errorsFor((x) => { x.about.trips[0].overview = 'no' })).not.toBe('')
-  })
   it('checks media paths when a file checker is given', () => {
     const { errors } = loadContent(raw(), () => false)
     expect(errors.join('\n')).toMatch(/file not found in public\//)
