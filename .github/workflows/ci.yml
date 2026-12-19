@@ -73,12 +73,13 @@ jobs:
 
       # Hashed build files never change, so browsers keep them for a year; everything else is checked
       # on each visit so a deploy shows up at once. Upload new files first, delete old ones last.
+      # spatialanalysis/ is a separate app deployed by hand (the Spatial Analysis project's demo): never touched.
       - name: Upload
         env: { BUCKET: '${{ vars.SITE_BUCKET }}' }
         run: |
           aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
-          aws s3 sync dist "s3://$BUCKET" --exclude "assets/*" --cache-control "public,max-age=0,must-revalidate"
-          aws s3 sync dist "s3://$BUCKET" --delete
+          aws s3 sync dist "s3://$BUCKET" --exclude "assets/*" --exclude "spatialanalysis/*" --cache-control "public,max-age=0,must-revalidate"
+          aws s3 sync dist "s3://$BUCKET" --delete --exclude "spatialanalysis/*"
 
       - name: Clear the CloudFront cache
         run: |
@@ -88,7 +89,7 @@ jobs:
       - name: Smoke test
         run: |
           asset=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html | head -1) # this build's app
-          for path in / /data/journeys/index.json; do
+          for path in / /data/journeys/index.json /spatialanalysis/; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://pittman.dev$path")
             echo "$path -> $code"; [ "$code" = 200 ] || exit 1
           done
