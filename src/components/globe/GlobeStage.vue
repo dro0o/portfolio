@@ -367,14 +367,15 @@ function startSpin() {
 }
 function stopSpin() { cancelAnimationFrame(spin); spin = null; tourId++ }
 
-// The tour (About tab): ease out to the whole globe, tilted toward the horizon, and turn it slowly
-// as on first load. Taking hold of the map stops the turning.
+// The tour (About tab): back to the view the page opens with, the whole globe tilted a little and turning
+// slowly. Taking hold of the map stops the turning.
+const LOAD_PITCH = 10 // the globe's tilt on first load and on the tour
 let tourId = 0
 function startTour() {
   if (!map) return
   stopSpin()
   const id = tourId, still = reducedMotion()
-  map.easeTo({ center: [map.getCenter().lng, 18], zoom: globeZoom(), pitch: 40, bearing: 0, padding: freeArea(),
+  map.easeTo({ center: [map.getCenter().lng, 18], zoom: globeZoom(), pitch: LOAD_PITCH, bearing: 0, padding: freeArea(),
     duration: still ? 0 : 2200, essential: true })
   if (!still) map.once('moveend', () => { if (id === tourId) startSpin() })
 }
@@ -481,7 +482,7 @@ onMounted(async () => {
     refreshJourneys()
     fitToFreeArea()
     if (ui.selected) focusOn(ui.selected)
-    else { map.jumpTo({ zoom: globeZoom() }); startSpin() }
+    else { map.jumpTo({ zoom: globeZoom(), pitch: LOAD_PITCH }); startSpin() }
     // keep the globe centered when the window, the timeline or the phone sheet changes size
     resizeObs = new ResizeObserver(() => { if (!map.isMoving()) fitToFreeArea() })
     for (const n of [el.value, document.querySelector('.dock'), document.querySelector('.card')]) if (n) resizeObs.observe(n)

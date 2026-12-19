@@ -36,8 +36,8 @@ function onClick(e) {
     <p v-for="(p, i) in html" :key="i" class="mb-3" v-html="p" />
     <p v-if="about.closing" class="closing">{{ about.closing }}</p>
 
-    <section v-if="trips.length" class="trips" aria-label="Trips on the globe">
-      <h2 class="trips-title">Trips on the globe</h2>
+    <section v-if="trips.length" class="trips" aria-label="Travel highlights">
+      <h2 class="trips-title">Travel Highlights</h2>
       <div class="trip-list">
         <button v-for="t in trips" :key="t.id" class="trip" :class="{ 'brand-on': ui.trip === t.id }"
           :aria-pressed="ui.trip === t.id" @click="choose(t)">

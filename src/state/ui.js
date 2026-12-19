@@ -32,10 +32,13 @@ export function playTrip(id) {
   ui.tripRun++
 }
 
-/** The About tab's globe tour: clear any selection or trip, then the globe eases out, tilts and turns */
+/** The About tab's globe tour: back to how the page opens (no selection, trip or year range, every
+ *  layer on), then the globe eases out, tilts a little and turns */
 export function startTour() {
   ui.selected = null
   ui.playing = false
   ui.trip = null
+  ui.range = null
+  Object.assign(ui.layers, { projects: true, career: true, journeys: true })
   ui.tour++
 }
