@@ -5,7 +5,7 @@ import { reactive } from 'vue'
 export const ui = reactive({
   tab: 'about', // about | projects | resume
   selected: null, // a project id or a career id
-  range: null, // [firstYear, lastYear] inclusive, or null for all years
+  range: null, // [from, to): decimal years on month starts (2016 + 2/12 = Mar 2016); [2015, 2016] is all of 2015. null = all years
   layers: { projects: true, career: true, journeys: true },
   playing: false,
   sheetOpen: false, // phones: bottom sheet expanded

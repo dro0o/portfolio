@@ -61,7 +61,7 @@ describe('Timeline dock', () => {
   it('Show all clears a range', async () => {
     const w = mountWithApp(TimelineDock)
     await flushPromises()
-    ui.range = [2015, 2016]
+    ui.range = [2015, 2017]
     await flushPromises()
     expect(w.find('.range-label').text()).toBe('2015 – 2016')
     await w.find('.clear').trigger('click')
@@ -89,5 +89,55 @@ describe('Timeline dock and selection', () => {
     await track.trigger('pointerup', { clientX: 600, pointerId: 1 })
     expect(ui.brushing).toBe(false)
     expect(ui.range).not.toBeNull()
+  })
+})
+
+describe('Timeline dock months', () => {
+  beforeEach(resetUi)
+
+  const setup = async () => {
+    const w = mountWithApp(TimelineDock)
+    await flushPromises()
+    const track = w.find('.track')
+    track.element.setPointerCapture = () => {}
+    track.element.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 100 })
+    return { w, track }
+  }
+
+  it('labels whole years and months', async () => {
+    const { w } = await setup()
+    ui.range = [2015, 2016]
+    await flushPromises()
+    expect(w.find('.range-label').text()).toBe('2015')
+    ui.range = [2015 + 2 / 12, 2016 + 8 / 12]
+    await flushPromises()
+    expect(w.find('.range-label').text()).toBe('Mar 2015 – Aug 2016')
+    ui.range = [2023 + 2 / 12, 2023 + 3 / 12]
+    await flushPromises()
+    expect(w.find('.range-label').text()).toBe('Mar 2023')
+  })
+
+  it('a drag snaps to whole months and a tap picks the whole year', async () => {
+    const { track } = await setup()
+    await track.trigger('pointerdown', { clientX: 400, button: 0, pointerId: 1 })
+    await track.trigger('pointermove', { clientX: 470, pointerId: 1 })
+    await track.trigger('pointerup', { clientX: 470, pointerId: 1 })
+    const [a, b] = ui.range
+    for (const v of [a, b]) expect(Math.abs(v * 12 - Math.round(v * 12))).toBeLessThan(1e-6)
+    expect(b).toBeGreaterThan(a)
+    ui.range = null
+    await track.trigger('pointerdown', { clientX: 600, button: 0, pointerId: 1 })
+    await track.trigger('pointerup', { clientX: 600, pointerId: 1 })
+    expect(ui.range[1] - ui.range[0]).toBe(1)
+    expect(Number.isInteger(ui.range[0])).toBe(true)
+  })
+
+  it('arrow keys move the window a month, or a year with Shift', async () => {
+    const { track } = await setup()
+    ui.range = [2015, 2016]
+    await track.trigger('keydown', { key: 'ArrowRight' })
+    expect(ui.range[0]).toBeCloseTo(2015 + 1 / 12)
+    await track.trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    expect(ui.range[0]).toBeCloseTo(2016 + 1 / 12)
   })
 })

@@ -78,7 +78,7 @@ test('dragging across the timeline focuses a range; Show all clears it', async (
   await page.mouse.down()
   await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 6 })
   await page.mouse.up()
-  await expect(page.locator('.range-label')).toHaveText(/^\d{4} – \d{4}$/)
+  await expect(page.locator('.range-label')).toHaveText(/^[A-Z][a-z]{2} \d{4} – [A-Z][a-z]{2} \d{4}$/) // snapped to months
   await page.getByRole('button', { name: 'Show all' }).click()
   await expect(page.locator('.range-label')).toHaveText('All years')
 })
@@ -104,7 +104,7 @@ test('a featured trip plays on the globe and Show all ends it', async ({ page })
   const trip = page.locator('.trip', { hasText: 'Two islands' })
   await trip.click()
   await expect(trip).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.range-label')).toHaveText('2023')
+  await expect(page.locator('.range-label')).toHaveText('Mar 2023') // the trip's month
   await expect(page.locator('.trip-summary')).toContainText('Haleakal')
   await page.getByRole('button', { name: 'Show all' }).click()
   await expect(trip).toHaveAttribute('aria-pressed', 'false')

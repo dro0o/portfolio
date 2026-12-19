@@ -22,7 +22,14 @@ export const dateToDays = (iso) => (Date.parse(`${iso}T00:00:00Z`) / 1000 - EPOC
 export const PLAY_TRAIL_YEARS = 1
 export const PLAY_FADE_DAYS = 60
 
-export const yearToDays = (y) => (yearStart(Math.floor(y)) - EPOCH) / DAY + (y % 1) * 365.25
+/** decimal year → days since 2000; exact at month starts (2016 + 2/12 is Mar 1, 2016), linear within a month */
+export function yearToDays(v) {
+  const y = Math.floor(v + 1e-9), m = Math.max(0, (v - y) * 12), mi = Math.min(11, Math.floor(m + 1e-9))
+  const a = Date.UTC(y, mi, 1) / 1000, b = Date.UTC(y, mi + 1, 1) / 1000
+  return (a + (m - mi) * (b - a) - EPOCH) / DAY
+}
+/** 'YYYY-MM-DD' → the decimal year of that date's month start (2023-03-04 → 2023 + 2/12) */
+export const monthOfDate = (iso) => +iso.slice(0, 4) + (+iso.slice(5, 7) - 1) / 12
 
 export function loadYear(year, meta) {
   if (!yearFiles.has(year)) {

@@ -7,7 +7,7 @@ import { createMap, maplibregl, point, collection, reducedMotion, webglSupported
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
 import content, { loadFootprint } from '../../content/index.js'
 import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
-import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
+import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, monthOfDate, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
 import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
 import { ui, select, setRange } from '../../state/ui.js'
@@ -22,21 +22,25 @@ let journeyData = { arcs: [], stops: [] }
 const careerPins = collection(career.filter((c) => c.location).map((c) =>
   point(c.location.center, { id: c.id, kind: c.kind, remote: c.remote, hollow: c.remote && c.kind !== 'cert', title: c.title, org: c.org, label: c.location.label, color: colorOf(c.kind) })))
 
-function windowYears() {
+// the timeline window as [from, to) in decimal years (month starts); every year when nothing is chosen
+function windowSpan() {
+  if (ui.range) return ui.range
   const ys = Object.keys(index.years).map(Number)
-  const all = [Math.min(1990, ...career.map((c) => Math.floor(c.start ?? 9999))), new Date().getFullYear()]
+  const all = [Math.min(1990, ...career.map((c) => Math.floor(c.start ?? 9999))), new Date().getFullYear() + 1]
   if (ys.length) all[0] = Math.min(all[0], ...ys)
-  return ui.range ?? all
+  return all
 }
 
 async function refreshJourneys() {
-  const [a, b] = windowYears()
+  const [a, b] = windowSpan()
   const parts = await Promise.all(Object.entries(index.years)
-    .filter(([y]) => +y >= a && +y <= b)
+    .filter(([y]) => +y >= Math.floor(a) && +y < b)
     .map(([y, meta]) => loadYear(+y, meta)))
+  // only travel inside the window, to the month: an arc that crosses its edge is kept
+  const [from, to] = [yearToDays(a), yearToDays(b)]
   journeyData = {
-    arcs: parts.flatMap((p) => p?.arcs ?? []).sort((x, y) => x.d1 - y.d1),
-    stops: parts.flatMap((p) => p?.stops ?? []),
+    arcs: parts.flatMap((p) => p?.arcs ?? []).filter((x) => x.d2 >= from && x.d1 < to).sort((x, y) => x.d1 - y.d1),
+    stops: parts.flatMap((p) => p?.stops ?? []).filter((s) => s.d >= from && s.d < to),
   }
   if (trip) return // a featured trip owns the arcs and stops while it is shown
   playStops = null
@@ -63,7 +67,8 @@ async function startTrip() {
   }
   trip = { pending: true }
   const [y0, y1] = [+t.start.slice(0, 4), +t.end.slice(0, 4)]
-  if (ui.range?.[0] !== y0 || ui.range?.[1] !== y1) setRange([y0, y1]) // the timeline shows the trip's years
+  const months = [monthOfDate(t.start), monthOfDate(t.end) + 1 / 12] // the timeline shows the trip's months
+  if (ui.range?.join() !== months.join()) setRange(months)
   const parts = await Promise.all(Object.entries(index.years)
     .filter(([y]) => +y >= y0 && +y <= y1).map(([y, meta]) => loadYear(+y, meta)))
   if (tripById[ui.trip] !== t) return // another trip was chosen meanwhile
@@ -230,8 +235,8 @@ function followPlayback() {
 let playStops = null // what the stops layer holds during playback, so it only changes when it must
 function renderArcs() {
   if (!overlay) return
-  const [a, b] = windowYears()
-  let start = yearToDays(a), now = yearToDays(b + 1), tail = 0
+  const [a, b] = windowSpan()
+  let start = yearToDays(a), now = yearToDays(b), tail = 0
   let data = journeyData.arcs
   if (props.playhead != null && !trip) {
     // playback: a window rolling month by month, its oldest travel fading out
@@ -278,7 +283,7 @@ function applyHighlight() {
   if (!map?.getLayer('career-pin')) return
   applySelectionExtent()
   const [a, b] = ui.range ?? [0, 9999]
-  const on = ui.range ? activeIn(a, b).map((c) => c.id) : career.map((c) => c.id)
+  const on = ui.range ? activeIn(a, b - 1).map((c) => c.id) : career.map((c) => c.id)
   const sel = ui.selected ?? ''
   const op = ['case', ['==', ['get', 'id'], sel], 1, ['in', ['get', 'id'], ['literal', on]], 0.95, 0.18]
   map.setPaintProperty('career-pin', 'circle-opacity', ['case', ['get', 'hollow'], 0, op])
@@ -352,7 +357,7 @@ function fitToFreeArea() {
 function focusRange() {
   if (!map || !ui.range || ui.trip || (ui.playing && !reducedMotion())) return // playback steers itself
   let pts = journeyData.stops.map((s) => [s.lon, s.lat])
-  if (!pts.length) pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
+  if (!pts.length) pts = activeIn(ui.range[0], ui.range[1] - 1).filter((c) => c.location && !c.remote).map((c) => c.location.center)
   if (!pts.length) return
   const ext = lonLatExtent(pts)
   const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800

@@ -41,5 +41,5 @@ export const career = [
 
 export const careerById = Object.fromEntries(career.map((c) => [c.id, c]))
 
-/** entries overlapping the years [a, b] inclusive */
+/** entries overlapping the years [a, b] inclusive (decimal years work too: activeIn(from, to - 1) for [from, to)) */
 export const activeIn = (a, b) => career.filter((c) => c.start != null && c.start < b + 1 && c.end > a)

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { yearColor, yearToDays, rgb, loadYear } from '../../src/lib/journeys.js'
+import { yearColor, yearToDays, dateToDays, monthOfDate, rgb, loadYear } from '../../src/lib/journeys.js'
 
 describe('yearColor', () => {
   it('runs violet (oldest) to amber (newest)', () => {
@@ -17,7 +17,7 @@ describe('yearToDays', () => {
   it('counts days since 2000 (small numbers for deck.gl float32)', () => {
     expect(yearToDays(2000)).toBe(0)
     expect(yearToDays(2001)).toBe(366) // 2000 was a leap year
-    expect(yearToDays(2001.5)).toBeCloseTo(366 + 182.6, 0)
+    expect(yearToDays(2001.5)).toBe(366 + 181) // Jul 1, 2001: halfway through the year's months
   })
 })
 
@@ -37,5 +37,17 @@ describe('loadYear', () => {
     expect(c.arcs[0].d2 - c.arcs[0].d1).toBe(3)
     expect(c.stops[0].d).toBe(yearToDays(2022) + 10)
     vi.unstubAllGlobals()
+  })
+})
+
+describe('month starts', () => {
+  it('yearToDays is exact at month starts', () => {
+    expect(yearToDays(2016 + 2 / 12)).toBeCloseTo(dateToDays('2016-03-01'), 6)
+    expect(yearToDays(2017)).toBeCloseTo(dateToDays('2017-01-01'), 6)
+    expect(yearToDays(2016 + 11 / 12)).toBeCloseTo(dateToDays('2016-12-01'), 6)
+  })
+  it('monthOfDate gives the month start as a decimal year', () => {
+    expect(monthOfDate('2023-03-04')).toBeCloseTo(2023 + 2 / 12)
+    expect(monthOfDate('2018-01-15')).toBe(2018)
   })
 })

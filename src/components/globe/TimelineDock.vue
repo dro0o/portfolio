@@ -21,14 +21,19 @@ const width = (a, b) => `${((b - a) / span.value) * 100}%`
 const photoYears = computed(() => Object.keys(index.value.years).map(Number))
 const colorFor = (y) => rgb(yearColor(y, Math.min(...photoYears.value, y), Math.max(...photoYears.value, y)))
 
+// ui.range is [from, to) in decimal years on month starts; overlaps(a, b) asks whether [a, b) touches it
+const M = 1 / 12
+const snap = (v) => Math.round(v * 12) / 12
+const overlaps = (a, b) => !ui.range || (a < ui.range[1] - 1e-9 && b > ui.range[0] + 1e-9)
+
 // histogram bars: one per year, split into months for years inside a window of 4 years or fewer
-const detail = computed(() => ui.range && ui.range[1] - ui.range[0] < 4)
+const detail = computed(() => ui.range && ui.range[1] - ui.range[0] <= 4)
 const bars = computed(() => {
   const out = []
   for (const y of years.value) {
     const m = index.value.years[y]?.months ?? Array(12).fill(0)
-    const inWin = !ui.range || (y >= ui.range[0] && y <= ui.range[1])
-    if (detail.value && inWin) m.forEach((n, i) => out.push({ x: y + i / 12, w: 1 / 12, n, y, inWin, key: `${y}-${i}` }))
+    const inWin = overlaps(y, y + 1)
+    if (detail.value && inWin) m.forEach((n, i) => out.push({ x: y + i * M, w: M, n, y, inWin: overlaps(y + i * M, y + (i + 1) * M), key: `${y}-${i}` }))
     else out.push({ x: y, w: 1, n: m.reduce((s, v) => s + v, 0) / (detail.value ? 12 : 1), y, inWin, key: `${y}` })
   }
   const max = Math.max(1, ...out.map((b) => b.n))
@@ -50,14 +55,16 @@ const lanes = computed(() => {
   return [{ key: 'edu', label: 'Study', rows: lane('edu') }, { key: 'job', label: 'Work', rows: lane('job') }, { key: 'cert', label: 'Certs', rows: lane('cert') }]
     .filter((l) => l.rows.length)
 })
-const active = (c) => !ui.range || (c.start < ui.range[1] + 1 && c.end > ui.range[0])
+const active = (c) => overlaps(c.start, c.end)
 
-// drag to select a window of whole years; drag inside the window to move it; tap to clear
+// drag to select a window of months; drag inside the window to move it; tap a year to choose it, tap the
+// window again to clear it. Arrow keys move the window a month (with Shift, a year).
 const track = ref(null)
 let drag = null
-const yearAt = (e) => {
+const monthAt = (e) => {
   const r = track.value.getBoundingClientRect()
-  return Math.max(y0.value, Math.min(y1, Math.floor(y0.value + ((e.clientX - r.left) / r.width) * span.value)))
+  const v = y0.value + ((e.clientX - r.left) / r.width) * span.value
+  return Math.max(y0.value, Math.min(y1 + 1 - M, Math.floor(v * 12 + 1e-9) / 12))
 }
 // choosing years on the timeline clears a selected job, degree or certification
 const clearCareerSelection = () => { if (careerById[ui.selected]) ui.selected = null; ui.trip = null }
@@ -67,30 +74,36 @@ function down(e) {
   stop()
   clearCareerSelection()
   ui.brushing = true
-  const y = yearAt(e)
-  const inside = ui.range && y >= ui.range[0] && y <= ui.range[1]
-  drag = { from: y, moved: false, move: inside ? [...ui.range] : null }
+  const m = monthAt(e)
+  const inside = ui.range && m >= ui.range[0] - 1e-9 && m < ui.range[1] - 1e-9
+  drag = { from: m, moved: false, move: inside ? [...ui.range] : null }
   track.value.setPointerCapture(e.pointerId)
 }
 function moveP(e) {
   if (!drag) return
-  const y = yearAt(e)
-  if (y !== drag.from) drag.moved = true
+  const m = monthAt(e)
+  if (Math.abs(m - drag.from) > 1e-9) drag.moved = true
   if (drag.move) {
-    const w = drag.move[1] - drag.move[0], d = Math.max(y0.value - drag.move[0], Math.min(y1 - drag.move[1], y - drag.from))
-    setRange([drag.move[0] + d, drag.move[0] + d + w])
-  } else if (drag.moved) setRange([Math.min(drag.from, y), Math.max(drag.from, y)])
+    const d = Math.max(y0.value - drag.move[0], Math.min(y1 + 1 - drag.move[1], m - drag.from))
+    setRange([snap(drag.move[0] + d), snap(drag.move[1] + d)])
+  } else if (drag.moved) setRange([snap(Math.min(drag.from, m)), snap(Math.max(drag.from, m) + M)])
 }
-function up(e) {
+function up() {
   ui.brushing = false
   if (!drag) return
-  if (!drag.moved) setRange(drag.move ? null : [drag.from, drag.from])
+  if (!drag.moved) {
+    const y = Math.floor(drag.from + 1e-9)
+    setRange(drag.move ? null : [y, y + 1])
+  }
   drag = null
 }
 function keys(e) {
-  const r = ui.range ?? [y1, y1]
-  const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
-  if (d && r[0] + d >= y0.value && r[1] + d <= y1) { clearCareerSelection(); setRange([r[0] + d, r[1] + d]); e.preventDefault() }
+  const r = ui.range ?? [y1, y1 + 1]
+  const step = e.shiftKey ? 1 : M
+  const d = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0
+  if (d && r[0] + d >= y0.value - 1e-9 && r[1] + d <= y1 + 1 + 1e-9) {
+    clearCareerSelection(); setRange([snap(r[0] + d), snap(r[1] + d)]); e.preventDefault()
+  }
   if (e.key === 'Escape') setRange(null)
 }
 
@@ -103,7 +116,7 @@ function play() {
   if (ui.playing) return stop()
   ui.selected = null // playback drives the view; clear any selected entry or featured trip first
   ui.trip = null
-  let head = ui.range && ui.range[1] < y1 ? ui.range[0] : y0.value
+  let head = ui.range && ui.range[1] < y1 + 1 ? ui.range[0] : y0.value
   ui.playing = true
   let last = performance.now()
   const yearsPerSec = reducedMotion() ? 2 : 1 / 2.8
@@ -112,7 +125,7 @@ function play() {
     if (head >= y1 + 1) { stop(); return }
     const from = Math.max(y0.value, head - PLAY_TRAIL_YEARS)
     rolling.value = [from, head]
-    setRange([Math.floor(from - PLAY_FADE_DAYS / 365), Math.floor(head)].map((y) => Math.max(y0.value, y)))
+    setRange([Math.max(y0.value, Math.floor(from - PLAY_FADE_DAYS / 365)), Math.floor(head) + 1]) // the years to load
     emit('playhead', head)
     raf = requestAnimationFrame(tick)
   }
@@ -122,13 +135,19 @@ function stop() { cancelAnimationFrame(raf); rolling.value = null; if (ui.playin
 onBeforeUnmount(stop)
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const monthOf = (y) => `${MONTHS[Math.min(11, Math.floor((y % 1) * 12))]} ${Math.floor(y)}`
+const monthOf = (v) => { const t = v + 1e-6, y = Math.floor(t); return `${MONTHS[Math.min(11, Math.floor((t - y) * 12))]} ${y}` }
+const whole = (v) => Math.abs(v - Math.round(v)) < 1e-6
+// 2015 · 2015 – 2016 for whole years; Mar 2015 · Mar 2015 – Aug 2016 otherwise
+function rangeLabel([a, b]) {
+  if (whole(a) && whole(b)) return b - a < 1.5 ? `${Math.round(a)}` : `${Math.round(a)} – ${Math.round(b) - 1}`
+  return b - a < M + 1e-6 ? monthOf(a) : `${monthOf(a)} – ${monthOf(b - M)}`
+}
 const label = computed(() => {
   if (rolling.value) return `${monthOf(rolling.value[0])} – ${monthOf(rolling.value[1])}`
-  return ui.range ? (ui.range[0] === ui.range[1] ? `${ui.range[0]}` : `${ui.range[0]} – ${ui.range[1]}`) : 'All years'
+  return ui.range ? rangeLabel(ui.range) : 'All years'
 })
-// the highlighted window: the rolling one while playing, else the chosen years
-const win = computed(() => rolling.value ?? (ui.range ? [ui.range[0], ui.range[1] + 1] : null))
+// the highlighted window: the rolling one while playing, else the chosen months
+const win = computed(() => rolling.value ?? ui.range)
 const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 : 2) === 0))
 </script>
 
@@ -140,7 +159,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
       </button>
       <span class="range-label">{{ label }}</span>
       <button v-if="ui.range" class="clear" @click="stop(); ui.trip = null; setRange(null)">Show all</button>
-      <span class="hint">Drag across years to focus</span>
+      <span class="hint">Drag across months to focus, or tap a year</span>
     </div>
 
     <div ref="track" class="track" tabindex="0" role="slider" aria-label="Timeline window"
