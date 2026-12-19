@@ -111,7 +111,8 @@ watch(() => ui.selected, async (id) => {
 
 <style scoped>
 .resume { color: #fff; }
-.section-title { font-size: 20px; margin: 2px 0 10px; }
+/* same face as the name on the About tab */
+.section-title { font-family: var(--font-body); font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; margin: 2px 0 10px; }
 .entry { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-radius: 10px; }
 .entry, .role { border-radius: 8px; transition: background .15s; }
 .geo { cursor: pointer; }

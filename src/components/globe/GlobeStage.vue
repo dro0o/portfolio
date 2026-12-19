@@ -138,7 +138,17 @@ function destinationOf(stops, arcs) {
 function tripOverview(stops, arcs, near) {
   const route = [...stops.map((s) => [s.lon, s.lat]), ...arcs.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]])]
   const pts = near ? stops.map((s) => [s.lon, s.lat]).filter(near) : route
-  return pts.length ? cameraFor(lonLatExtent(pts), 0.3) : null
+  if (!pts.length) return null
+  const ext = lonLatExtent(pts)
+  return { ...cameraFor(ext, 0.3), pitch: pitchFor(ext) }
+}
+
+// Tilt the trip camera for a better view of the arcs: halfway (30°) when the view spans long flights,
+// fully (60°) for local travel, easing between the two from about 1,500 km down to 150 km across.
+function pitchFor(ext) {
+  const across = km([ext.west, ext.south], [ext.east, ext.north])
+  const f = Math.min(1, Math.max(0, Math.log(1500 / Math.max(1, across)) / Math.log(10)))
+  return 30 + 30 * f
 }
 
 function cameraFor(ext, margin = 0, maxZoom = 7.5) {
@@ -161,7 +171,8 @@ function cameraPath(near) {
     for (const a of arcs) if (a.d1 <= head + w && a.d2 >= head - w) pts.push([a.lon1, a.lat1], [a.lon2, a.lat2])
     for (const s of stops) if (Math.abs(s.d - head) <= w) pts.push([s.lon, s.lat])
     const here = near ? pts.filter(near) : pts
-    views.push(here.length ? cameraFor(lonLatExtent(here), 0.4, 6) : null)
+    const ext = here.length ? lonLatExtent(here) : null
+    views.push(ext ? { ...cameraFor(ext, 0.4, 6), pitch: pitchFor(ext) } : null)
   }
   const first = views.find(Boolean)
   if (!first) return null
@@ -171,7 +182,7 @@ function cameraPath(near) {
   for (let i = 1; i <= N; i++) lon.push(lon[i - 1] + ((((cams[i].center[0] - lon[i - 1]) % 360) + 540) % 360) - 180)
   const sigma = N / 10 // about one second of the ten
   return { lon: smooth(lon, sigma), lat: smooth(cams.map((c) => c.center[1]), sigma),
-    zoom: smooth(cams.map((c) => c.zoom), sigma), padding: first.padding }
+    zoom: smooth(cams.map((c) => c.zoom), sigma), pitch: smooth(cams.map((c) => c.pitch), sigma), padding: first.padding }
 }
 
 function smooth(v, sigma) {
@@ -190,7 +201,8 @@ function smooth(v, sigma) {
 function pathAt(path, k) {
   const x = k * (path.lon.length - 1), i = Math.min(path.lon.length - 2, Math.floor(x)), f = x - i
   const at = (v) => v[i] + (v[i + 1] - v[i]) * f
-  return { center: [((at(path.lon) + 540) % 360) - 180, at(path.lat)], zoom: at(path.zoom), padding: path.padding }
+  return { center: [((at(path.lon) + 540) % 360) - 180, at(path.lat)], zoom: at(path.zoom), pitch: at(path.pitch), bearing: 0,
+    padding: path.padding }
 }
 
 
@@ -261,7 +273,7 @@ function applyLayers() {
 function focusOn(id) {
   if (!map || !id) return
   stopSpin()
-  const opts = { duration: reducedMotion() ? 0 : 1800, essential: true }
+  const opts = { duration: reducedMotion() ? 0 : 1800, essential: true, pitch: 0, bearing: 0 }
   const pad = cardPadding()
   if (regionById[id]) {
     // frame the region with some context around it (less for continents, which are already wide)
@@ -315,7 +327,7 @@ function focusRange() {
   const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
   const zoom = zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { minZoom: globeZoom(), maxZoom: 7 })
   stopSpin()
-  map.easeTo({ center: extentCenter(ext), zoom, duration: reducedMotion() ? 0 : 1200, padding: pad })
+  map.easeTo({ center: extentCenter(ext), zoom, pitch: 0, bearing: 0, duration: reducedMotion() ? 0 : 1200, padding: pad })
 }
 
 let pulse
@@ -353,7 +365,19 @@ function startSpin() {
   }
   spin = requestAnimationFrame(step)
 }
-function stopSpin() { cancelAnimationFrame(spin); spin = null }
+function stopSpin() { cancelAnimationFrame(spin); spin = null; tourId++ }
+
+// The tour (About tab): ease out to the whole globe, tilted toward the horizon, and turn it slowly
+// as on first load. Taking hold of the map stops the turning.
+let tourId = 0
+function startTour() {
+  if (!map) return
+  stopSpin()
+  const id = tourId, still = reducedMotion()
+  map.easeTo({ center: [map.getCenter().lng, 18], zoom: globeZoom(), pitch: 40, bearing: 0, padding: freeArea(),
+    duration: still ? 0 : 2200, essential: true })
+  if (!still) map.once('moveend', () => { if (id === tourId) startSpin() })
+}
 
 function addLayers() {
   // footprint of the selected project (e.g. FIFA member associations), loaded on demand
@@ -472,6 +496,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(trip?.raf); resizeObs?.disconnect()
 
 watch(() => ui.selected, (id) => { if (id) ui.trip = null; applyHighlight(); focusOn(id) })
 watch(() => [ui.trip, ui.tripRun], startTrip)
+watch(() => ui.tour, startTour)
 // a new window loads its years first, then frames their travel (after the drop when dragging)
 watch(() => ui.range?.join(), async () => { applyHighlight(); await refreshJourneys(); if (!ui.brushing) focusRange() })
 watch(() => ui.brushing, async (b) => { if (!b && ui.range) { await refreshJourneys(); focusRange() } })

@@ -12,6 +12,7 @@ export const ui = reactive({
   brushing: false, // the timeline window is being dragged (the map waits for the drop)
   trip: null, // id of the featured trip being replayed (content/about.yml trips)
   tripRun: 0, // bumps to replay the same trip
+  tour: 0, // bumps to ease out to the tilted, turning globe (About tab)
 })
 
 export function select(id, tab) {
@@ -29,4 +30,12 @@ export function playTrip(id) {
   ui.playing = false
   ui.trip = id
   ui.tripRun++
+}
+
+/** The About tab's globe tour: clear any selection or trip, then the globe eases out, tilts and turns */
+export function startTour() {
+  ui.selected = null
+  ui.playing = false
+  ui.trip = null
+  ui.tour++
 }

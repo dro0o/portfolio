@@ -2,7 +2,7 @@
 // The floating card: About, Projects and Resume. On phones it becomes a bottom sheet.
 import { ref, watch } from 'vue'
 import content from '../../content/index.js'
-import { ui } from '../../state/ui.js'
+import { ui, startTour } from '../../state/ui.js'
 import AboutPanel from './AboutPanel.vue'
 import ProjectsPanel from './ProjectsPanel.vue'
 import ResumePanel from './ResumePanel.vue'
@@ -15,7 +15,8 @@ const tabs = [
 ]
 const scroller = ref(null)
 watch(() => ui.tab, () => { if (scroller.value) scroller.value.scrollTop = 0 })
-function pick(key) { ui.tab = key; ui.sheetOpen = true }
+// About also sends the globe on its tour: zoomed out, tilted and slowly turning
+function pick(key) { ui.tab = key; ui.sheetOpen = true; if (key === 'about') startTour() }
 </script>
 
 <template>
