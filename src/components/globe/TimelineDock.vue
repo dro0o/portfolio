@@ -94,7 +94,9 @@ function keys(e) {
   if (e.key === 'Escape') setRange(null)
 }
 
-// play: the window (default 3 years) slides forward; arcs draw up to the moving playhead
+// play: the window (default 3 years) slides forward; arcs draw up to the moving playhead, and each year
+// holds for a second once it has drawn, so its last arcs land before the window moves on
+const HOLD_MS = 1000
 let raf
 function play() {
   if (ui.playing) return stop()
@@ -104,9 +106,15 @@ function play() {
   let head = ui.range && ui.range[1] < y1 ? ui.range[0] : y0.value
   ui.playing = true
   let last = performance.now()
-  const yearsPerSec = reducedMotion() ? 2 : 0.55
+  const still = reducedMotion(), yearsPerSec = still ? 2 : 0.55
+  let hold = 0, held = null
   const tick = (t) => {
-    head += ((t - last) / 1000) * yearsPerSec; last = t
+    const dt = t - last; last = t
+    if (hold > 0) { hold -= dt; raf = requestAnimationFrame(tick); return }
+    const year = Math.floor(head)
+    head += (dt / 1000) * yearsPerSec
+    // the year has finished drawing: stay on it a moment before moving on
+    if (!still && Math.floor(head) > year && held !== year) { head = year + 0.9999; hold = HOLD_MS; held = year }
     const end = Math.floor(head)
     if (end > y1) { emit('playhead', null); ui.playing = false; return }
     setRange([Math.max(y0.value, end - w), end])

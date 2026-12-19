@@ -327,7 +327,9 @@ function focusRange() {
   const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
   const zoom = zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { minZoom: globeZoom(), maxZoom: 7 })
   stopSpin()
-  map.easeTo({ center: extentCenter(ext), zoom, pitch: 0, bearing: 0, duration: reducedMotion() ? 0 : 1200, padding: pad })
+  // while playing through the years the globe tilts for a better view of the arcs (as trips do)
+  const pitch = ui.playing ? pitchFor(ext) : 0
+  map.easeTo({ center: extentCenter(ext), zoom, pitch, bearing: 0, duration: reducedMotion() ? 0 : 1200, padding: pad })
 }
 
 let pulse
