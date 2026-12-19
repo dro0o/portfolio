@@ -17,3 +17,9 @@ public/data/journeys-dev/
 .e2e-dist/
 test-results/
 playwright-report/
+
+# terraform: providers and state stay local (state lives in S3)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

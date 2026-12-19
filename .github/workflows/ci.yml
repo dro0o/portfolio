@@ -3,8 +3,11 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [develop, main]
+    branches: ['**'] # every branch runs the tests; only main deploys
     tags: ['v*']
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -50,16 +53,46 @@ jobs:
           name: dist
           path: dist
 
-  # Static hosting on S3 comes later. Sketch:
-  # deploy:
-  #   needs: build
-  #   if: github.ref == 'refs/heads/main'
-  #   runs-on: ubuntu-latest
-  #   permissions: { id-token: write, contents: read }
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #       with: { name: dist, path: dist }
-  #     - uses: aws-actions/configure-aws-credentials@v4
-  #       with: { role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}, aws-region: us-west-2 }
-  #     - run: aws s3 sync dist s3://pittman.dev --delete
-  #     # SPA fallback: route 403/404 to /index.html in CloudFront so /projects etc. resolve
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: { group: deploy, cancel-in-progress: false } # one deploy at a time, in order
+    permissions:
+      id-token: write # sign in to AWS with a short-lived OIDC token (no stored keys)
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      # Hashed build files never change, so browsers keep them for a year; everything else is checked
+      # on each visit so a deploy shows up at once. Upload new files first, delete old ones last.
+      - name: Upload
+        env: { BUCKET: '${{ vars.SITE_BUCKET }}' }
+        run: |
+          aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync dist "s3://$BUCKET" --exclude "assets/*" --cache-control "public,max-age=0,must-revalidate"
+          aws s3 sync dist "s3://$BUCKET" --delete
+
+      - name: Clear the CloudFront cache
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "${{ vars.DISTRIBUTION_ID }}" --id "$id"
+
+      - name: Smoke test
+        run: |
+          asset=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html | head -1) # this build's app
+          for path in / /data/journeys/index.json; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://pittman.dev$path")
+            echo "$path -> $code"; [ "$code" = 200 ] || exit 1
+          done
+          # the home page and a deep link both serve the app just built
+          for path in / /projects /resume; do
+            curl -s "https://pittman.dev$path" | grep -q "$asset" || { echo "$path is not serving $asset"; exit 1; }
+          done

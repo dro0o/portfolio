@@ -6,7 +6,7 @@
       "Effect": "Allow",
       "Action": "s3:*",
       "Resource": [
-        "arn:aws:s3:::SITE_BUCKET", "arn:aws:s3:::SITE_BUCKET/*",
+        "arn:aws:s3:::pittmanportfolio", "arn:aws:s3:::pittmanportfolio/*",
         "arn:aws:s3:::pittman-*", "arn:aws:s3:::pittman-*/*"
       ]
     },
@@ -24,7 +24,7 @@
         "cloudfront:CreateInvalidation", "cloudfront:GetInvalidation",
         "cloudfront:TagResource", "cloudfront:UntagResource", "cloudfront:ListTagsForResource"
       ],
-      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/DISTRIBUTION_ID"
+      "Resource": "arn:aws:cloudfront::211125600097:distribution/EDYJJ0B4WDLN7"
     },
     {
       "Sid": "CloudFrontPieces",
@@ -47,7 +47,7 @@
       "Sid": "ResumeFunction",
       "Effect": "Allow",
       "Action": "lambda:*",
-      "Resource": "arn:aws:lambda:REGION:ACCOUNT_ID:function:pittman-*"
+      "Resource": "arn:aws:lambda:us-east-1:211125600097:function:pittman-*"
     },
     {
       "Sid": "FunctionLogs",
@@ -65,7 +65,7 @@
         "ssm:PutParameter", "ssm:GetParameter", "ssm:GetParameters", "ssm:DeleteParameter",
         "ssm:AddTagsToResource", "ssm:ListTagsForResource"
       ],
-      "Resource": "arn:aws:ssm:REGION:ACCOUNT_ID:parameter/pittman/*"
+      "Resource": "arn:aws:ssm:us-east-1:211125600097:parameter/pittman/*"
     },
     {
       "Sid": "SecretsDescribe",
@@ -77,7 +77,7 @@
       "Sid": "UmamiImages",
       "Effect": "Allow",
       "Action": "ecr:*",
-      "Resource": "arn:aws:ecr:REGION:ACCOUNT_ID:repository/pittman-*"
+      "Resource": "arn:aws:ecr:us-east-1:211125600097:repository/pittman-*"
     },
     {
       "Sid": "EcrLogin",
@@ -95,7 +95,7 @@
       "Sid": "Dns",
       "Effect": "Allow",
       "Action": ["route53:ChangeResourceRecordSets", "route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:ListTagsForResource"],
-      "Resource": "arn:aws:route53:::hostedzone/HOSTED_ZONE_ID"
+      "Resource": "arn:aws:route53:::hostedzone/Z083659925B4FL264I7F0"
     },
     {
       "Sid": "DnsRead",
@@ -112,13 +112,13 @@
         "iam:PutRolePolicy", "iam:GetRolePolicy", "iam:DeleteRolePolicy",
         "iam:ListInstanceProfilesForRole"
       ],
-      "Resource": "arn:aws:iam::ACCOUNT_ID:role/pittman-*"
+      "Resource": "arn:aws:iam::211125600097:role/pittman-*"
     },
     {
       "Sid": "PassOnlyToLambda",
       "Effect": "Allow",
       "Action": "iam:PassRole",
-      "Resource": "arn:aws:iam::ACCOUNT_ID:role/pittman-*",
+      "Resource": "arn:aws:iam::211125600097:role/pittman-*",
       "Condition": { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }
     },
     {
@@ -129,7 +129,7 @@
         "iam:UpdateOpenIDConnectProviderThumbprint", "iam:TagOpenIDConnectProvider",
         "iam:AddClientIDToOpenIDConnectProvider", "iam:RemoveClientIDFromOpenIDConnectProvider"
       ],
-      "Resource": "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
+      "Resource": "arn:aws:iam::211125600097:oidc-provider/token.actions.githubusercontent.com"
     }
   ]
 }
