@@ -6,7 +6,7 @@ import { MapLibreOverlay } from '@deck.gl/maplibre'
 import { createMap, maplibregl, point, collection, reducedMotion, webglSupported, km } from '../../lib/map.js'
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
 import content, { loadFootprint } from '../../content/index.js'
-import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
+import { career, careerById, activeIn, colorOf, PROJECT_COLOR, PROJECT_LINE } from '../../lib/career.js'
 import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, monthOfDate, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
 import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
@@ -439,22 +439,22 @@ function startTour() {
 function addLayers() {
   // footprint of the selected project (e.g. FIFA member associations), loaded on demand
   map.addSource('footprint', { type: 'geojson', data: collection([]) })
-  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.13 } })
-  map.addLayer({ id: 'footprint-line', type: 'line', source: 'footprint', paint: { 'line-color': '#5cc7ff', 'line-width': 0.6, 'line-opacity': 0.45 } })
+  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.13 } })
+  map.addLayer({ id: 'footprint-line', type: 'line', source: 'footprint', paint: { 'line-color': PROJECT_LINE, 'line-width': 0.6, 'line-opacity': 0.45 } })
 
   map.addSource('regions', { type: 'geojson', data: collection(regionFeatures) })
-  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': '#02A1F9', 'fill-opacity': 0.14 } })
-  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': '#5cc7ff', 'line-width': 1, 'line-opacity': 0.55 } })
+  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.14 } })
+  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': PROJECT_LINE, 'line-width': 1, 'line-opacity': 0.55 } })
 
   map.addSource('region-pins', { type: 'geojson', data: smallRegionPins })
   map.addLayer({ id: 'region-pin', type: 'circle', source: 'region-pins', paint: {
-    'circle-radius': ['case', ['get', 'global'], 5, 4], 'circle-color': '#02A1F9',
+    'circle-radius': ['case', ['get', 'global'], 5, 4], 'circle-color': PROJECT_COLOR,
     'circle-stroke-color': '#bfe8ff', 'circle-stroke-width': ['case', ['get', 'global'], 2, 1],
     'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.95, 6, 0],
     'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6, 0] } })
 
   map.addLayer({ id: 'region-pulse', type: 'circle', source: 'region-pins', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#5cc7ff', 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': PROJECT_LINE, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {

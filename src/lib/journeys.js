@@ -47,10 +47,10 @@ export function loadYear(year, meta) {
   return yearFiles.get(year)
 }
 
-// violet (oldest) to teal (newest), shared by arcs, stops and the histogram; teal is also the certs color
+// the brand gradient, blue (oldest) to green (newest), shared by arcs, stops and the histogram
 export function yearColor(y, y0, y1) {
   const t = y1 > y0 ? Math.min(1, Math.max(0, (y - y0) / (y1 - y0))) : 1
-  const a = [142, 108, 255], b = [32, 201, 196] // #20C9C4
+  const a = [2, 161, 249], b = [39, 241, 156] // #02A1F9 → #27F19C, as in site.yml's theme
   return a.map((v, i) => Math.round(v + (b[i] - v) * t))
 }
 export const rgb = (c) => `rgb(${c.join(',')})`

@@ -2,13 +2,13 @@ import { describe, it, expect, vi } from 'vitest'
 import { yearColor, yearToDays, dateToDays, monthOfDate, rgb, loadYear } from '../../src/lib/journeys.js'
 
 describe('yearColor', () => {
-  it('runs violet (oldest) to teal (newest)', () => {
-    expect(yearColor(2010, 2010, 2020)).toEqual([142, 108, 255])
-    expect(yearColor(2020, 2010, 2020)).toEqual([32, 201, 196])
+  it('runs brand blue (oldest) to brand green (newest)', () => {
+    expect(yearColor(2010, 2010, 2020)).toEqual([2, 161, 249])
+    expect(yearColor(2020, 2010, 2020)).toEqual([39, 241, 156])
   })
   it('clamps outside the span and handles a single year', () => {
     expect(yearColor(1990, 2010, 2020)).toEqual(yearColor(2010, 2010, 2020))
-    expect(yearColor(2015, 2015, 2015)).toEqual([32, 201, 196])
+    expect(yearColor(2015, 2015, 2015)).toEqual([39, 241, 156])
   })
   it('formats as css', () => expect(rgb([1, 2, 3])).toBe('rgb(1,2,3)'))
 })

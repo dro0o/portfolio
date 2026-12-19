@@ -2,12 +2,12 @@
 // Top-right layer filters. On phones they fold behind one button.
 import { ref } from 'vue'
 import { ui } from '../../state/ui.js'
-import { KIND_COLOR } from '../../lib/career.js'
+import { KIND_COLOR, PROJECT_COLOR } from '../../lib/career.js'
 
 const chips = [
-  { key: 'projects', label: 'Projects', swatch: '#02A1F9', icon: 'mdi-shape-polygon-plus' },
+  { key: 'projects', label: 'Projects', swatch: PROJECT_COLOR, icon: 'mdi-shape-polygon-plus' },
   { key: 'career', label: 'Work & Study', swatch: KIND_COLOR.job, icon: 'mdi-briefcase-outline' },
-  { key: 'journeys', label: 'Travels', swatch: 'linear-gradient(90deg,#8E6CFF,#FFB347)', icon: 'mdi-airplane' },
+  { key: 'journeys', label: 'Travels', swatch: 'var(--brand-gradient)', icon: 'mdi-airplane' },
 ]
 const open = ref(false)
 </script>
