@@ -22,12 +22,12 @@ Then, after `aws login --profile pittman`: `export AWS_PROFILE=pittman-tf`.
 brew tap hashicorp/tap && brew install hashicorp/tap/terraform
 cd infra/terraform/bootstrap && terraform init && terraform apply   # the state bucket
 cd .. && terraform init
-terraform plan -generate-config-out=imported.tf                     # writes the live bucket + CDN as code
+terraform plan
 ```
 
-Review `imported.tf` (or send it over), then `terraform plan` again: it should only **add** the GitHub
-sign-in provider and deploy role, and **import** the bucket and distribution with no changes. Then
-`terraform apply`, and put the outputs in GitHub (Settings → Secrets and variables → Actions → Variables):
+The plan should **import** the bucket and distribution (only their tags change), and **add** the GitHub
+sign-in provider, the deploy role and its policy. Then `terraform apply`, and put the outputs in GitHub
+(Settings → Secrets and variables → Actions → Variables):
 
 | Variable | Value |
 |---|---|
