@@ -17,6 +17,11 @@ const toDays = (year, t) => (yearStart(year) + t - EPOCH) / DAY
 /** 'YYYY-MM-DD' → days since 2000 (the arcs' time scale) */
 export const dateToDays = (iso) => (Date.parse(`${iso}T00:00:00Z`) / 1000 - EPOCH) / DAY
 
+// playback: a rolling window, this many years of travel behind the playhead, whose oldest arcs and
+// stops fade out over PLAY_FADE_DAYS instead of vanishing a whole year at a time
+export const PLAY_TRAIL_YEARS = 1
+export const PLAY_FADE_DAYS = 60
+
 export const yearToDays = (y) => (yearStart(Math.floor(y)) - EPOCH) / DAY + (y % 1) * 365.25
 
 export function loadYear(year, meta) {

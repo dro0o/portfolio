@@ -60,6 +60,17 @@ test('play clears the selection and can be paused', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Play through time' })).toBeVisible()
 })
 
+test('play rolls a month-by-month window and draws without WebGL errors', async ({ page }) => {
+  const errors = []
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Play through time' }).click()
+  await expect(page.locator('.range-label')).toHaveText(/^[A-Z][a-z]{2} \d{4} – [A-Z][a-z]{2} \d{4}$/)
+  await page.waitForTimeout(1500)
+  await page.getByRole('button', { name: 'Pause' }).click()
+  expect(errors.filter((e) => /shader|webgl|glsl|deck/i.test(e))).toEqual([])
+})
+
 test('dragging across the timeline focuses a range; Show all clears it', async ({ page }) => {
   await page.goto('/')
   const box = await page.locator('.hist').boundingBox()

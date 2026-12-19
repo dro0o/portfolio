@@ -7,7 +7,7 @@ import { createMap, maplibregl, point, collection, reducedMotion, webglSupported
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
 import content, { loadFootprint } from '../../content/index.js'
 import { career, careerById, activeIn, colorOf } from '../../lib/career.js'
-import { loadIndex, loadYear, yearColor, yearToDays, dateToDays } from '../../lib/journeys.js'
+import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
 import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
 import { ui, select, setRange } from '../../state/ui.js'
@@ -39,7 +39,8 @@ async function refreshJourneys() {
     stops: parts.flatMap((p) => p?.stops ?? []),
   }
   if (trip) return // a featured trip owns the arcs and stops while it is shown
-  setStops(journeyData.stops)
+  playStops = null
+  if (props.playhead == null) setStops(journeyData.stops)
   renderArcs()
 }
 
@@ -206,11 +207,40 @@ function pathAt(path, k) {
 }
 
 
+// Playback camera: glide toward the last six months of travel (for a far-away trip, where it went, as
+// with featured trips), tilted the same way, so the view drifts with the window instead of jumping.
+const play = { follow: false, last: 0 }
+function followPlayback() {
+  if (!map || !ui.playing || !play.follow || props.playhead == null || trip) return
+  const now = performance.now(), dt = Math.min(100, now - play.last); play.last = now
+  const head = yearToDays(props.playhead), from = head - 182
+  const stops = journeyData.stops.filter((s) => s.d >= from && s.d <= head)
+  if (!stops.length) return // nothing recent: hold the view
+  const arcs = journeyData.arcs.filter((a) => a.d2 >= from && a.d1 <= head)
+  const target = tripOverview(stops, arcs, destinationOf(stops, arcs))
+  if (!target) return
+  target.zoom = Math.min(target.zoom, 6)
+  const c = map.getCenter(), z = map.getZoom(), p = map.getPitch()
+  const k = 1 - Math.exp(-dt / 1400) // about a second and a half to close most of the gap
+  const dLon = ((((target.center[0] - c.lng) % 360) + 540) % 360) - 180
+  map.jumpTo({ center: [c.lng + dLon * k, c.lat + (target.center[1] - c.lat) * k], zoom: z + (target.zoom - z) * k,
+    pitch: p + (target.pitch - p) * k, bearing: 0, padding: target.padding })
+}
+
+let playStops = null // what the stops layer holds during playback, so it only changes when it must
 function renderArcs() {
   if (!overlay) return
   const [a, b] = windowYears()
-  let start = yearToDays(a), now = props.playhead != null ? yearToDays(props.playhead) : yearToDays(b + 1)
+  let start = yearToDays(a), now = yearToDays(b + 1), tail = 0
   let data = journeyData.arcs
+  if (props.playhead != null && !trip) {
+    // playback: a window rolling month by month, its oldest travel fading out
+    now = yearToDays(props.playhead); start = yearToDays(props.playhead - PLAY_TRAIL_YEARS); tail = PLAY_FADE_DAYS
+    data = data.filter((d) => d.d2 >= start - tail && d.d1 <= now)
+    const shown = journeyData.stops.filter((s) => s.d >= start - tail && s.d <= now)
+    const key = `${shown.length}:${shown[0]?.d}:${shown.at(-1)?.d}`
+    if (key !== playStops) { playStops = key; setStops(shown) }
+  }
   if (trip?.arcs) ({ startD: start, head: now, arcs: data } = trip)
   overlay.setProps({
     layers: [new AnimatedArcLayer({
@@ -228,6 +258,7 @@ function renderArcs() {
       widthMinPixels: 1.5,
       greatCircle: true,
       timeRange: [start, now],
+      tail,
       updateTriggers: { getSourceColor: yearSpan, getTargetColor: yearSpan },
     })],
   })
@@ -319,20 +350,15 @@ function fitToFreeArea() {
 // Frame the travel in the timeline window: every stop and arc end in those years, fitted to the open area
 // with a little margin. Years without travel fall back to where you worked or studied then.
 function focusRange() {
-  if (!map || !ui.range || ui.trip) return
-  // while playing, frame only the year being drawn: the trailing year's travel stays on screen but
-  // doesn't pull the camera out
-  const stops = ui.playing ? journeyData.stops.filter((s) => s.year === ui.range[1]) : journeyData.stops
-  let pts = stops.map((s) => [s.lon, s.lat])
+  if (!map || !ui.range || ui.trip || (ui.playing && !reducedMotion())) return // playback steers itself
+  let pts = journeyData.stops.map((s) => [s.lon, s.lat])
   if (!pts.length) pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
   if (!pts.length) return
   const ext = lonLatExtent(pts)
   const pad = cardPadding(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
   const zoom = zoomForExtent(ext, w - pad.left - pad.right, h - pad.top - pad.bottom, { minZoom: globeZoom(), maxZoom: 7 })
   stopSpin()
-  // while playing through the years the globe tilts for a better view of the arcs (as trips do)
-  const pitch = ui.playing ? pitchFor(ext) : 0
-  map.easeTo({ center: extentCenter(ext), zoom, pitch, bearing: 0, duration: reducedMotion() ? 0 : 1200, padding: pad })
+  map.easeTo({ center: extentCenter(ext), zoom, pitch: 0, bearing: 0, duration: reducedMotion() ? 0 : 1200, padding: pad })
 }
 
 let pulse
@@ -468,7 +494,7 @@ function addLayers() {
     ui.sheetOpen = true
   })
   // taking hold of the map stops the spin and any trip camera-follow
-  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); if (trip) trip.follow = false })
+  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); play.follow = false; if (trip) trip.follow = false })
 
   overlay = new MapLibreOverlay({ interleaved: true, layers: [] })
   map.addControl(overlay)
@@ -509,7 +535,12 @@ watch(() => ui.brushing, async (b) => { if (!b && ui.range) { await refreshJourn
 watch(() => ({ ...ui.layers }), applyLayers)
 // hiding work & study clears a selected work, study or certification entry (focusOn(null) leaves the camera alone)
 watch(() => ui.layers.career, (on) => { if (!on && careerById[ui.selected]) ui.selected = null })
-watch(() => props.playhead, renderArcs)
+watch(() => props.playhead, (head, prev) => {
+  if (head == null && prev != null && !trip) { playStops = null; setStops(journeyData.stops) } // playback ended
+  renderArcs()
+  followPlayback()
+})
+watch(() => ui.playing, (on) => { if (on) { play.follow = !reducedMotion(); play.last = performance.now(); stopSpin() } })
 
 defineExpose({ focusOn })
 </script>

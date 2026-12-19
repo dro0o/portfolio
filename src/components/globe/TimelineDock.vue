@@ -4,7 +4,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ui, select, setRange } from '../../state/ui.js'
 import { career, careerById, colorOf } from '../../lib/career.js'
-import { loadIndex, yearColor, rgb } from '../../lib/journeys.js'
+import { loadIndex, yearColor, rgb, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import { reducedMotion } from '../../lib/map.js'
 
 const emit = defineEmits(['playhead'])
@@ -94,32 +94,41 @@ function keys(e) {
   if (e.key === 'Escape') setRange(null)
 }
 
-// play: the window (default 2 years: this one and the last) slides forward; arcs draw up to the moving playhead,
-// about 2.8 seconds a year
+// play: a window of the last year of travel rolls forward month by month (about 2.8 s a year); arcs
+// draw up to the playhead and fade out as they leave the window. The timeline shows that window, and
+// the years it touches are loaded and highlighted.
 let raf
+const rolling = ref(null) // [from, to] in decimal years while playing
 function play() {
   if (ui.playing) return stop()
   ui.selected = null // playback drives the view; clear any selected entry or featured trip first
   ui.trip = null
-  const w = ui.range ? ui.range[1] - ui.range[0] : 1
   let head = ui.range && ui.range[1] < y1 ? ui.range[0] : y0.value
   ui.playing = true
   let last = performance.now()
   const yearsPerSec = reducedMotion() ? 2 : 1 / 2.8
   const tick = (t) => {
-    head += ((t - last) / 1000) * yearsPerSec; last = t
-    const end = Math.floor(head)
-    if (end > y1) { emit('playhead', null); ui.playing = false; return }
-    setRange([Math.max(y0.value, end - w), end])
+    head += (Math.max(0, t - last) / 1000) * yearsPerSec; last = t
+    if (head >= y1 + 1) { stop(); return }
+    const from = Math.max(y0.value, head - PLAY_TRAIL_YEARS)
+    rolling.value = [from, head]
+    setRange([Math.floor(from - PLAY_FADE_DAYS / 365), Math.floor(head)].map((y) => Math.max(y0.value, y)))
     emit('playhead', head)
     raf = requestAnimationFrame(tick)
   }
   raf = requestAnimationFrame(tick)
 }
-function stop() { cancelAnimationFrame(raf); if (ui.playing) { ui.playing = false; emit('playhead', null) } }
+function stop() { cancelAnimationFrame(raf); rolling.value = null; if (ui.playing) { ui.playing = false; emit('playhead', null) } }
 onBeforeUnmount(stop)
 
-const label = computed(() => (ui.range ? (ui.range[0] === ui.range[1] ? `${ui.range[0]}` : `${ui.range[0]} – ${ui.range[1]}`) : 'All years'))
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const monthOf = (y) => `${MONTHS[Math.min(11, Math.floor((y % 1) * 12))]} ${Math.floor(y)}`
+const label = computed(() => {
+  if (rolling.value) return `${monthOf(rolling.value[0])} – ${monthOf(rolling.value[1])}`
+  return ui.range ? (ui.range[0] === ui.range[1] ? `${ui.range[0]}` : `${ui.range[0]} – ${ui.range[1]}`) : 'All years'
+})
+// the highlighted window: the rolling one while playing, else the chosen years
+const win = computed(() => rolling.value ?? (ui.range ? [ui.range[0], ui.range[1] + 1] : null))
 const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 : 2) === 0))
 </script>
 
@@ -151,7 +160,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
           </button>
         </div>
       </div>
-      <div v-if="ui.range" class="window" :style="{ left: pct(ui.range[0]), width: width(ui.range[0], ui.range[1] + 1) }" />
+      <div v-if="win" class="window" :style="{ left: pct(win[0]), width: width(win[0], win[1]) }" />
       <div class="axis" aria-hidden="true">
         <span v-for="y in ticks" :key="y" :style="{ left: pct(y) }">{{ y }}</span>
       </div>
