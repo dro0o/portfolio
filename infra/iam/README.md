@@ -1,6 +1,8 @@
 # IAM for setting up pittman.dev
 
-Two policies for the person (or SSO permission set) that runs the AWS CLI and Terraform. GitHub Actions
+Two policies for the person (or SSO permission set) that runs the AWS CLI and Terraform.
+Signing the CLI in with `aws login` also needs the AWS managed policy `SignInLocalDevelopmentAccess`
+on the same user. GitHub Actions
 gets its own, much narrower role, which Terraform creates; it never uses these.
 
 - `discovery-readonly.json`: read-only look at the current hosting (CloudFront, S3, Route 53, ACM).
