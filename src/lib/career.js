@@ -16,8 +16,9 @@ export const initials = (s) =>
 
 // Colors come from the logo: its bright outline gradient (#02A1F9 → #27F19C, site.yml theme) is kept for buttons
 // and tabs; the data uses the logo's soft fill (sky, aqua, mint) and its pale highlight. A selection pulses in
-// its own color. Travel's ramp is in journeys.js.
-export const KIND_COLOR = { edu: '#C4F1F4', job: '#8DF8CB', cert: '#7DE4E1' } // study ice, work mint, certs aqua
+// its own color; work and certs take deep indigo and violet so they stand apart from recent (mint) travel.
+// Travel's ramp is in journeys.js.
+export const KIND_COLOR = { edu: '#C4F1F4', job: '#6C72E8', cert: '#9A6BE0' } // study ice, work indigo, certs violet (kept off the mint/aqua of recent travel)
 export const PROJECT_COLOR = '#67C8FE' // sky, drawn faint over the dark map
 export const PROJECT_LINE = '#67C8FE'
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
