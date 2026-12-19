@@ -3,7 +3,7 @@
 CI guard for published photo journeys (public/data/journeys). Fails the build when:
 
   1. any stop or arc endpoint lies inside a mask box anywhere other than that box's stand-in
-  2. coordinates carry more decimals than coord_decimals; times are finer than the configured time_unit
+  2. altitude is published, or coordinates carry more decimals than coord_decimals; times are finer than the configured time_unit
      (day or hour), or a stand-in time carries an hour of day
   3. a year that was final at the base commit changed, unless ALLOW_REBUILD lists it (e.g. "2019,2020")
   4. a year file is missing from, or disagrees with, index.json
@@ -72,6 +72,8 @@ def main() -> int:
         allowed = {cfg.get("time_unit", "day")} if cfg else {"day", "hour"}
         if unit not in allowed:
             errors.append(f"{f.name}: time_unit is {unit!r}, expected {' or '.join(sorted(allowed))}; regenerate it")
+        if any(k in x for x in body.get("stops", []) + body.get("arcs", []) for k in ("alt", "alt1", "alt2")):
+            errors.append(f"{f.name}: altitude is published; regenerate it")
         times = [s.get("time") for s in body.get("stops", [])] + [t for a in body.get("arcs", []) for t in (a.get("time1"), a.get("time2"))]
         if any(not isinstance(t, int) for t in times):
             errors.append(f"{f.name}: a time is not a whole number of days")

@@ -25,6 +25,7 @@ coord_decimals = 2      # ~1.1 km (1 = ~11 km); published coordinates are rounde
 merge_km = 25           # consecutive photos within this distance of the current stop merge into it
 time_unit = "day"       # "day" or "hour" (times at a stand-in always stay whole days)
 min_arc_km = 10         # moves shorter than this don't produce an arc (most under ~11 km also round to one point)
+recurring = { trips = 3, years = 2 }   # a town you visit on 3+ trips across 2+ years is shown at the town's center, by the day ({} = off)
 
 out_dir = "../../public/data/journeys"
 

@@ -24,8 +24,10 @@ Privacy, in order:
        other cameras are skipped
     3. any photo inside a mask (box, polygon or radius) takes its stand-in's location and place name
     4. nearby consecutive photos merge into one stop (merge_km); short moves make no arc (min_arc_km)
-    5. coordinates are rounded to coord_decimals (1 = about 11 km, 2 = about 1.1 km) and times to whole days;
-       a point that rounds into a mask is moved to that mask's stand-in
+    5. a place you keep going back to (recurring: on 3+ trips across 2+ years) is published at its town's
+       center with whole-day times, so a relative's or friend's home can't be found from it
+    6. coordinates are rounded to coord_decimals (1 = about 11 km, 2 = about 1.1 km), times to whole hours
+       or days; a point that rounds into a mask is moved to that mask's stand-in. Altitude is never published
 A year is final once all of it is older than the buffer; final years are never rewritten without --rebuild.
 """
 from __future__ import annotations
@@ -73,6 +75,7 @@ class Stop:
     place: str
     photos: int = 1
     masked: bool = False
+    coarse: bool = False  # a recurring place, published at its town's center with whole-day times
     trip: str = ""
     _lat_sum: float = field(default=0.0, repr=False)
     _lon_sum: float = field(default=0.0, repr=False)
@@ -146,6 +149,7 @@ def load_config(path: Path | None) -> dict:
     cfg.setdefault("min_arc_km", 10.0)
     cfg.setdefault("out_dir", "../../public/data/journeys")
     cfg.setdefault("mask", [])
+    cfg.setdefault("recurring", {"trips": 3, "years": 2})  # {} turns it off
     for m in cfg["mask"]:
         name = m.get("name")
         if "box" in m:
@@ -365,8 +369,8 @@ def build_stops(photos: list[Photo], masked: set[int], merge_km: float) -> list[
             cur.lat, cur.lon = cur._lat_sum / cur.photos, cur._lon_sum / cur.photos
             if not cur.place and p.place:
                 cur.place = p.place
-        elif cur and cur.masked and is_masked:
-            # stand-in stops never move: they just absorb more photos
+        elif cur and cur.masked and is_masked and (cur.lat, cur.lon) == (p.lat, p.lon):
+            # stand-in stops never move: they just absorb more photos at the same stand-in
             cur.photos += 1
             cur.last = p.when
         else:
@@ -396,12 +400,29 @@ def year_epoch(year: int) -> dt.datetime:
     return dt.datetime(year, 1, 1, tzinfo=UTC)
 
 
-def rnd(v: float | None, n: int):
-    return None if v is None else round(v, n)
-
-
 def days(t: dt.datetime, epoch: dt.datetime) -> int:
     return (t - epoch).days  # whole days, rounded down
+
+
+def coarsen_recurring(stops: list[Stop], cfg: dict) -> int:
+    """Move every unmasked stop in a town you visit on `trips`+ trips across `years`+ years to that town's
+    center (and whole-day times): repeat visits are what give away the homes of family and friends.
+    Returns how many stops moved."""
+    rule = cfg.get("recurring") or {}
+    if not rule:
+        return 0
+    groups: dict[str, list[Stop]] = {}
+    for st in stops:
+        if not st.masked:
+            groups.setdefault(places.town(st.lat, st.lon)[0], []).append(st)
+    moved = 0
+    for group in groups.values():
+        if len({s.trip for s in group}) >= rule.get("trips", 3) and len({s.first.year for s in group}) >= rule.get("years", 2):
+            for st in group:
+                _, st.lat, st.lon = places.town(st.lat, st.lon)
+                st.coarse = True
+                moved += 1
+    return moved
 
 
 def stamp(t: dt.datetime, epoch: dt.datetime, unit: str, at_home: bool) -> int:
@@ -460,8 +481,8 @@ def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
     for s in stops:
         y = year_of(s.first)
         lat, lon, place = published_point(s.lat, s.lon, s.place, cfg, s.masked)
-        y["stops"].append({"trip": s.trip, "time": stamp(s.first, year_epoch(s.first.year), unit, (lat, lon) in stand_ins),
-                           "lon": lon, "lat": lat, "alt": rnd(s.alt, 0), "place": place, "photos": s.photos})
+        y["stops"].append({"trip": s.trip, "time": stamp(s.first, year_epoch(s.first.year), unit, s.coarse or (lat, lon) in stand_ins),
+                           "lon": lon, "lat": lat, "place": place, "photos": s.photos})
         y["months"][s.first.month - 1] += s.photos
     for a, b in zip(stops, stops[1:]):
         km = haversine_km(a.lat, a.lon, b.lat, b.lon)
@@ -474,10 +495,10 @@ def shape(stops: list[Stop], cfg: dict) -> dict[int, dict]:
             continue  # both ends rounded to the same point
         year_of(a.last)["arcs"].append({
             "trip": b.trip,
-            "time1": stamp(a.last, epoch, unit, (lat1, lon1) in stand_ins),
-            "time2": stamp(b.first, epoch, unit, (lat2, lon2) in stand_ins),
-            "lon1": lon1, "lat1": lat1, "alt1": rnd(a.alt, 0),
-            "lon2": lon2, "lat2": lat2, "alt2": rnd(b.alt, 0),
+            "time1": stamp(a.last, epoch, unit, a.coarse or (lat1, lon1) in stand_ins),
+            "time2": stamp(b.first, epoch, unit, b.coarse or (lat2, lon2) in stand_ins),
+            "lon1": lon1, "lat1": lat1,
+            "lon2": lon2, "lat2": lat2,
             "place1": place1, "place2": place2, "km": round(km), "photos": b.photos,
         })
     return years
@@ -623,13 +644,14 @@ def main(argv: list[str] | None = None) -> int:
     photos, masked = apply_masks(photos, cfg["mask"])
     stops = build_stops(photos, masked, cfg["merge_km"])
     assign_trips(stops)
+    coarse = coarsen_recurring(stops, cfg)
     years = shape(stops, cfg)
     rebuild = set(years) if "all" in [r.lower() for r in args.rebuild] else {parse_year(r, now) for r in args.rebuild}
     changed = write_output(years, out_dir, cfg, now, rebuild, only)
 
     arcs = sum(len(y["arcs"]) for y in years.values())
     print(f"{total} photos with location, {len(photos)} older than {cfg['buffer_days']} days "
-          f"({len(masked)} masked) -> {len(stops)} stops, {arcs} arcs across {len(years)} years")
+          f"({len(masked)} masked) -> {len(stops)} stops ({coarse} at recurring places, shown by town), {arcs} arcs across {len(years)} years")
     if only:
         for y in sorted(only - set(years)):
             print(f"{y}: no publishable photos (newer than {cfg['buffer_days']} days, filtered out, or before start_year)")

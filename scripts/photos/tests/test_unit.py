@@ -57,7 +57,7 @@ def test_shape_rounds_skips_short_arcs_and_uses_departure_year():
              pta.Stop(first=T(2020, 1, 5), last=T(2020, 1, 5), lat=41.0, lon=-105.0, alt=None, place="C")]
     years = pta.shape(stops, cfg)
     assert set(years) == {2019, 2020}
-    assert years[2019]["stops"][0]["lat"] == 39.12 and years[2019]["stops"][0]["alt"] == 1609
+    assert years[2019]["stops"][0]["lat"] == 39.12 and "alt" not in years[2019]["stops"][0]  # altitude is never published
     assert years[2019]["arcs"] == []
     (arc,) = years[2020]["arcs"]
     assert (arc["place1"], arc["place2"]) == ("B, CO", "C, WY")  # state added from the gazetteer
@@ -189,3 +189,33 @@ def test_a_merged_stop_sits_on_a_photo_not_the_average():
     (stop,) = pta.build_stops(shots, set(), 25)
     assert (stop.lat, stop.lon) in [(p.lat, p.lon) for p in shots]
     assert stop.photos == 3
+
+
+def test_photos_at_two_different_stand_ins_stay_two_stops():
+    other = {"name": "other", "center": [40.5, -105.0], "radius_km": 5,
+             "stand_in": {"lat": 40.45, "lon": -105.05, "place": "Elsewhere, CO"}}
+    shots = [photo(T(2020, 1, 1), 39.70, -105.10), photo(T(2020, 1, 2), 40.50, -105.00)]
+    out, masked = pta.apply_masks(shots, [HOME, other])
+    stops = pta.build_stops(out, masked, 25)
+    assert [s.place for s in stops] == ["Denver, CO", "Elsewhere, CO"]
+
+
+def test_recurring_places_move_to_the_town_with_whole_days():
+    # three trips over two years to the same street in Boulder: published at Boulder's center, by the day
+    def stop(when, trip, lat=40.0274, lon=-105.2519):
+        return pta.Stop(first=when, last=when, lat=lat, lon=lon, alt=None, place="Boulder", trip=trip)
+    stops = [stop(T(2019, 5, 1, 15), "a"), stop(T(2019, 12, 24, 15), "b"), stop(T(2020, 7, 4, 15), "c"),
+             stop(T(2020, 8, 1, 15), "c", lat=35.0, lon=139.0)]  # a one-off far away stays as it was
+    assert pta.coarsen_recurring(stops, {"recurring": {"trips": 3, "years": 2}}) == 3
+    _, tlat, tlon = pta.places.town(40.0274, -105.2519)
+    assert all((s.lat, s.lon, s.coarse) == (tlat, tlon, True) for s in stops[:3])
+    assert (stops[3].lat, stops[3].coarse) == (35.0, False)
+    years = pta.shape(stops, {"coord_decimals": 2, "min_arc_km": 10, "mask": [], "time_unit": "hour"})
+    assert all(s["time"] % 24 == 0 for s in years[2019]["stops"])  # whole days, not the hour
+
+
+def test_recurring_needs_enough_trips_and_years():
+    stops = [pta.Stop(first=T(2019, m, 1), last=T(2019, m, 1), lat=40.0274, lon=-105.2519, alt=None, place="Boulder", trip=f"t{m}")
+             for m in (1, 2, 3)]  # three trips, one year
+    assert pta.coarsen_recurring(stops, {"recurring": {"trips": 3, "years": 2}}) == 0
+    assert pta.coarsen_recurring(stops, {"recurring": {}}) == 0

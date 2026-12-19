@@ -64,3 +64,15 @@ def label(lat: float, lon: float, city: str = "") -> str:
     g = _nearest(round(lat, 3), round(lon, 3))
     tail = _us_state_code(g["admin1"]) if g["cc"] == "US" else _country(g["cc"])
     return f"{g['name']}, {tail}"
+
+
+@lru_cache(maxsize=None)
+def town(lat: float, lon: float) -> tuple[str, float, float]:
+    """The gazetteer town nearest a point: (a key for it, its latitude, its longitude). A town's own point
+    is in the town, so a place moved there stays on land (Duck, NC, not the sound beside it).
+    Without the gazetteer: the point rounded to one decimal (about 11 km)."""
+    if not AVAILABLE:
+        k = (round(lat, 1), round(lon, 1))
+        return f"{k[0]},{k[1]}", k[0], k[1]
+    g = _nearest(round(lat, 3), round(lon, 3))
+    return f"{g['name']}|{g['admin1']}|{g['cc']}", float(g["lat"]), float(g["lon"])

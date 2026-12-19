@@ -18,6 +18,8 @@ with photo 1 as the start and photo 2 as the stop.
 | Photos sent to you (Messages "Shared with You") and photos added by listed apps are skipped | `skip_received`, `exclude_sources` |
 | Only your cameras (optionally per year) | `cameras`, `exclude_cameras`, `unknown_camera` |
 | Stops within 25 km merge; no arcs shorter than 10 km | `merge_km`, `min_arc_km` |
+| A town you keep going back to (3+ trips, 2+ years) is shown at the town's center, with whole-day times: repeat visits are what give away family's and friends' homes | `recurring` |
+| Altitude is never published | |
 
 Output, one file per year, in `public/data/journeys/`:
 
