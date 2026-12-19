@@ -454,7 +454,7 @@ function addLayers() {
     'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6, 0] } })
 
   map.addLayer({ id: 'region-pulse', type: 'circle', source: 'region-pins', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': SELECTED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': PROJECT_COLOR, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
@@ -475,7 +475,7 @@ function addLayers() {
 
   // the selected pin pulses: an expanding ring that fades out, as in the wireframes
   map.addLayer({ id: 'career-pulse', type: 'circle', source: 'career', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': SELECTED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   // hover labels; clicks select into the card
   popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'globe-tip' })
