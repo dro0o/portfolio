@@ -131,7 +131,16 @@ function play() {
   }
   raf = requestAnimationFrame(tick)
 }
-function stop() { cancelAnimationFrame(raf); rolling.value = null; if (ui.playing) { ui.playing = false; emit('playhead', null) } }
+// pausing or finishing leaves the window on what was showing, snapped out to whole months
+function stop() {
+  cancelAnimationFrame(raf)
+  if (rolling.value && ui.playing) {
+    const [a, b] = rolling.value
+    setRange([Math.floor(a * 12 + 1e-9) / 12, Math.min(y1 + 1, Math.ceil(b * 12 - 1e-9) / 12)])
+  }
+  rolling.value = null
+  if (ui.playing) { ui.playing = false; emit('playhead', null) }
+}
 onBeforeUnmount(stop)
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
