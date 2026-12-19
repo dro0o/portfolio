@@ -14,10 +14,10 @@ export const initials = (s) =>
   s.replace(/[,:].*$/, '').split(/\s+/).filter((w) => !/^(of|the|and|for|at|&)$/i.test(w))
     .map((w) => w[0]).join('').slice(0, 4).toUpperCase()
 
-// layer colors: work green (the brand's end color), study amber, certs deep ocean blue; projects light purple
-export const KIND_COLOR = { edu: '#FFC857', job: '#27F19C', cert: '#1E63D6' }
-export const PROJECT_COLOR = '#B49CFF'
-export const PROJECT_LINE = '#D6CBFF'
+// layer colors: work green (the brand's end color), study amber, certs light purple; projects deep ocean blue
+export const KIND_COLOR = { edu: '#FFC857', job: '#27F19C', cert: '#B49CFF' }
+export const PROJECT_COLOR = '#1E63D6'
+export const PROJECT_LINE = '#6FA0F0'
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
 
 // a single date ("Mar 2024") becomes a one-month range
