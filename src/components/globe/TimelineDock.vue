@@ -125,7 +125,7 @@ function play() {
     if (head >= y1 + 1) { stop(); return }
     const from = Math.max(y0.value, head - PLAY_TRAIL_YEARS)
     rolling.value = [from, head]
-    setRange([Math.max(y0.value, Math.floor(from - PLAY_FADE_DAYS / 365)), Math.floor(head) + 1]) // the years to load
+    setRange([Math.max(y0.value, Math.floor(from - PLAY_FADE_DAYS / 365)), Math.floor(head + 0.4) + 1]) // the years to load, a little ahead for the camera
     emit('playhead', head)
     raf = requestAnimationFrame(tick)
   }

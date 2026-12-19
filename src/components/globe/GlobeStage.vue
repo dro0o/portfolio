@@ -212,21 +212,35 @@ function pathAt(path, k) {
 }
 
 
-// Playback camera: glide toward the last six months of travel (for a far-away trip, where it went, as
+// Playback camera: glide toward the last six months of travel, pulling out for long flights (for a far-away trip, where it went, as
 // with featured trips), tilted the same way, so the view drifts with the window instead of jumping.
 const play = { follow: false, last: 0 }
+// flights at least this long get their own wide shot during playback; playback runs about 130 days a
+// second, so 'ahead' is about a second of warning and 'behind' about half a second to watch it land
+const LONG_ARC_KM = 3000, LONG_AHEAD_DAYS = 130, LONG_BEHIND_DAYS = 65
 function followPlayback() {
   if (!map || !ui.playing || !play.follow || props.playhead == null || trip) return
   const now = performance.now(), dt = Math.min(100, now - play.last); play.last = now
   const head = yearToDays(props.playhead), from = head - 182
-  const stops = journeyData.stops.filter((s) => s.d >= from && s.d <= head)
-  if (!stops.length) return // nothing recent: hold the view
-  const arcs = journeyData.arcs.filter((a) => a.d2 >= from && a.d1 <= head)
-  const target = tripOverview(stops, arcs, destinationOf(stops, arcs))
-  if (!target) return
-  target.zoom = Math.min(target.zoom, 6)
+  // a long flight draws in a blink at this speed, so pull out ahead of it: from about a second before it
+  // leaves until half a second after it lands, frame both ends (and anything else long in that span)
+  const long = journeyData.arcs.filter((a) => (a.km ?? km([a.lon1, a.lat1], [a.lon2, a.lat2])) >= LONG_ARC_KM
+    && a.d1 <= head + LONG_AHEAD_DAYS && a.d2 >= head - LONG_BEHIND_DAYS)
+  let target, tau = 1400 // about a second and a half to close most of the gap
+  if (long.length) {
+    const ext = lonLatExtent(long.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]]))
+    target = { ...cameraFor(ext, 0.25), pitch: pitchFor(ext) }
+    tau = 700 // get there in time
+  } else {
+    const stops = journeyData.stops.filter((s) => s.d >= from && s.d <= head)
+    if (!stops.length) return // nothing recent: hold the view
+    const arcs = journeyData.arcs.filter((a) => a.d2 >= from && a.d1 <= head)
+    target = tripOverview(stops, arcs, destinationOf(stops, arcs))
+    if (!target) return
+    target.zoom = Math.min(target.zoom, 6)
+  }
   const c = map.getCenter(), z = map.getZoom(), p = map.getPitch()
-  const k = 1 - Math.exp(-dt / 1400) // about a second and a half to close most of the gap
+  const k = 1 - Math.exp(-dt / tau)
   const dLon = ((((target.center[0] - c.lng) % 360) + 540) % 360) - 180
   map.jumpTo({ center: [c.lng + dLon * k, c.lat + (target.center[1] - c.lat) * k], zoom: z + (target.zoom - z) * k,
     pitch: p + (target.pitch - p) * k, bearing: 0, padding: target.padding })
