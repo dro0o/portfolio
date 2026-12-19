@@ -47,10 +47,10 @@ export function loadYear(year, meta) {
   return yearFiles.get(year)
 }
 
-// violet (oldest) to amber (newest), shared by arcs, stops and the histogram
+// violet (oldest) to teal (newest), shared by arcs, stops and the histogram; teal is also the certs color
 export function yearColor(y, y0, y1) {
   const t = y1 > y0 ? Math.min(1, Math.max(0, (y - y0) / (y1 - y0))) : 1
-  const a = [142, 108, 255], b = [255, 179, 71]
+  const a = [142, 108, 255], b = [32, 201, 196] // #20C9C4
   return a.map((v, i) => Math.round(v + (b[i] - v) * t))
 }
 export const rgb = (c) => `rgb(${c.join(',')})`

@@ -14,7 +14,7 @@ export const initials = (s) =>
   s.replace(/[,:].*$/, '').split(/\s+/).filter((w) => !/^(of|the|and|for|at|&)$/i.test(w))
     .map((w) => w[0]).join('').slice(0, 4).toUpperCase()
 
-export const KIND_COLOR = { edu: '#B49CFF', job: '#27F19C', cert: '#FFC857' }
+export const KIND_COLOR = { edu: '#B49CFF', job: '#27F19C', cert: '#20C9C4' } // cert teal = newest travel
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
 
 // a single date ("Mar 2024") becomes a one-month range
