@@ -67,6 +67,8 @@ const about = z.object({
         start: isoDate,
         end: isoDate,
         summary: z.string().optional(),
+        // ease out to the whole trip when it ends; off for far-flung trips where that view is jarring
+        overview: z.boolean().default(true),
       }).refine((t) => t.start <= t.end, { message: 'start must not be after end' }),
     )
     .default([]),

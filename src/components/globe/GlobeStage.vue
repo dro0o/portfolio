@@ -81,8 +81,8 @@ async function startTrip() {
   if (!trip.follow && trip.overview) map.jumpTo(trip.overview)
 
   // every trip draws in about 10 seconds (all at once with reduced motion); the camera follows the route
-  // loosely, then settles on the whole trip. Time runs by events as much as by days, so a three-month
-  // stay doesn't idle while a busy weekend rushes past.
+  // loosely, then settles on the whole trip unless the trip sets overview: false. Time runs by events as
+  // much as by days, so a three-month stay doesn't idle while a busy weekend rushes past.
   const ms = 10000, t0 = performance.now() + (trip.animate ? 700 : 0)
   const pace = tripPace(startD, endD, stops, arcs)
   let last = performance.now()
@@ -96,7 +96,7 @@ async function startTrip() {
     if (trip.follow) followRoute(Math.min(64, now - last))
     last = now
     if (k < 1) trip.raf = requestAnimationFrame(step)
-    else if (trip.follow && trip.overview) map.easeTo({ ...trip.overview, duration: 1800 })
+    else if (trip.follow && trip.overview && t.overview !== false) map.easeTo({ ...trip.overview, duration: 1800 })
   }
   trip.raf = requestAnimationFrame(step)
 }

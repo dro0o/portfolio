@@ -24,11 +24,13 @@ paragraphs:
 
 # Featured trips: buttons on the About tab that replay one trip's photo journeys on the globe.
 # start/end are 'YYYY-MM-DD'; only arcs and stops between them are shown, drawn in order.
+# overview: false keeps the camera where the route ends instead of zooming out to the whole trip.
 trips:
   - id: zambia-2012
     title: Engineering & outreach in Zambia
     start: '2012-02-01'
     end: '2012-05-02'
+    overview: false
     summary: >-
       Three months supporting engineering and outreach work based in Mongu, with trips into the
       Zambian bush to small villages near the Botswana, Namibia and Angola borders.
@@ -36,6 +38,7 @@ trips:
     title: Okinawa, mainland Japan and China
     start: '2017-12-26'
     end: '2018-01-15'
+    overview: false
     summary: >-
       A family visit to Okinawa with time on mainland Japan, flying by way of Beijing on the way
       in and out.
