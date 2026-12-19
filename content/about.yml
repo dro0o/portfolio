@@ -9,18 +9,17 @@ tagline:
   - Certified Usability Architect
 paragraphs:
   - >-
-    I have 15 years of experience building and modernizing data-intensive, geospatial
-    applications for government and commercial customers. My work centers on interactive
-    visualization, geospatial data pipelines, and automation that make complex data faster
-    to explore and easier to act on. For the analysts I have supported, that has often
-    meant productivity gains of orders of magnitude.
+    I build software that turns complicated geospatial data into something people can see,
+    explore and act on: interactive maps, data pipelines and the automation behind them. For
+    15 years that has meant government and commercial teams, analysts who used to spend days on
+    work that now takes minutes, and a long run of apps that had to be fast, accurate and easy
+    to use.
   - >-
-    My background spans web and mobile development, interactive mapping, GIS scripting,
-    spatial analysis, and geodatabase design, primarily in Python and modern JavaScript
-    frameworks. I hold an M.S. in Geospatial Full Stack Software Development from the
-    University of Wisconsin-Madison and a B.S. in Industrial and Systems Engineering from
-    Virginia Tech. My [resume](/resume) and [projects](/projects) cover my experience in
-    more detail.
+    Today I'm a Lead Principal Software Engineer at Terradepth, where we make ocean data
+    accessible, actionable and secure. I recently finished UC Berkeley's program in machine
+    learning and AI, with a capstone modeling California wildfire risk, and I'm bringing more of
+    that into my mapping work. The globe behind this card is built from my career, studies and
+    travels: explore it with the timeline below, or replay one of my travel highlights.
 
 # Featured trips: buttons on the About tab that replay one trip's photo journeys on the globe.
 # start/end are 'YYYY-MM-DD'; only arcs and stops between them are shown, drawn in order.
