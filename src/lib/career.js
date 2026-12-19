@@ -16,9 +16,9 @@ export const initials = (s) =>
 
 // Data colors are soft mid-tones so no layer drowns out another; the loud brand colors (site.yml theme) are
 // kept for buttons and tabs. Travel has its own ramp in journeys.js. A selection pulses in its own color.
-export const KIND_COLOR = { edu: '#3E8EDE', job: '#3FBF8F', cert: '#C98BB9' } // study ocean blue, work sea green, certs mauve
-export const PROJECT_COLOR = '#1E9A94' // dark teal, drawn see-through over the dark map
-export const PROJECT_LINE = '#5FCFC6'
+export const KIND_COLOR = { edu: '#C98BB9', job: '#3FBF8F', cert: '#5CC8C8' } // study mauve, work sea green, certs aqua
+export const PROJECT_COLOR = '#3E8EDE' // ocean blue, drawn see-through over the dark map
+export const PROJECT_LINE = '#8DC0F2'
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
 
 // a single date ("Mar 2024") becomes a one-month range
