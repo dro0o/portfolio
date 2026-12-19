@@ -94,14 +94,14 @@ function keys(e) {
   if (e.key === 'Escape') setRange(null)
 }
 
-// play: the window (default 3 years) slides forward; arcs draw up to the moving playhead,
+// play: the window (default 2 years: this one and the last) slides forward; arcs draw up to the moving playhead,
 // about 2.8 seconds a year
 let raf
 function play() {
   if (ui.playing) return stop()
   ui.selected = null // playback drives the view; clear any selected entry or featured trip first
   ui.trip = null
-  const w = ui.range ? ui.range[1] - ui.range[0] : 2
+  const w = ui.range ? ui.range[1] - ui.range[0] : 1
   let head = ui.range && ui.range[1] < y1 ? ui.range[0] : y0.value
   ui.playing = true
   let last = performance.now()

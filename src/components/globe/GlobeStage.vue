@@ -320,7 +320,10 @@ function fitToFreeArea() {
 // with a little margin. Years without travel fall back to where you worked or studied then.
 function focusRange() {
   if (!map || !ui.range || ui.trip) return
-  let pts = journeyData.stops.map((s) => [s.lon, s.lat])
+  // while playing, frame only the year being drawn: the trailing year's travel stays on screen but
+  // doesn't pull the camera out
+  const stops = ui.playing ? journeyData.stops.filter((s) => s.year === ui.range[1]) : journeyData.stops
+  let pts = stops.map((s) => [s.lon, s.lat])
   if (!pts.length) pts = activeIn(...ui.range).filter((c) => c.location && !c.remote).map((c) => c.location.center)
   if (!pts.length) return
   const ext = lonLatExtent(pts)
