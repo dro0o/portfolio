@@ -170,3 +170,8 @@ def test_privacy_check_rejects_an_hour_of_day_at_home(tmp_path):
     (out / "2019.json").write_text(json.dumps(body))
     bad = check()
     assert bad.returncode == 1 and "hour of day" in bad.stdout
+
+
+def test_explain_camera_none_lists_photos_without_a_camera(capsys):
+    assert pta.main(["--input-json", str(FIXTURE), "--config", str(CONFIG), "--now", NOW, "--explain", "camera:none"]) == 0
+    assert "with camera 'none'" in capsys.readouterr().out

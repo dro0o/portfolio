@@ -266,8 +266,14 @@ def source_filter(cfg: dict):
 def explain(photos: list[Photo], text: str, cfg: dict) -> None:
     """Print every photo whose place mentions `text`, with the metadata the filters use and the verdict."""
     cam, src = camera_filter(cfg), source_filter(cfg)
-    hits = [p for p in photos if text.casefold() in p.place.casefold()]
-    print(f"{len(hits)} photos with '{text}' in their place name")
+    if text.casefold().startswith("camera:"):  # camera:none (no camera model), or camera:<part of a model>
+        want = text.split(":", 1)[1].strip().casefold()
+        none = want in ("", "none")
+        hits = [p for p in photos if (not p.camera if none else want in p.camera.casefold())]
+        print(f"{len(hits)} photos with camera '{want or 'none'}'")
+    else:
+        hits = [p for p in photos if text.casefold() in p.place.casefold()]
+        print(f"{len(hits)} photos with '{text}' in their place name")
     for p in sorted(hits, key=lambda p: p.when):
         why = [r for r, bad in (("before start_year", cfg["start_year"] and p.when.year < cfg["start_year"]),
                                 ("camera", not cam(p)), ("excluded/received/source", not src(p))) if bad]
@@ -568,7 +574,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--library", help="path to a .photoslibrary (overrides 'library' in the config)")
     ap.add_argument("--start-year", type=int, help="ignore photos taken before this year (overrides 'start_year')")
     ap.add_argument("--list-cameras", action="store_true", help="print the camera models in the library and exit")
-    ap.add_argument("--explain", metavar="PLACE", help="show why each photo whose place mentions PLACE is kept or dropped, then exit")
+    ap.add_argument("--explain", metavar="PLACE", help="show why each photo whose place mentions PLACE is kept or dropped, then exit; "
+                         "'camera:none' lists photos with no camera model instead")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
     ap.add_argument("--rebuild", action="append", default=[], metavar="YEAR",
                     help="rewrite a final year; repeatable; 'all' rewrites every year (after changing a setting)")
