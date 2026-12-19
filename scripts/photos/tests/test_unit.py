@@ -39,7 +39,7 @@ def test_stops_merge_nearby_photos_and_stand_in_absorbs():
     stops = pta.build_stops(photos, {0, 1}, merge_km=25)
     assert [s.photos for s in stops] == [2, 2]
     assert stops[0].masked and not stops[1].masked
-    assert stops[1].lat == pytest.approx(41.025)
+    assert stops[1].lat in (41.0, 41.05)  # one of its photos, not the average
 
 
 def test_trips_run_from_home_to_home():
@@ -179,3 +179,13 @@ def test_rename_rules():
     assert pta.published_point(-17.93, 25.85, "Livingstone, Zambia", cfg)[2].startswith("Victoria Falls, ")
     assert pta.published_point(-17.30, 23.02, "Senanga, Zambia", cfg)[2] == "Sioma, Zambia"
     assert pta.published_point(-16.12, 23.30, "Senanga, Zambia", cfg)[2] == "Senanga, Zambia"  # the real Senanga
+
+
+def test_a_merged_stop_sits_on_a_photo_not_the_average():
+    # photos on two sides of a bay: the average is in the water, the stop is one of the photos
+    when = T(2020, 1, 1)
+    shots = [pta.Photo(when=when + dt.timedelta(hours=i), lat=lat, lon=lon, alt=None, place="Bay")
+             for i, (lat, lon) in enumerate([(37.80, -122.40), (37.80, -122.30), (37.81, -122.39)])]
+    (stop,) = pta.build_stops(shots, set(), 25)
+    assert (stop.lat, stop.lon) in [(p.lat, p.lon) for p in shots]
+    assert stop.photos == 3

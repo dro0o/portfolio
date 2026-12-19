@@ -23,7 +23,7 @@ Privacy, in order:
        other cameras are skipped
     3. any photo inside a mask (box, polygon or radius) takes its stand-in's location and place name
     4. nearby consecutive photos merge into one stop (merge_km); short moves make no arc (min_arc_km)
-    5. coordinates are rounded to coord_decimals (1 = about 11 km) and times to whole days;
+    5. coordinates are rounded to coord_decimals (1 = about 11 km, 2 = about 1.1 km) and times to whole days;
        a point that rounds into a mask is moved to that mask's stand-in
 A year is final once all of it is older than the buffer; final years are never rewritten without --rebuild.
 """
@@ -75,6 +75,7 @@ class Stop:
     trip: str = ""
     _lat_sum: float = field(default=0.0, repr=False)
     _lon_sum: float = field(default=0.0, repr=False)
+    _pts: list = field(default_factory=list, repr=False)
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -353,6 +354,7 @@ def build_stops(photos: list[Photo], masked: set[int], merge_km: float) -> list[
             cur.last = p.when
             cur._lat_sum += p.lat
             cur._lon_sum += p.lon
+            cur._pts.append((p.lat, p.lon))
             cur.lat, cur.lon = cur._lat_sum / cur.photos, cur._lon_sum / cur.photos
             if not cur.place and p.place:
                 cur.place = p.place
@@ -362,7 +364,12 @@ def build_stops(photos: list[Photo], masked: set[int], merge_km: float) -> list[
             cur.last = p.when
         else:
             stops.append(Stop(first=p.when, last=p.when, lat=p.lat, lon=p.lon, alt=p.alt, place=p.place,
-                              masked=is_masked, _lat_sum=p.lat, _lon_sum=p.lon))
+                              masked=is_masked, _lat_sum=p.lat, _lon_sum=p.lon, _pts=[(p.lat, p.lon)]))
+    # publish a place a photo was actually taken, not the average of them: the average of photos around a
+    # bay or along a coast can land in the water. Use the photo nearest the average.
+    for st in stops:
+        if not st.masked and len(st._pts) > 1:
+            st.lat, st.lon = min(st._pts, key=lambda q: haversine_km(st.lat, st.lon, q[0], q[1]))
     return stops
 
 

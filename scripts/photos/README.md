@@ -11,7 +11,7 @@ with photo 1 as the start and photo 2 as the stop.
 |---|---|
 | Photos inside a mask (home and other sensitive areas) are moved to that mask's stand-in | `[[mask]]` in `config.local.toml` (git-ignored) |
 | Only photos at least 90 days old | `buffer_days` |
-| Coordinates rounded to 1 decimal (~11 km); a point that rounds into a mask becomes its stand-in | `coord_decimals` |
+| Coordinates rounded to 2 decimals (~1.1 km; 1 = ~11 km); a point that rounds into a mask becomes its stand-in | `coord_decimals` |
 | Times stored as whole days, or whole hours with `time_unit = "hour"`; times at a stand-in always stay whole days | `time_unit` |
 | Place labels read "City, ST" / "City, Country"; photos without a name get the nearest town (offline GeoNames data) | always |
 | Shared-album, hidden and deleted photos are skipped | always |
