@@ -97,6 +97,15 @@ def test_year_rejects_garbage(tmp_path):
         run(tmp_path, "--year", "last")
 
 
+def test_rebuild_all_rewrites_every_final_year(tmp_path):
+    run(tmp_path)
+    for name in ("2019.json", "2023.json"):
+        (tmp_path / name).write_text("{}\n")
+    run(tmp_path, "--rebuild", "all")
+    assert json.loads((tmp_path / "2019.json").read_text())["year"] == 2019
+    assert json.loads((tmp_path / "2023.json").read_text())["year"] == 2023
+
+
 def test_privacy_check_passes_and_catches_a_leak(tmp_path):
     run(tmp_path)
     ok = privacy_check(tmp_path)

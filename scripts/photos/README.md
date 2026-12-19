@@ -55,6 +55,7 @@ years, rewriting them even if final. Photos still need to be older than `buffer_
 uv run --extra mac photos_to_arcs.py                 # write public/data/journeys/
 uv run --extra mac photos_to_arcs.py --publish       # ...then branch, commit, push, open a PR to develop
 uv run --extra mac photos_to_arcs.py --rebuild 2024  # rewrite a final year on purpose
+uv run --extra mac photos_to_arcs.py --rebuild all   # rewrite every year, e.g. after changing coord_decimals
 uv run --extra mac photos_to_arcs.py --year current # touch only this year (or --year 2025; repeatable)
 uv run privacy_check.py --dir ../../public/data/journeys --config config.local.toml
 ```

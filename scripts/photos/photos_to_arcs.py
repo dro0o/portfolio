@@ -7,6 +7,7 @@ Only metadata is published (time, coarse location, place name, photo counts): ne
     uv run photos_to_arcs.py                      # read the Photos library (macOS), update non-final years
     uv run photos_to_arcs.py --input-json f.json  # read photos from a JSON file instead (tests, other sources)
     uv run photos_to_arcs.py --rebuild 2019       # deliberately rewrite a final year
+    uv run photos_to_arcs.py --rebuild all        # rewrite every year (after changing coord_decimals etc.)
     uv run photos_to_arcs.py --year current       # touch only this year (or --year 2025, repeatable)
     uv run photos_to_arcs.py --publish            # also commit to a branch and open a pull request
 
@@ -569,7 +570,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--list-cameras", action="store_true", help="print the camera models in the library and exit")
     ap.add_argument("--explain", metavar="PLACE", help="show why each photo whose place mentions PLACE is kept or dropped, then exit")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
-    ap.add_argument("--rebuild", type=int, action="append", default=[], metavar="YEAR", help="rewrite a final year")
+    ap.add_argument("--rebuild", action="append", default=[], metavar="YEAR",
+                    help="rewrite a final year; repeatable; 'all' rewrites every year (after changing a setting)")
     ap.add_argument("--year", action="append", default=[], metavar="YEAR",
                     help="only update this year ('current' = this year); repeatable; rewrites it even if final")
     ap.add_argument("--now", help="pretend it is this ISO date (testing)")
@@ -615,7 +617,8 @@ def main(argv: list[str] | None = None) -> int:
     stops = build_stops(photos, masked, cfg["merge_km"])
     assign_trips(stops)
     years = shape(stops, cfg)
-    changed = write_output(years, out_dir, cfg, now, set(args.rebuild), only)
+    rebuild = set(years) if "all" in [r.lower() for r in args.rebuild] else {parse_year(r, now) for r in args.rebuild}
+    changed = write_output(years, out_dir, cfg, now, rebuild, only)
 
     arcs = sum(len(y["arcs"]) for y in years.values())
     print(f"{total} photos with location, {len(photos)} older than {cfg['buffer_days']} days "
