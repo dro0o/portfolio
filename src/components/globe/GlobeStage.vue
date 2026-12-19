@@ -6,7 +6,7 @@ import { MapLibreOverlay } from '@deck.gl/maplibre'
 import { createMap, maplibregl, point, collection, reducedMotion, webglSupported, km } from '../../lib/map.js'
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
 import content, { loadFootprint } from '../../content/index.js'
-import { career, careerById, activeIn, colorOf, PROJECT_COLOR, PROJECT_LINE } from '../../lib/career.js'
+import { career, careerById, activeIn, colorOf, PROJECT_COLOR, PROJECT_LINE, SELECTED } from '../../lib/career.js'
 import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, monthOfDate, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
 import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
@@ -276,11 +276,11 @@ function renderArcs() {
       getTargetPosition: (d) => [d.lon2, d.lat2, 0],
       getSourceTimestamp: (d) => d.d1,
       getTargetTimestamp: (d) => d.d2,
-      getSourceColor: (d) => [...yearColor(d.year, ...yearSpan), 255],
-      getTargetColor: (d) => [...yearColor(d.year, ...yearSpan), 255],
+      getSourceColor: (d) => [...yearColor(d.year, ...yearSpan), 217], // a little see-through, so arcs don't drown out the rest
+      getTargetColor: (d) => [...yearColor(d.year, ...yearSpan), 217],
       getHeight: 0.22,
-      getWidth: 2,
-      widthMinPixels: 1.5,
+      getWidth: 1.6,
+      widthMinPixels: 1.2,
       greatCircle: true,
       timeRange: [start, now],
       tail,
@@ -312,7 +312,7 @@ function applyHighlight() {
   map.setPaintProperty('career-pin', 'circle-radius', ['case', cert, 3.5, 6])
   for (const l of ['career-pulse', 'region-pulse']) map.setFilter(l, ['==', ['get', 'id'], sel])
   if (sel) startPulse(); else stopPulse()
-  map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.28, 0.14])
+  map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.4, 0.26])
   map.setPaintProperty('region-line', 'line-opacity', ['case', ['==', ['get', 'id'], sel], 1, 0.55])
   map.setPaintProperty('region-line', 'line-width', ['case', ['==', ['get', 'id'], sel], 2.2, 1])
 }
@@ -439,22 +439,22 @@ function startTour() {
 function addLayers() {
   // footprint of the selected project (e.g. FIFA member associations), loaded on demand
   map.addSource('footprint', { type: 'geojson', data: collection([]) })
-  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.13 } })
+  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.22 } })
   map.addLayer({ id: 'footprint-line', type: 'line', source: 'footprint', paint: { 'line-color': PROJECT_LINE, 'line-width': 0.6, 'line-opacity': 0.45 } })
 
   map.addSource('regions', { type: 'geojson', data: collection(regionFeatures) })
-  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.14 } })
+  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.26 } })
   map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': PROJECT_LINE, 'line-width': 1, 'line-opacity': 0.55 } })
 
   map.addSource('region-pins', { type: 'geojson', data: smallRegionPins })
   map.addLayer({ id: 'region-pin', type: 'circle', source: 'region-pins', paint: {
     'circle-radius': ['case', ['get', 'global'], 5, 4], 'circle-color': PROJECT_COLOR,
-    'circle-stroke-color': '#bfe8ff', 'circle-stroke-width': ['case', ['get', 'global'], 2, 1],
+    'circle-stroke-color': PROJECT_LINE, 'circle-stroke-width': ['case', ['get', 'global'], 2, 1],
     'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0.95, 6, 0],
     'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6, 0] } })
 
   map.addLayer({ id: 'region-pulse', type: 'circle', source: 'region-pins', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': PROJECT_LINE, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': SELECTED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   map.addSource('stops', { type: 'geojson', data: collection([]) })
   map.addLayer({ id: 'stop-dot', type: 'circle', source: 'stops', paint: {
@@ -475,7 +475,7 @@ function addLayers() {
 
   // the selected pin pulses: an expanding ring that fades out, as in the wireframes
   map.addLayer({ id: 'career-pulse', type: 'circle', source: 'career', filter: ['==', ['get', 'id'], ''],
-    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
+    paint: { 'circle-radius-transition': { duration: 0 }, 'circle-stroke-opacity-transition': { duration: 0 }, 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': SELECTED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } })
 
   // hover labels; clicks select into the card
   popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'globe-tip' })

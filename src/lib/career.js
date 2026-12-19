@@ -14,10 +14,12 @@ export const initials = (s) =>
   s.replace(/[,:].*$/, '').split(/\s+/).filter((w) => !/^(of|the|and|for|at|&)$/i.test(w))
     .map((w) => w[0]).join('').slice(0, 4).toUpperCase()
 
-// layer colors: work green (the brand's end color), study amber, certs light purple; projects deep ocean blue
-export const KIND_COLOR = { edu: '#FFC857', job: '#27F19C', cert: '#B49CFF' }
-export const PROJECT_COLOR = '#1E63D6'
-export const PROJECT_LINE = '#6FA0F0'
+// Data colors are soft mid-tones so no layer drowns out another; the loud brand colors (site.yml theme) are
+// kept for what you can click and what is selected (SELECTED). Travel has its own ramp in journeys.js.
+export const KIND_COLOR = { edu: '#F29A7E', job: '#3FBF8F', cert: '#5CC8C8' } // study coral, work sea green, certs aqua
+export const PROJECT_COLOR = '#3E8EDE' // ocean blue, drawn see-through over the dark map
+export const PROJECT_LINE = '#8DC0F2'
+export const SELECTED = '#27F19C' // brand green: the ring around whatever is selected
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
 
 // a single date ("Mar 2024") becomes a one-month range
