@@ -276,8 +276,8 @@ function renderArcs() {
       getTargetPosition: (d) => [d.lon2, d.lat2, 0],
       getSourceTimestamp: (d) => d.d1,
       getTargetTimestamp: (d) => d.d2,
-      getSourceColor: (d) => [...yearColor(d.year, ...yearSpan), 217], // a little see-through, so arcs don't drown out the rest
-      getTargetColor: (d) => [...yearColor(d.year, ...yearSpan), 217],
+      getSourceColor: (d) => [...yearColor(d.year, ...yearSpan), 204], // a little see-through, so arcs don't drown out the rest
+      getTargetColor: (d) => [...yearColor(d.year, ...yearSpan), 204],
       getHeight: 0.22,
       getWidth: 1.6,
       widthMinPixels: 1.2,
@@ -312,7 +312,7 @@ function applyHighlight() {
   map.setPaintProperty('career-pin', 'circle-radius', ['case', cert, 3.5, 6])
   for (const l of ['career-pulse', 'region-pulse']) map.setFilter(l, ['==', ['get', 'id'], sel])
   if (sel) startPulse(); else stopPulse()
-  map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.45, 0.3])
+  map.setPaintProperty('region-fill', 'fill-opacity', ['case', ['==', ['get', 'id'], sel], 0.32, 0.18])
   map.setPaintProperty('region-line', 'line-opacity', ['case', ['==', ['get', 'id'], sel], 1, 0.55])
   map.setPaintProperty('region-line', 'line-width', ['case', ['==', ['get', 'id'], sel], 2.2, 1])
 }
@@ -439,12 +439,12 @@ function startTour() {
 function addLayers() {
   // footprint of the selected project (e.g. FIFA member associations), loaded on demand
   map.addSource('footprint', { type: 'geojson', data: collection([]) })
-  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.22 } })
+  map.addLayer({ id: 'footprint-fill', type: 'fill', source: 'footprint', paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.15 } })
   map.addLayer({ id: 'footprint-line', type: 'line', source: 'footprint', paint: { 'line-color': PROJECT_LINE, 'line-width': 0.6, 'line-opacity': 0.45 } })
 
   map.addSource('regions', { type: 'geojson', data: collection(regionFeatures) })
-  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.3 } })
-  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': PROJECT_LINE, 'line-width': 1, 'line-opacity': 0.55 } })
+  map.addLayer({ id: 'region-fill', type: 'fill', source: 'regions', layout: { 'fill-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'fill-color': PROJECT_COLOR, 'fill-opacity': 0.18 } })
+  map.addLayer({ id: 'region-line', type: 'line', source: 'regions', layout: { 'line-sort-key': ['-', 0, ['get', 'area']] }, paint: { 'line-color': PROJECT_LINE, 'line-width': 1, 'line-opacity': 0.7 } })
 
   map.addSource('region-pins', { type: 'geojson', data: smallRegionPins })
   map.addLayer({ id: 'region-pin', type: 'circle', source: 'region-pins', paint: {

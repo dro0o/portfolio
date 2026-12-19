@@ -47,10 +47,10 @@ export function loadYear(year, meta) {
   return yearFiles.get(year)
 }
 
-// dusky violet (oldest) to sand (newest), shared by arcs, stops and the histogram
+// a deep shade of the brand blue (oldest) to the logo's mint (newest), shared by arcs, stops and the histogram
 export function yearColor(y, y0, y1) {
   const t = y1 > y0 ? Math.min(1, Math.max(0, (y - y0) / (y1 - y0))) : 1
-  const a = [94, 91, 184], b = [232, 201, 160] // #5E5BB8 → #E8C9A0
+  const a = [11, 120, 184], b = [141, 248, 203] // #0B78B8 → #8DF8CB
   return a.map((v, i) => Math.round(v + (b[i] - v) * t))
 }
 export const rgb = (c) => `rgb(${c.join(',')})`

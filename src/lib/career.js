@@ -14,11 +14,12 @@ export const initials = (s) =>
   s.replace(/[,:].*$/, '').split(/\s+/).filter((w) => !/^(of|the|and|for|at|&)$/i.test(w))
     .map((w) => w[0]).join('').slice(0, 4).toUpperCase()
 
-// Data colors are soft mid-tones so no layer drowns out another; the loud brand colors (site.yml theme) are
-// kept for buttons and tabs. Travel has its own ramp in journeys.js. A selection pulses in its own color.
-export const KIND_COLOR = { edu: '#9CC4FF', job: '#3FBF8F', cert: '#5CC8C8' } // study sky blue, work sea green, certs aqua
-export const PROJECT_COLOR = '#3E8EDE' // ocean blue, drawn see-through over the dark map
-export const PROJECT_LINE = '#8DC0F2'
+// Colors come from the logo: its bright outline gradient (#02A1F9 → #27F19C, site.yml theme) is kept for buttons
+// and tabs; the data uses the logo's soft fill (sky, aqua, mint) and its pale highlight. A selection pulses in
+// its own color. Travel's ramp is in journeys.js.
+export const KIND_COLOR = { edu: '#C4F1F4', job: '#8DF8CB', cert: '#7DE4E1' } // study ice, work mint, certs aqua
+export const PROJECT_COLOR = '#67C8FE' // sky, drawn faint over the dark map
+export const PROJECT_LINE = '#67C8FE'
 export const colorOf = (kind) => KIND_COLOR[kind] ?? KIND_COLOR.job
 
 // a single date ("Mar 2024") becomes a one-month range

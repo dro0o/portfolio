@@ -7,7 +7,7 @@ import { KIND_COLOR, PROJECT_COLOR } from '../../lib/career.js'
 const chips = [
   { key: 'projects', label: 'Projects', swatch: PROJECT_COLOR, icon: 'mdi-shape-polygon-plus' },
   { key: 'career', label: 'Work & Study', swatch: KIND_COLOR.job, icon: 'mdi-briefcase-outline' },
-  { key: 'journeys', label: 'Travels', swatch: 'linear-gradient(90deg,#5E5BB8,#E8C9A0)', icon: 'mdi-airplane' },
+  { key: 'journeys', label: 'Travels', swatch: 'linear-gradient(90deg,#0B78B8,#8DF8CB)', icon: 'mdi-airplane' },
 ]
 const open = ref(false)
 </script>
