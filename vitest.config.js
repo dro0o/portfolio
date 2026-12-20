@@ -18,7 +18,7 @@ export default mergeConfig(viteConfig, defineConfig({
       exclude: ['src/legacy/**', 'src/main.js', 'src/plugins/**'],
       reporter: ['text-summary', 'text', 'html'],
       reportsDirectory: 'coverage',
-      thresholds: { lines: 54, functions: 58, branches: 45, statements: 50 }, // fail if coverage slips back
+      thresholds: { lines: 58, functions: 62, branches: 48, statements: 54 }, // fail if coverage slips back
     },
   },
 }))

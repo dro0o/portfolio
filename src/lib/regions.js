@@ -1,7 +1,7 @@
 // Project regions for the globe: a GeoJSON outline from content/regions, or a circle around location.
 import content from '../content/index.js'
 
-function circle([lon, lat], km, steps = 72) {
+export function circle([lon, lat], km, steps = 72) {
   const r = Math.PI / 180, d = km / 6371, la = lat * r, lo = lon * r, ring = []
   for (let i = 0; i <= steps; i++) {
     const b = (i / steps) * 2 * Math.PI

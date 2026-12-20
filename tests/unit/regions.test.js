@@ -31,3 +31,16 @@ describe('placeLabel', () => {
     expect(placeLabel(projectById['glacier-social'])).toBe('Glacier National Park')
   })
 })
+
+describe('circle regions (a project with radius_km instead of an outline)', () => {
+  it('rings the center at the given distance and closes', async () => {
+    const { circle } = await import('../../src/lib/regions.js')
+    const { km } = await import('../../src/lib/geo.js')
+    const g = circle([-121.3, 38.8], 50, 36)
+    const ring = g.coordinates[0]
+    expect(g.type).toBe('Polygon')
+    expect(ring).toHaveLength(37)
+    expect(ring[0][0]).toBeCloseTo(ring.at(-1)[0])
+    for (const p of ring) expect(km([-121.3, 38.8], p)).toBeCloseTo(50, 0)
+  })
+})

@@ -44,3 +44,12 @@ describe('content schema', () => {
     expect(errors.join('\n')).toMatch(/file not found in public\//)
   })
 })
+
+describe('footprints', () => {
+  it('load on demand, and an unknown one is null', async () => {
+    const { loadFootprint } = await import('../../src/content/index.js')
+    const fifa = await loadFootprint('fifa-members')
+    expect(fifa?.type).toMatch(/Feature/)
+    expect(await loadFootprint('atlantis')).toBeNull()
+  })
+})
