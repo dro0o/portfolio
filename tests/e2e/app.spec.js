@@ -118,3 +118,13 @@ test('the globe button resets the view to how the page opens', async ({ page }) 
   await page.getByRole('button', { name: 'Reset the view' }).click()
   await expect(page.locator('.range-label')).toHaveText('All years')
 })
+
+test('playing to the end returns to the opening view', async ({ page }) => {
+  await page.goto('/')
+  const box = await page.locator('.hist').boundingBox()
+  await page.mouse.click(box.x + box.width * 0.93, box.y + box.height / 2) // a year near the end
+  await expect(page.locator('.range-label')).toHaveText(/^\d{4}$/)
+  await page.getByRole('button', { name: 'Play through time' }).click()
+  await expect(page.locator('.range-label')).toHaveText('All years', { timeout: 15000 })
+  await expect(page.getByRole('button', { name: 'Play through time' })).toBeVisible()
+})

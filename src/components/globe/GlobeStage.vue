@@ -521,8 +521,8 @@ function addLayers() {
   map.on('mousemove', 'stop-dot', tip((p) => `<b>${esc(p.place)}</b><br>${p.year} · ${p.photos} photo${p.photos > 1 ? 's' : ''}`))
   for (const l of ['region-fill', 'region-pin', 'career-pin', 'stop-dot']) map.on('mouseleave', l, untip)
   map.on('click', (e) => {
-    const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'region-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
-    if (!f) return
+    const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'stop-dot', 'region-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
+    if (!f || f.layer.id === 'stop-dot') return // a travel stop on top: don't select the project underneath
     select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects') // the sheet keeps its height
   })
   // taking hold of the map stops the spin and any trip camera-follow

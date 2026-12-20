@@ -123,7 +123,7 @@ function play() {
   const yearsPerSec = reducedMotion() ? 2 : 1 / 2.8
   const tick = (t) => {
     head += (Math.max(0, t - last) / 1000) * yearsPerSec; last = t
-    if (head >= y1 + 1) { stop(); return }
+    if (head >= y1 + 1) { resetView(); return } // the end: back to the opening view rather than dwelling on the last year
     const from = Math.max(y0.value, head - PLAY_TRAIL_YEARS)
     rolling.value = [from, head]
     setRange([Math.max(y0.value, Math.floor(from - PLAY_FADE_DAYS / 365)), Math.floor(head + 0.4) + 1]) // the years to load, a little ahead for the camera
