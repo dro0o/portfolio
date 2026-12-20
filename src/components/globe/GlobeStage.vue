@@ -487,7 +487,10 @@ function addLayers() {
 
   // hover labels; clicks select into the card
   popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'globe-tip' })
-  const tip = (html) => (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(e.lngLat).setHTML(html(e.features[0].properties)).addTo(map) }
+  // a pin's or a stop's tooltip sits on the point itself, so it stays with it while the map zooms or flies;
+  // over an area (a project region) it follows the pointer
+  const anchor = (e) => { const g = e.features[0].geometry; return g.type === 'Point' ? g.coordinates : e.lngLat }
+  const tip = (html) => (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(anchor(e)).setHTML(html(e.features[0].properties)).addTo(map) }
   const untip = () => { map.getCanvas().style.cursor = ''; popup.remove() }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const regionTip = tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.label)}`)
@@ -515,7 +518,7 @@ function addLayers() {
       hidden += Math.max(0, rows.length - budget); budget -= rows.length
     }
     const html = parts.join('<hr class="tip-sep">') + (hidden ? `<div class="tip-more">+${hidden} more nearby · zoom in</div>` : '')
-    popup.setLngLat(e.lngLat).setHTML(html).addTo(map)
+    popup.setLngLat(anchor(e)).setHTML(html).addTo(map)
   })
 
   map.on('mousemove', 'stop-dot', tip((p) => `<b>${esc(p.place)}</b><br>${p.year} · ${p.photos} photo${p.photos > 1 ? 's' : ''}`))
