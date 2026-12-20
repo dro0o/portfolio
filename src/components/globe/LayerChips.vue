@@ -46,8 +46,8 @@ const open = ref(false)
   .chips:not(.docked) { display: none; }
   .chips.docked { display: block; }
   .docked .fold { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; padding: 0; }
-  .docked .list { display: none; position: absolute; top: 38px; right: 0; flex-direction: column; align-items: stretch; z-index: 8; }
-  .docked .chip { white-space: nowrap; min-width: 150px; }
+  .docked .list { display: none; position: absolute; top: 38px; right: 0; flex-direction: column; align-items: flex-end; z-index: 8; }
+  .docked .chip { white-space: nowrap; } /* as wide as its label, on one line */
   .docked.open .list { display: flex; }
 }
 </style>
