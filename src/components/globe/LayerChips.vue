@@ -1,7 +1,7 @@
 <script setup>
 // Layer filters: chips at the top right of the screen on wider screens; on phones (docked) one button at the
 // top right of the timeline that folds them out.
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ui } from '../../state/ui.js'
 import { KIND_COLOR, PROJECT_COLOR } from '../../lib/career.js'
 
@@ -12,10 +12,18 @@ const chips = [
 ]
 defineProps({ docked: { type: Boolean, default: false } })
 const open = ref(false)
+
+// the folded menu closes when you tap or click anywhere else, tab away from it, or press Escape
+const root = ref(null)
+const outside = (e) => { if (open.value && !root.value?.contains(e.target)) open.value = false }
+const escape = (e) => { if (e.key === 'Escape') open.value = false }
+const leave = (e) => { if (!root.value?.contains(e.relatedTarget)) open.value = false }
+onMounted(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape) })
+onBeforeUnmount(() => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape) })
 </script>
 
 <template>
-  <div class="chips" :class="{ open, docked }">
+  <div ref="root" class="chips" :class="{ open, docked }" @focusout="leave">
     <button class="fold" :aria-expanded="open" aria-label="Map layers" @click="open = !open">
       <v-icon icon="mdi-layers-outline" size="20" />
     </button>

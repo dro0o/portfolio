@@ -83,3 +83,15 @@ test('tabs, map picks and timeline picks leave the sheet at its height', async (
   await page.waitForTimeout(500)
   expect((await card.boundingBox()).height).toBeLessThan(short * 1.1)
 })
+
+test('the layers menu closes when you tap elsewhere', async ({ page }) => {
+  await page.goto('/')
+  const dock = page.locator('.dock')
+  await dock.getByRole('button', { name: 'Map layers' }).click()
+  const chip = dock.getByRole('button', { name: 'Travels' })
+  await expect(chip).toBeVisible()
+  await chip.click() // toggling a layer keeps the menu open
+  await expect(chip).toBeVisible()
+  await page.getByRole('tab', { name: /Projects/ }).click()
+  await expect(chip).toBeHidden()
+})
