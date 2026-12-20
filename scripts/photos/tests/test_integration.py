@@ -175,3 +175,8 @@ def test_privacy_check_rejects_an_hour_of_day_at_home(tmp_path):
 def test_explain_camera_none_lists_photos_without_a_camera(capsys):
     assert pta.main(["--input-json", str(FIXTURE), "--config", str(CONFIG), "--now", NOW, "--explain", "camera:none"]) == 0
     assert "with camera 'none'" in capsys.readouterr().out
+
+
+def test_explain_near_lists_photos_around_a_point(capsys):
+    assert pta.main(["--input-json", str(FIXTURE), "--config", str(CONFIG), "--now", NOW, "--explain", "near:39.74,-104.99,5"]) == 0
+    assert "within 5 km of that point" in capsys.readouterr().out

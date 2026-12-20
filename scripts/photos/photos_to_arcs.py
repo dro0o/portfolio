@@ -270,7 +270,12 @@ def source_filter(cfg: dict):
 def explain(photos: list[Photo], text: str, cfg: dict) -> None:
     """Print every photo whose place mentions `text`, with the metadata the filters use and the verdict."""
     cam, src = camera_filter(cfg), source_filter(cfg)
-    if text.casefold().startswith("camera:"):  # camera:none (no camera model), or camera:<part of a model>
+    if text.casefold().startswith("near:"):  # near:LAT,LON[,KM] (default 1 km): photos taken around a point
+        parts = [float(v) for v in text.split(":", 1)[1].split(",")]
+        lat, lon, r = parts[0], parts[1], (parts[2] if len(parts) > 2 else 1.0)
+        hits = [p for p in photos if haversine_km(lat, lon, p.lat, p.lon) <= r]
+        print(f"{len(hits)} photos within {r:g} km of that point")
+    elif text.casefold().startswith("camera:"):  # camera:none (no camera model), or camera:<part of a model>
         want = text.split(":", 1)[1].strip().casefold()
         none = want in ("", "none")
         hits = [p for p in photos if (not p.camera if none else want in p.camera.casefold())]
@@ -596,7 +601,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--start-year", type=int, help="ignore photos taken before this year (overrides 'start_year')")
     ap.add_argument("--list-cameras", action="store_true", help="print the camera models in the library and exit")
     ap.add_argument("--explain", metavar="PLACE", help="show why each photo whose place mentions PLACE is kept or dropped, then exit; "
-                         "'camera:none' lists photos with no camera model instead")
+                         "'camera:none' lists photos with no camera model, 'near:LAT,LON,KM' photos around a point")
     ap.add_argument("--out", type=Path, help="override out_dir from the config")
     ap.add_argument("--rebuild", action="append", default=[], metavar="YEAR",
                     help="rewrite a final year; repeatable; 'all' rewrites every year (after changing a setting)")
