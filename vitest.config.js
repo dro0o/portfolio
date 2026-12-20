@@ -10,5 +10,15 @@ export default mergeConfig(viteConfig, defineConfig({
     setupFiles: ['tests/setup.js'],
     css: false,
     server: { deps: { inline: ['vuetify'] } },
+    // npm run test:coverage: unit + integration, a summary in the terminal and an HTML report in coverage/.
+    // The globe component (GlobeStage, the arc layer, the star sky) needs WebGL, so the browser tests cover it.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,vue}'],
+      exclude: ['src/legacy/**', 'src/main.js', 'src/plugins/**'],
+      reporter: ['text-summary', 'text', 'html'],
+      reportsDirectory: 'coverage',
+      thresholds: { lines: 54, functions: 58, branches: 45, statements: 50 }, // fail if coverage slips back
+    },
   },
 }))

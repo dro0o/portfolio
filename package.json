@@ -19,7 +19,8 @@
     "test:integration": "vitest run tests/integration",
     "test:py": "cd scripts/photos && uv run --group dev --inexact pytest -q",
     "test:e2e": "playwright test",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.2",
@@ -27,6 +28,7 @@
     "@deck.gl/layers": "^9.4.2",
     "@deck.gl/maplibre": "^9.4.2",
     "@mdi/font": "^7.4.47",
+    "@vitest/coverage-v8": "^5.1.2",
     "maplibre-gl": "^5.24.1",
     "marked": "^18.4.0",
     "vue": "^3.5.47",

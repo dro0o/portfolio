@@ -125,6 +125,7 @@ npm test                      # every suite, then a summary
 npm test -- unit python       # only some suites
 npm test -- --skip e2e        # all but some
 npm run test:watch            # rerun unit and integration tests as you edit
+npm run test:coverage         # unit + integration with coverage: a summary here, a report in coverage/index.html
 ```
 
 | Suite | Command | What it covers |
@@ -133,6 +134,9 @@ npm run test:watch            # rerun unit and integration tests as you edit
 | Integration | `npm run test:integration` | `tests/integration`: card panels, the sheet's bar, timeline (labels, month snapping, keys, play, reset), layer chips, routes, mounted with Vuetify; content and region scripts |
 | Python | `npm run test:py` | `scripts/photos/tests`: masks, merging, trips, recurring places, filters, frozen years, `--year`, `--explain`, config validation and the privacy check, on a synthetic fixture |
 | End-to-end | `npm run test:e2e` | `tests/e2e`: a production build in Chromium, desktop and phone: tabs, deep links, selection, layers, play (to the end), the reset button, trips, the sheet, no WebGL errors |
+
+Coverage fails below set floors (`vitest.config.js`), so it can't quietly slip; CI keeps the HTML report as
+an artifact. The globe component needs WebGL, so it is covered by the browser tests instead.
 
 First time only: `npx playwright install chromium` (or set `PW_CHROMIUM` to an installed Chrome). The e2e run
 is offline: a plain basemap and the synthetic journeys in `tests/e2e/fixtures/journeys`.

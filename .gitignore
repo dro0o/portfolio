@@ -14,6 +14,7 @@ public/data/journeys-dev/
 .env*.local
 
 # tests
+coverage/
 .e2e-dist/
 test-results/
 playwright-report/
