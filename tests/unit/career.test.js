@@ -47,3 +47,12 @@ describe('initials', () => {
     expect(initials('University of Wisconsin at Madison')).toBe('UWM')
   })
 })
+
+describe('career ids', () => {
+  it('are URL-friendly: words joined by single dashes, at most 80 characters, ending in a word', () => {
+    for (const c of career) {
+      expect(c.id, c.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+      expect(c.id.length).toBeLessThanOrEqual(80)
+    }
+  })
+})

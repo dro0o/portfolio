@@ -3,6 +3,8 @@ import content from '../content/index.js'
 import { parseRange } from './dates.js'
 
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+// ids go in URLs (#edu-virginia-tech-…): at most 80 characters, cut at a whole word, never ending in a dash
+const shorten = (id) => (id.length <= 80 ? id : id.slice(0, 81).replace(/-[^-]*$/, '')).replace(/-+$/, '')
 const NOW = new Date()
 const nowYear = NOW.getFullYear() + (NOW.getMonth() + 1) / 12
 
@@ -30,7 +32,7 @@ function entry(kind, src, title, org, dates) {
   const r = parseRange(asRange(dates))
   const present = /present/i.test(dates ?? '')
   return {
-    id: `${kind}-${slug(org)}-${slug(title)}`.slice(0, 80),
+    id: shorten(`${kind}-${slug(org)}-${slug(title)}`),
     kind, present,
     title, org, short: src.short ?? org.replace(/,.*$/, ''), dates: dates ?? '',
     remote: !!src.remote, url: src.url, logo: src.logo, location: src.location,

@@ -611,6 +611,6 @@ defineExpose({ focusOn })
 .globe-tip .maplibregl-popup-content { font-size: 12.5px; line-height: 1.4; padding: 8px 11px; pointer-events: none; max-width: 280px; }
 .globe-tip .tip-sep { border: 0; border-top: 1px solid rgba(255,255,255,.15); margin: 5px 0; }
 .globe-tip .tip-place { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.55); margin-bottom: 2px; }
-.globe-tip .tip-place + div, .globe-tip div + div { margin-top: 3px; }
+.globe-tip .maplibregl-popup-content .tip-place + div, .globe-tip .maplibregl-popup-content div + div { margin-top: 3px; } /* inside the box only: the box itself follows the arrow */
 .globe-tip .tip-more { margin-top: 6px; font-size: 11px; color: rgba(255,255,255,.55); }
 </style>
