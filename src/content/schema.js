@@ -62,7 +62,7 @@ const about = z.object({
   trips: z
     .array(
       z.object({
-        id: z.string().regex(/^[a-z0-9-]+$/, 'ids use lowercase letters, digits and dashes'),
+        id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'ids are lowercase words joined by single dashes (they go in URLs)'),
         title: z.string(),
         start: isoDate,
         end: isoDate,
@@ -76,7 +76,7 @@ const tech = z.record(z.object({ name: z.string(), icon: media }))
 
 const projects = z.array(
   z.object({
-    id: z.string().regex(/^[a-z0-9-]+$/, 'ids use lowercase letters, digits and dashes'),
+    id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'ids are lowercase words joined by single dashes (they go in URLs)'),
     title: z.string(),
     summary: z.string(),
     media: z.object({ video: media.optional(), poster: media.optional() }).default({}),
