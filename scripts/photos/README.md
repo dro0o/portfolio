@@ -64,7 +64,8 @@ uv run privacy_check.py --dir ../../public/data/journeys --config config.local.t
 
 Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`,
 `--start-year YEAR`, `--library PATH`, `--list-cameras` (models and counts),
-`--explain PLACE` (every photo whose place mentions PLACE, with its camera, source and why it is kept or dropped).
+`--explain PLACE` (every photo whose place mentions PLACE, with its camera, source and why it is kept or dropped;
+`--explain camera:none` lists photos with no camera model, `--explain "near:LAT,LON,KM"` photos within KM of a point).
 
 Fix a place name Photos got wrong with a rename rule (the city, or the whole label, near a point):
 ```toml
