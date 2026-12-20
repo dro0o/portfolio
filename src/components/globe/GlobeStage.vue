@@ -524,6 +524,7 @@ function addLayers() {
     const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'stop-dot', 'region-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
     if (!f || f.layer.id === 'stop-dot') return // a travel stop on top: don't select the project underneath
     select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects') // the sheet keeps its height
+    if (!ui.selected) untip() // tapping the selected item again deselects it: its tooltip goes too
   })
   // taking hold of the map stops the spin and any trip camera-follow
   for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); play.follow = false; if (trip) trip.follow = false })
