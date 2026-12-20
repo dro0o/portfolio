@@ -23,3 +23,15 @@ test('selecting a project from the sheet keeps the timeline above the globe', as
   const dock = await page.locator('.dock').boundingBox()
   expect(dock.y).toBeLessThan(120)
 })
+
+test('tapping About with the sheet open keeps the map working', async ({ page }) => {
+  // the open sheet covers most of the screen; the camera math used to break (NaN zoom) there
+  const errors = []
+  page.on('console', (m) => { if (m.type() === 'error' && /TypeError|Cannot read/.test(m.text())) errors.push(m.text()) })
+  await page.goto('/')
+  await page.getByRole('tab', { name: /About/ }).click()
+  await page.waitForTimeout(500)
+  await page.getByRole('tab', { name: /About/ }).click()
+  await page.waitForTimeout(2500)
+  expect(errors).toEqual([])
+})

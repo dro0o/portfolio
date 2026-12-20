@@ -349,9 +349,16 @@ function freeArea() {
   const w = el.value?.clientWidth ?? window.innerWidth, h = el.value?.clientHeight ?? window.innerHeight
   const card = document.querySelector('.card')?.getBoundingClientRect()
   const dock = document.querySelector('.dock')?.getBoundingClientRect()
-  if (w < 760) // phones: timeline across the top, card as a bottom sheet
-    return { top: (dock?.bottom ?? 56) + 8, bottom: h - (card?.top ?? h * 0.62) + 8, left: 8, right: 8 }
-  return { top: 16, bottom: h - (dock?.top ?? h - 160) + 16, left: (card?.right ?? 436) + 16, right: 16 }
+  const a = w < 760 // phones: timeline across the top, card as a bottom sheet
+    ? { top: (dock?.bottom ?? 56) + 8, bottom: h - (card?.top ?? h * 0.62) + 8, left: 8, right: 8 }
+    : { top: 16, bottom: h - (dock?.top ?? h - 160) + 16, left: (card?.right ?? 436) + 16, right: 16 }
+  // an expanded phone sheet can cover nearly everything: always leave the map some room, or its camera
+  // math breaks (zero or negative space gives a NaN zoom)
+  const MIN = 120
+  if (h - a.top - a.bottom < MIN) a.bottom = Math.max(0, h - a.top - MIN)
+  if (h - a.top - a.bottom < MIN) a.top = Math.max(0, h - MIN)
+  if (w - a.left - a.right < MIN) a.left = Math.max(0, w - a.right - MIN)
+  return a
 }
 
 // focus padding: the free area plus some breathing room around the subject
@@ -363,7 +370,7 @@ function cardPadding() {
 // zoom at which the whole globe fills most of the free area (radius = 512 * 2^z / 2π px)
 function globeZoom() {
   const a = freeArea(), w = el.value?.clientWidth ?? 1200, h = el.value?.clientHeight ?? 800
-  const r = 0.44 * Math.min(w - a.left - a.right, h - a.top - a.bottom)
+  const r = Math.max(40, 0.44 * Math.min(w - a.left - a.right, h - a.top - a.bottom))
   return Math.log2((2 * Math.PI * r) / 512)
 }
 
