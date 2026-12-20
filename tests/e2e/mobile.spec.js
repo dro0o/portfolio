@@ -35,3 +35,14 @@ test('tapping About with the sheet open keeps the map working', async ({ page })
   await page.waitForTimeout(2500)
   expect(errors).toEqual([])
 })
+
+test('choosing a project with the sheet expanded keeps the map working', async ({ page }) => {
+  const errors = []
+  page.on('console', (m) => { if (m.type() === 'error' && /TypeError|Cannot read/.test(m.text())) errors.push(m.text()) })
+  await page.goto('/projects')
+  await page.getByRole('button', { name: 'Expand' }).click()
+  await page.locator('#p-glacier-social .row').click()
+  await expect(page).toHaveURL(/#glacier-social$/)
+  await page.waitForTimeout(2500)
+  expect(errors).toEqual([])
+})

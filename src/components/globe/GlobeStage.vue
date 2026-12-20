@@ -332,12 +332,13 @@ function focusOn(id) {
   const opts = { duration: reducedMotion() ? 0 : 1800, essential: true, pitch: 0, bearing: 0 }
   const pad = cardPadding()
   if (regionById[id]) {
-    // frame the region with some context around it (less for continents, which are already wide)
-    const cam = map.cameraForBounds(regionById[id].bbox, { padding: pad })
-    // cameraForBounds already shifts its center for the padding; flyTo applies the padding again,
-    // so center on the middle of the bounds and only take the zoom from it
+    // frame the region with some context around it (less for continents, which are already wide). The zoom
+    // is worked out here rather than with map.cameraForBounds, which throws when the padding leaves no room
+    // (a phone with the sheet open)
     const [[w, so], [e, n]] = regionById[id].bbox
-    if (cam) return map.flyTo({ ...opts, center: [(w + e) / 2, (so + n) / 2], zoom: Math.min(8, cam.zoom - (cam.zoom < 3 ? 0.2 : 0.7)), padding: pad })
+    const W = el.value?.clientWidth ?? 1200, H = el.value?.clientHeight ?? 800
+    const z = zoomForExtent({ west: w, east: e, south: so, north: n }, W - pad.left - pad.right, H - pad.top - pad.bottom, { maxZoom: 8.7 })
+    return map.flyTo({ ...opts, center: [(w + e) / 2, (so + n) / 2], zoom: Math.max(globeZoom(), Math.min(8, z - (z < 3 ? 0.2 : 0.7))), padding: pad })
   }
   const c = careerById[id]
   if (c?.location) map.flyTo({ ...opts, center: c.location.center, zoom: c.kind === 'edu' ? 6.2 : 8.5, padding: pad })

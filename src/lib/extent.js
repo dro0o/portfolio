@@ -24,6 +24,7 @@ export const extentCenter = (e) => [wrap((e.west + e.east) / 2), (e.south + e.no
  * close at the zooms where it matters). Never below minZoom (the whole globe) or above maxZoom.
  */
 export function zoomForExtent(e, width, height, { minZoom = 0, maxZoom = 8 } = {}) {
+  width = Math.max(1, width); height = Math.max(1, height) // never NaN, however little room is left
   const lonSpan = Math.max(e.east - e.west, 0.05)
   const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-85, Math.min(85, lat)) * Math.PI) / 360))
   const latSpan = Math.max(merc(e.north) - merc(e.south), 0.001) // in radians of Mercator y
