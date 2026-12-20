@@ -72,3 +72,14 @@ test('the layers button and the reset button sit in the timeline on phones', asy
   await expect(dock.getByRole('button', { name: 'Map layers' })).toBeVisible()
   await expect(dock.getByRole('button', { name: 'Reset the view' })).toBeVisible()
 })
+
+test('tabs, map picks and timeline picks leave the sheet at its height', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('.card')
+  const short = (await card.boundingBox()).height
+  await page.getByRole('tab', { name: /Projects/ }).click()
+  await page.getByRole('tab', { name: /Resume/ }).click()
+  await page.locator('.lane-bar').first().click()
+  await page.waitForTimeout(500)
+  expect((await card.boundingBox()).height).toBeLessThan(short * 1.1)
+})

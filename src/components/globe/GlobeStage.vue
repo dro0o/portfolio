@@ -523,8 +523,7 @@ function addLayers() {
   map.on('click', (e) => {
     const f = map.queryRenderedFeatures(e.point, { layers: ['career-pin', 'region-pin', 'region-fill'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0]
     if (!f) return
-    select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects')
-    ui.sheetOpen = true
+    select(f.properties.id, f.layer.id === 'career-pin' ? 'resume' : 'projects') // the sheet keeps its height
   })
   // taking hold of the map stops the spin and any trip camera-follow
   for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); play.follow = false; if (trip) trip.follow = false })
