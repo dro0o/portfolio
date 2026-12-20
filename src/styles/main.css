@@ -32,6 +32,12 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; }
 
 /* MapLibre popups in the dark theme */
 .maplibregl-popup-content { background: rgba(20, 20, 20, 0.92); color: #eee; border-radius: 10px; padding: 12px 14px; box-shadow: var(--card-glow); }
-.maplibregl-popup-tip { border-top-color: rgba(20, 20, 20, 0.92) !important; border-bottom-color: rgba(20, 20, 20, 0.92) !important; }
+/* the little arrow takes the popup's color on whichever side it points from */
+.maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: rgba(20, 20, 20, 0.92); }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: rgba(20, 20, 20, 0.92); }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: rgba(20, 20, 20, 0.92); }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: rgba(20, 20, 20, 0.92); }
 .maplibregl-popup-close-button { color: #ccc; font-size: 18px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
