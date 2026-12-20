@@ -141,3 +141,20 @@ describe('Timeline dock months', () => {
     expect(ui.range[0]).toBeCloseTo(2016 + 1 / 12)
   })
 })
+
+describe('Timeline dock reset button', () => {
+  beforeEach(resetUi)
+
+  it('puts the page back the way it opens and starts the globe turning', async () => {
+    const w = mountWithApp(TimelineDock)
+    await flushPromises()
+    ui.range = [2012, 2013]; ui.selected = 'leidos'; ui.trip = 'zambia-2012'; ui.layers.career = false
+    const before = ui.tour
+    await w.find('button[aria-label="Reset the view"]').trigger('click')
+    expect(ui.range).toBeNull()
+    expect(ui.selected).toBeNull()
+    expect(ui.trip).toBeNull()
+    expect(ui.layers.career).toBe(true)
+    expect(ui.tour).toBe(before + 1)
+  })
+})

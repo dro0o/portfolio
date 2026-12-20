@@ -6,7 +6,7 @@ test('home shows the card, the globe, the timeline and the layer chips', async (
   await expect(page.getByRole('heading', { name: 'Andrew Pittman' })).toBeVisible()
   await expect(page.locator('.maplibregl-canvas')).toBeVisible()
   await expect(page.locator('.lane-name')).toHaveText(['Study', 'Work', 'Certs'])
-  await expect(page.locator('.chip')).toHaveCount(3)
+  await expect(page.locator('.chips:not(.docked) .chip')).toHaveCount(3) // the docked copy is for phones
 })
 
 test('tabs change the URL and the panel', async ({ page }) => {
@@ -108,4 +108,13 @@ test('a featured trip plays on the globe and Show all ends it', async ({ page })
   await expect(page.locator('.trip-summary')).toContainText('Haleakal')
   await page.getByRole('button', { name: 'Show all' }).click()
   await expect(trip).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('the globe button resets the view to how the page opens', async ({ page }) => {
+  await page.goto('/')
+  const box = await page.locator('.hist').boundingBox()
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2)
+  await expect(page.locator('.range-label')).toHaveText(/^\d{4}$/)
+  await page.getByRole('button', { name: 'Reset the view' }).click()
+  await expect(page.locator('.range-label')).toHaveText('All years')
 })

@@ -46,3 +46,29 @@ test('choosing a project with the sheet expanded keeps the map working', async (
   await page.waitForTimeout(2500)
   expect(errors).toEqual([])
 })
+
+test('swiping the bar opens and closes the sheet', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('.card'), grip = page.locator('.grip')
+  const short = (await card.boundingBox()).height
+  const g = await grip.boundingBox()
+  const swipe = async (dy) => {
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + dy, { steps: 8 })
+    await page.mouse.up()
+  }
+  await swipe(-150)
+  await expect.poll(async () => (await card.boundingBox()).height).toBeGreaterThan(short * 1.5)
+  const tall = await grip.boundingBox()
+  g.y = tall.y
+  await swipe(150)
+  await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(short * 1.2)
+})
+
+test('the layers button and the reset button sit in the timeline on phones', async ({ page }) => {
+  await page.goto('/')
+  const dock = page.locator('.dock')
+  await expect(dock.getByRole('button', { name: 'Map layers' })).toBeVisible()
+  await expect(dock.getByRole('button', { name: 'Reset the view' })).toBeVisible()
+})

@@ -2,7 +2,7 @@
 // The floating card: About, Projects and Resume. On phones it becomes a bottom sheet.
 import { ref, watch } from 'vue'
 import content from '../../content/index.js'
-import { ui, startTour } from '../../state/ui.js'
+import { ui } from '../../state/ui.js'
 import AboutPanel from './AboutPanel.vue'
 import ProjectsPanel from './ProjectsPanel.vue'
 import ResumePanel from './ResumePanel.vue'
@@ -15,13 +15,30 @@ const tabs = [
 ]
 const scroller = ref(null)
 watch(() => ui.tab, () => { if (scroller.value) scroller.value.scrollTop = 0 })
-// About also sends the globe on its tour: zoomed out, tilted and slowly turning
-function pick(key) { ui.tab = key; ui.sheetOpen = true; if (key === 'about') startTour() }
+function pick(key) { ui.tab = key; ui.sheetOpen = true }
+
+// Phones: the bar at the top of the sheet. Swipe it up to open the sheet, down to close it (it follows your
+// finger, then snaps); a tap, or Enter on the keyboard, toggles.
+const dragY = ref(0)
+let grab = null
+function gripDown(e) { grab = { y: e.clientY }; dragY.value = 0; e.currentTarget.setPointerCapture?.(e.pointerId) }
+function gripMove(e) { if (grab) dragY.value = e.clientY - grab.y }
+function gripUp() {
+  if (!grab) return
+  const dy = dragY.value
+  grab = null; dragY.value = 0
+  if (Math.abs(dy) < 8) ui.sheetOpen = !ui.sheetOpen
+  else if (dy < -40) ui.sheetOpen = true
+  else if (dy > 40) ui.sheetOpen = false
+}
+function gripKey(e) { if (e.detail === 0) ui.sheetOpen = !ui.sheetOpen } // keyboard 'click' only; pointers use gripUp
 </script>
 
 <template>
-  <aside class="card" :class="{ open: ui.sheetOpen }" aria-label="About, projects and resume">
-    <button class="grip" :aria-label="ui.sheetOpen ? 'Collapse' : 'Expand'" @click="ui.sheetOpen = !ui.sheetOpen"><span /></button>
+  <aside class="card" :class="{ open: ui.sheetOpen, dragging: dragY !== 0 }" aria-label="About, projects and resume"
+    :style="dragY ? { height: `calc(${ui.sheetOpen ? 82 : 38}vh - ${dragY}px)` } : null">
+    <button class="grip" :aria-label="ui.sheetOpen ? 'Collapse' : 'Expand'" :aria-expanded="ui.sheetOpen"
+      @pointerdown="gripDown" @pointermove="gripMove" @pointerup="gripUp" @pointercancel="gripUp" @click="gripKey"><span /></button>
     <header class="top">
       <img v-if="site.logo" :src="site.logo" alt="" class="logo" />
       <nav class="tabs" role="tablist">
@@ -61,7 +78,8 @@ function pick(key) { ui.tab = key; ui.sheetOpen = true; if (key === 'about') sta
 @media (max-width: 760px) {
   .card { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 38vh; border-radius: 16px 16px 0 0; transition: height .3s ease; }
   .card.open { height: 82vh; }
-  .grip { display: block; padding: 8px 0 0; }
+  .card.dragging { transition: none; max-height: 92vh; min-height: 20vh; }
+  .grip { display: block; width: 100%; padding: 10px 0 6px; touch-action: none; cursor: grab; }
   .grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); margin: 0 auto; }
   .top { padding-top: 6px; }
   .logo { height: 24px; }

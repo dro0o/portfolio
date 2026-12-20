@@ -17,17 +17,20 @@ describe('Info card', () => {
     expect(w.text()).toContain('Certifications')
   })
 
-  it('About resets to how the page opens and starts the globe tour', async () => {
+  it('the grip toggles the sheet on a tap, and a swipe opens or closes it', async () => {
     const w = mountWithApp(InfoCard)
-    ui.tab = 'resume'; ui.selected = 'leidos'; ui.trip = 'zambia-2012'; ui.range = [2012, 2012]; ui.layers.career = false
-    const before = ui.tour
-    await w.findAll('.tab').find((t) => t.text().includes('About')).trigger('click')
-    expect(ui.tab).toBe('about')
-    expect(ui.tour).toBe(before + 1)
-    expect(ui.selected).toBe(null)
-    expect(ui.trip).toBe(null)
-    expect(ui.range).toBe(null)
-    expect(ui.layers.career).toBe(true)
+    const grip = w.find('.grip')
+    await grip.trigger('pointerdown', { clientY: 500, pointerId: 1 })
+    await grip.trigger('pointerup', { clientY: 500, pointerId: 1 })
+    expect(ui.sheetOpen).toBe(true) // tap
+    await grip.trigger('pointerdown', { clientY: 300, pointerId: 1 })
+    await grip.trigger('pointermove', { clientY: 420, pointerId: 1 })
+    await grip.trigger('pointerup', { clientY: 420, pointerId: 1 })
+    expect(ui.sheetOpen).toBe(false) // swipe down
+    await grip.trigger('pointerdown', { clientY: 600, pointerId: 1 })
+    await grip.trigger('pointermove', { clientY: 480, pointerId: 1 })
+    await grip.trigger('pointerup', { clientY: 480, pointerId: 1 })
+    expect(ui.sheetOpen).toBe(true) // swipe up
   })
 
   it('credits the basemap at its foot', () => {

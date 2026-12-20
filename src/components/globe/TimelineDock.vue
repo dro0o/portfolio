@@ -2,7 +2,8 @@
 // Timeline: a histogram of photos (by year, or by month inside short windows), swimlanes for
 // study and work, a drag-to-select window, and play, which slides that window through time.
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { ui, select, setRange } from '../../state/ui.js'
+import { ui, select, setRange, startTour } from '../../state/ui.js'
+import LayerChips from './LayerChips.vue'
 import { career, careerById, colorOf } from '../../lib/career.js'
 import { loadIndex, yearColor, rgb, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import { reducedMotion } from '../../lib/map.js'
@@ -132,6 +133,9 @@ function play() {
   raf = requestAnimationFrame(tick)
 }
 // pausing or finishing leaves the window on what was showing, snapped out to whole months
+// the globe button: back to how the page opens (all years, every layer, nothing selected), zoomed out and turning
+function resetView() { stop(); startTour() }
+
 function stop() {
   cancelAnimationFrame(raf)
   if (rolling.value && ui.playing) {
@@ -169,6 +173,12 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
       <span class="range-label">{{ label }}</span>
       <button v-if="ui.range" class="clear" @click="stop(); ui.trip = null; setRange(null)">Show all</button>
       <span class="hint">Drag across months to focus, or tap a year</span>
+      <div class="actions">
+        <LayerChips docked />
+        <button class="play home" aria-label="Reset the view" title="Reset the view" @click="resetView">
+          <v-icon icon="mdi-earth" size="18" />
+        </button>
+      </div>
     </div>
 
     <div ref="track" class="track" tabindex="0" role="slider" aria-label="Timeline window"
@@ -204,6 +214,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
 .range-label { font-weight: 600; min-width: 80px; }
 .clear { font-size: 12px; color: #8fd4ff; }
 .hint { margin-left: auto; font-size: 11.5px; color: rgba(255,255,255,.45); }
+.actions { display: flex; align-items: center; gap: 8px; }
 .track { position: relative; touch-action: none; cursor: crosshair; user-select: none; padding-bottom: 16px; outline: none; }
 .track:focus-visible { box-shadow: 0 0 0 2px #5cc7ff; border-radius: 6px; }
 .hist { position: relative; height: 34px; }
@@ -222,8 +233,9 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
 .axis span { position: absolute; transform: translateX(-50%); }
 @media (min-width: 761px) { .track { margin-left: 40px; } }
 @media (max-width: 760px) {
-  .dock { left: 8px; right: 8px; top: 56px; bottom: auto; padding: 8px 10px 4px; }
+  .dock { left: 8px; right: 8px; top: 12px; bottom: auto; padding: 8px 10px 4px; }
   .hint { display: none; }
+  .actions { margin-left: auto; }
   .hist { height: 24px; }
   .lane-name { display: none; }
   .lane-row { height: 12px; }

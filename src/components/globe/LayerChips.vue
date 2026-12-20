@@ -1,5 +1,6 @@
 <script setup>
-// Top-right layer filters. On phones they fold behind one button.
+// Layer filters: chips at the top right of the screen on wider screens; on phones (docked) one button at the
+// top right of the timeline that folds them out.
 import { ref } from 'vue'
 import { ui } from '../../state/ui.js'
 import { KIND_COLOR, PROJECT_COLOR } from '../../lib/career.js'
@@ -9,11 +10,12 @@ const chips = [
   { key: 'career', label: 'Work & Study', swatch: KIND_COLOR.job, icon: 'mdi-briefcase-outline' },
   { key: 'journeys', label: 'Travels', swatch: 'linear-gradient(90deg,#0B78B8,#8DF8CB)', icon: 'mdi-airplane' },
 ]
+defineProps({ docked: { type: Boolean, default: false } })
 const open = ref(false)
 </script>
 
 <template>
-  <div class="chips" :class="{ open }">
+  <div class="chips" :class="{ open, docked }">
     <button class="fold" :aria-expanded="open" aria-label="Map layers" @click="open = !open">
       <v-icon icon="mdi-layers-outline" size="20" />
     </button>
@@ -38,10 +40,13 @@ const open = ref(false)
 .chip.off .swatch { filter: grayscale(1); }
 .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .fold { display: none; padding: 0; width: 34px; justify-content: center; }
+/* docked: lives in the timeline's header, only on phones */
+.chips.docked { position: relative; top: auto; right: auto; display: none; }
 @media (max-width: 760px) {
-  .chips { top: 12px; right: 12px; flex-direction: row-reverse; }
-  .fold { display: inline-flex; }
-  .list { display: none; flex-direction: column; align-items: flex-end; }
-  .chips.open .list { display: flex; }
+  .chips:not(.docked) { display: none; }
+  .chips.docked { display: block; }
+  .docked .fold { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; padding: 0; }
+  .docked .list { display: none; position: absolute; top: 38px; right: 0; flex-direction: column; align-items: flex-end; z-index: 8; }
+  .docked.open .list { display: flex; }
 }
 </style>
