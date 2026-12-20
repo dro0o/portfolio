@@ -490,7 +490,21 @@ function addLayers() {
   // a pin's or a stop's tooltip sits on the point itself, so it stays with it while the map zooms or flies;
   // over an area (a project region) it follows the pointer
   const anchor = (e) => { const g = e.features[0].geometry; return g.type === 'Point' ? g.coordinates : e.lngLat }
-  const tip = (html) => (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(anchor(e)).setHTML(html(e.features[0].properties)).addTo(map) }
+  const tip = (html) => (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(anchor(e)).setHTML(html(e.features[0].properties)).addTo(map); placeTip() }
+  // MapLibre keeps a tooltip inside the window but knows nothing of the timeline: if the tooltip would sit on
+  // it, flip it to the other side of the point (above it on a desktop, below it on a phone). Re-checked as
+  // the map moves, so a tooltip riding along with a fly-in stays clear too.
+  function placeTip() {
+    if (!popup?.isOpen()) return
+    popup.options.anchor = undefined
+    popup.setLngLat(popup.getLngLat())
+    const dock = document.querySelector('.dock')?.getBoundingClientRect(), r = popup.getElement()?.getBoundingClientRect()
+    if (!dock || !r || r.right < dock.left || r.left > dock.right || r.bottom < dock.top || r.top > dock.bottom) return
+    const y = map.project(popup.getLngLat()).y + map.getContainer().getBoundingClientRect().top
+    popup.options.anchor = dock.top > y ? 'bottom' : 'top'
+    popup.setLngLat(popup.getLngLat())
+  }
+  map.on('move', placeTip)
   const untip = () => { map.getCanvas().style.cursor = ''; popup.remove() }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const regionTip = tip((p) => `<b>${esc(p.title)}</b><br>${esc(p.label)}`)
@@ -519,6 +533,7 @@ function addLayers() {
     }
     const html = parts.join('<hr class="tip-sep">') + (hidden ? `<div class="tip-more">+${hidden} more nearby · zoom in</div>` : '')
     popup.setLngLat(anchor(e)).setHTML(html).addTo(map)
+    placeTip()
   })
 
   map.on('mousemove', 'stop-dot', tip((p) => `<b>${esc(p.place)}</b><br>${p.year} · ${p.photos} photo${p.photos > 1 ? 's' : ''}`))
