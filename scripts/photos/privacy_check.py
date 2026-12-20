@@ -42,12 +42,12 @@ def points(body: dict):
         yield "arc end", a["lat2"], a["lon2"], a.get("place2", "")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", type=Path, default=REPO / "public/data/journeys")
     ap.add_argument("--config", type=Path)
     ap.add_argument("--base", help="git ref to compare final years against (e.g. origin/develop)")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     errors: list[str] = []
     text = args.config.read_text() if args.config else os.environ.get("PHOTO_PRIVACY_TOML")

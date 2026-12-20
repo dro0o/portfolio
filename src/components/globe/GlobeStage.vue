@@ -3,13 +3,14 @@
 // deck.gl (interleaved MapLibreOverlay) draws the animated photo-journey arcs.
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { MapLibreOverlay } from '@deck.gl/maplibre'
-import { createMap, maplibregl, point, collection, reducedMotion, webglSupported, km } from '../../lib/map.js'
+import { createMap, maplibregl, point, collection, reducedMotion, webglSupported } from '../../lib/map.js'
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
 import content, { loadFootprint } from '../../content/index.js'
 import { career, careerById, activeIn, colorOf, PROJECT_COLOR, PROJECT_LINE } from '../../lib/career.js'
 import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, monthOfDate, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
 import { lonLatExtent, extentCenter, zoomForExtent } from '../../lib/extent.js'
+import { tripPace, destinationOf, overviewPoints, pitchFor, cameraPath, pathAt, playbackFocus, glide } from '../../lib/camera.js'
 import { ui, select, setRange } from '../../state/ui.js'
 
 const props = defineProps({ playhead: { type: Number, default: null } }) // decimal year while playing
@@ -92,7 +93,7 @@ async function startTrip() {
   // the whole trip (for a far-away trip, the area travelled in that country).
   const ms = 10000, lead = trip.animate ? 1200 : 0, t0 = performance.now() + lead
   trip.pace = tripPace(startD, endD, stops, arcs)
-  trip.path = trip.follow ? cameraPath(near) : null
+  trip.path = trip.follow ? cameraPath(trip, near, (ext) => cameraFor(ext, 0.4, 6)) : null
   if (trip.path) map.easeTo({ ...pathAt(trip.path, 0), duration: lead })
   else if (trip.overview) map.jumpTo(trip.overview)
   const step = (now) => {
@@ -109,52 +110,13 @@ async function startTrip() {
   trip.raf = requestAnimationFrame(step)
 }
 
-// Map animation progress (0..1) to trip time: half by calendar days, half by events (stops, departures,
-// arrivals), each event getting an equal share. Returns k -> days since 2000.
-function tripPace(startD, endD, stops, arcs) {
-  const times = [...new Set([startD, endD, ...stops.map((s) => s.d), ...arcs.flatMap((a) => [a.d1, a.d2])])]
-    .filter((t) => t >= startD && t <= endD).sort((a, b) => a - b)
-  if (times.length < 2) return (k) => startD + (endD - startD) * k
-  const span = endD - startD, n = times.length - 1
-  const cum = [0]
-  for (let i = 1; i < times.length; i++) cum.push(cum[i - 1] + 0.5 / n + (0.5 * (times[i] - times[i - 1])) / span)
-  return (k) => {
-    const x = k * cum.at(-1)
-    let i = 1
-    while (i < cum.length - 1 && cum[i] < x) i++
-    const f = (x - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)
-    return times[i - 1] + (times[i] - times[i - 1]) * Math.min(1, Math.max(0, f))
-  }
-}
-
-// A far-away trip (spanning more than 90° of longitude or 60° of latitude) is about where it went: the
-// stops within 2,500 km of the one with the most photos, which leaves out home and the flights there.
-// Returns a test for "at the destination", or null for a regional trip (CA to PA to AZ).
-function destinationOf(stops, arcs) {
-  const route = [...stops.map((s) => [s.lon, s.lat]), ...arcs.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]])]
-  if (!route.length || !stops.length) return null
-  const ext = lonLatExtent(route)
-  if (ext.east - ext.west <= 90 && ext.north - ext.south <= 60) return null
-  const hub = stops.reduce((m, s) => (s.photos > m.photos ? s : m))
-  return ([lon, lat]) => km([hub.lon, hub.lat], [lon, lat]) <= 2500
-}
-
 // The whole trip in view: the route when it is regional; for a far-away trip, the destination, with the
 // flights in and out arcing in from off screen.
 function tripOverview(stops, arcs, near) {
-  const route = [...stops.map((s) => [s.lon, s.lat]), ...arcs.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]])]
-  const pts = near ? stops.map((s) => [s.lon, s.lat]).filter(near) : route
+  const pts = overviewPoints(stops, arcs, near)
   if (!pts.length) return null
   const ext = lonLatExtent(pts)
   return { ...cameraFor(ext, 0.3), pitch: pitchFor(ext) }
-}
-
-// Tilt the trip camera for a better view of the arcs: halfway (30°) when the view spans long flights,
-// fully (60°) for local travel, easing between the two from about 1,500 km down to 150 km across.
-function pitchFor(ext) {
-  const across = km([ext.west, ext.south], [ext.east, ext.north])
-  const f = Math.min(1, Math.max(0, Math.log(1500 / Math.max(1, across)) / Math.log(10)))
-  return 30 + 30 * f
 }
 
 function cameraFor(ext, margin = 0, maxZoom = 7.5) {
@@ -163,93 +125,28 @@ function cameraFor(ext, margin = 0, maxZoom = 7.5) {
   return { center: extentCenter(ext), zoom: Math.max(globeZoom(), z), padding: pad }
 }
 
-// The camera's route through a trip, sampled over the animation: at each moment, the arcs in flight and
-// the stops near the playhead (about 8% of the trip, at least a day), never closer than regional. On a
-// far-away trip only points at the destination count, so the globe never pulls back for the flights.
-// Moments with nothing to look at hold the last view (before the first, the first), and the whole path
-// is smoothed over about a second so the camera glides between legs instead of lurching.
-function cameraPath(near) {
-  const { startD, endD, arcs, stops, pace } = trip
-  const w = Math.max(1, (endD - startD) * 0.08), N = 200
-  const views = []
-  for (let i = 0; i <= N; i++) {
-    const head = pace(i / N), pts = []
-    for (const a of arcs) if (a.d1 <= head + w && a.d2 >= head - w) pts.push([a.lon1, a.lat1], [a.lon2, a.lat2])
-    for (const s of stops) if (Math.abs(s.d - head) <= w) pts.push([s.lon, s.lat])
-    const here = near ? pts.filter(near) : pts
-    const ext = here.length ? lonLatExtent(here) : null
-    views.push(ext ? { ...cameraFor(ext, 0.4, 6), pitch: pitchFor(ext) } : null)
-  }
-  const first = views.find(Boolean)
-  if (!first) return null
-  let held = first
-  const cams = views.map((v) => (held = v ?? held))
-  const lon = [cams[0].center[0]] // unwrapped, so smoothing never goes the long way round
-  for (let i = 1; i <= N; i++) lon.push(lon[i - 1] + ((((cams[i].center[0] - lon[i - 1]) % 360) + 540) % 360) - 180)
-  const sigma = N / 10 // about one second of the ten
-  return { lon: smooth(lon, sigma), lat: smooth(cams.map((c) => c.center[1]), sigma),
-    zoom: smooth(cams.map((c) => c.zoom), sigma), pitch: smooth(cams.map((c) => c.pitch), sigma), padding: first.padding }
-}
-
-function smooth(v, sigma) {
-  const r = Math.ceil(sigma * 3)
-  return v.map((_, i) => {
-    let sum = 0, weight = 0
-    for (let j = -r; j <= r; j++) {
-      const x = Math.exp(-(j * j) / (2 * sigma * sigma))
-      sum += v[Math.min(v.length - 1, Math.max(0, i + j))] * x
-      weight += x
-    }
-    return sum / weight
-  })
-}
-
-function pathAt(path, k) {
-  const x = k * (path.lon.length - 1), i = Math.min(path.lon.length - 2, Math.floor(x)), f = x - i
-  const at = (v) => v[i] + (v[i + 1] - v[i]) * f
-  return { center: [((at(path.lon) + 540) % 360) - 180, at(path.lat)], zoom: at(path.zoom), pitch: at(path.pitch), bearing: 0,
-    padding: path.padding }
-}
-
-
-// Playback camera: glide toward the last six months of travel, pulling out for long flights (for a far-away trip, where it went, as
-// with featured trips), tilted the same way, so the view drifts with the window instead of jumping.
+// Playback camera: glide toward recent travel (for a far-away trip, where it went), pulling out ahead of
+// long flights and dropping straight onto the new place after landing; see playbackFocus in lib/camera.js.
 const play = { follow: false, last: 0, fastUntil: 0 }
-// flights at least this long get their own wide shot during playback; playback runs about 130 days a
-// second, so 'ahead' is about a second of warning and 'behind' about a third of a second to watch it land
-const LONG_ARC_KM = 3000, LONG_AHEAD_DAYS = 130, LONG_BEHIND_DAYS = 40
 function followPlayback() {
   if (!map || !ui.playing || !play.follow || props.playhead == null || trip) return
   const now = performance.now(), dt = Math.min(100, now - play.last); play.last = now
-  const head = yearToDays(props.playhead), from = head - 182
-  // a long flight draws in a blink at this speed, so pull out ahead of it: from about a second before it
-  // leaves until half a second after it lands, frame both ends (and anything else long in that span)
-  const long = journeyData.arcs.filter((a) => (a.km ?? km([a.lon1, a.lat1], [a.lon2, a.lat2])) >= LONG_ARC_KM
-    && a.d1 <= head + LONG_AHEAD_DAYS && a.d2 >= head - LONG_BEHIND_DAYS)
+  const focus = playbackFocus(yearToDays(props.playhead), journeyData.arcs, journeyData.stops)
+  if (!focus) return // nothing recent: hold the view
   let target, tau = now < play.fastUntil ? 450 : 1400 // normally about a second and a half to close the gap
-  if (long.length) {
-    const ext = lonLatExtent(long.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]]))
+  if (focus.long) {
+    const ext = lonLatExtent(focus.long.flatMap((a) => [[a.lon1, a.lat1], [a.lon2, a.lat2]]))
     target = { ...cameraFor(ext, 0.25), pitch: pitchFor(ext) }
     tau = 700 // get there in time
     play.fastUntil = now + 1500 // and come back in quickly afterwards, for the short hops after landing
   } else {
-    // after a long flight, only what happened since landing (and just ahead) counts, so the camera
-    // drops straight onto the new place instead of drifting back toward the old one
-    const landed = Math.max(-Infinity, ...journeyData.arcs.filter((a) => a.d2 <= head
-      && (a.km ?? km([a.lon1, a.lat1], [a.lon2, a.lat2])) >= LONG_ARC_KM).map((a) => a.d2))
-    const since = Math.max(from, landed), until = head + 20
-    const stops = journeyData.stops.filter((s) => s.d >= since && s.d <= until)
-    if (!stops.length) return // nothing recent: hold the view
-    const arcs = journeyData.arcs.filter((a) => a.d2 >= since && a.d1 <= until)
-    target = tripOverview(stops, arcs, destinationOf(stops, arcs))
+    target = tripOverview(focus.stops, focus.arcs, destinationOf(focus.stops, focus.arcs))
     if (!target) return
     target.zoom = Math.min(target.zoom, 6)
   }
-  const c = map.getCenter(), z = map.getZoom(), p = map.getPitch()
-  const k = 1 - Math.exp(-dt / tau)
-  const dLon = ((((target.center[0] - c.lng) % 360) + 540) % 360) - 180
-  map.jumpTo({ center: [c.lng + dLon * k, c.lat + (target.center[1] - c.lat) * k], zoom: z + (target.zoom - z) * k,
-    pitch: p + (target.pitch - p) * k, bearing: 0, padding: target.padding })
+  const c = map.getCenter()
+  const next = glide({ center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch() }, target, dt, tau)
+  map.jumpTo({ ...next, bearing: 0, padding: target.padding })
 }
 
 let playStops = null // what the stops layer holds during playback, so it only changes when it must
