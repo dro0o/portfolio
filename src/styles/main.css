@@ -39,5 +39,14 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; }
 .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: rgba(20, 20, 20, 0.92); }
 .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: rgba(20, 20, 20, 0.92); }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: rgba(20, 20, 20, 0.92); }
+/* the arrow sits over the popup's glow and overlaps it by a pixel, so no light seam shows between them
+   (the glow drops downward, so it showed most when the arrow was on top) */
+.maplibregl-popup-tip { position: relative; z-index: 1; }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { margin-bottom: -1px; }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { margin-top: -1px; }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { margin-right: -1px; }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { margin-left: -1px; }
 .maplibregl-popup-close-button { color: #ccc; font-size: 18px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
