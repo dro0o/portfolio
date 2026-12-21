@@ -6,14 +6,12 @@
   <a href="https://pittman.dev"><img src="public/media/img/poster/portfolioPoster.png" width="860" alt="pittman.dev: a globe of projects, career and travel, with the About card and the timeline"></a>
 </p>
 
-<!-- Demo video: GitHub only plays videos uploaded through its editor. To add it, edit this file on
-     github.com, drag public/media/video/portfolioGifVid.mp4 onto this line, and commit. -->
-
 <p align="center">
   <img src="public/media/img/tech/vue.svg" height="28" alt="Vue" title="Vue">&nbsp;&nbsp;<img src="public/media/img/tech/vite.svg" height="28" alt="Vite" title="Vite">&nbsp;&nbsp;<img src="public/media/img/tech/vitest.svg" height="28" alt="Vitest" title="Vitest">&nbsp;&nbsp;<img src="public/media/img/tech/vuetify.svg" height="28" alt="Vuetify" title="Vuetify">&nbsp;&nbsp;<img src="public/media/img/tech/maplibre.svg" height="28" alt="MapLibre GL" title="MapLibre GL">&nbsp;&nbsp;<img src="public/media/img/tech/deckgl.png" height="28" alt="deck.gl" title="deck.gl">
-  <br><br>
   <img src="public/media/img/tech/python.png" height="28" alt="Python" title="Python">&nbsp;&nbsp;<img src="public/media/img/tech/playwright.svg" height="28" alt="Playwright" title="Playwright">&nbsp;&nbsp;<img src="public/media/img/tech/github_actions.svg" height="28" alt="GitHub Actions" title="GitHub Actions">&nbsp;&nbsp;<img src="public/media/img/tech/terraform.svg" height="28" alt="Terraform" title="Terraform">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="public/media/img/tech/aws.svg"><img src="docs/readme/aws-light.svg" height="28" alt="AWS" title="AWS"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="public/media/img/tech/umami.svg"><img src="docs/readme/umami-light.svg" height="28" alt="Umami (coming soon)" title="Umami (coming soon)"></picture>
 </p>
+
+https://github.com/user-attachments/assets/96cce6f8-5d95-408e-8e40-2d3e52e88ff8
 
 Vite · Vue 3 · Vuetify 3 · MapLibre GL (globe projection, OpenFreeMap tiles) · deck.gl (animated arcs) ·
 Python (Apple Photos → privacy-screened travel data) · Terraform + GitHub Actions (AWS S3/CloudFront)
