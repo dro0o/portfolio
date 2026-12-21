@@ -60,8 +60,16 @@ test('swiping the bar opens and closes the sheet', async ({ page }) => {
   }
   await swipe(-150)
   await expect.poll(async () => (await card.boundingBox()).height).toBeGreaterThan(short * 1.5)
-  const tall = await grip.boundingBox()
-  g.y = tall.y
+  // the sheet animates its height: wait until it stops before finding the bar again, or a slow
+  // machine grabs where the bar was mid-animation and misses it
+  let last = -1
+  await expect.poll(async () => {
+    const y = (await grip.boundingBox()).y
+    const still = Math.abs(y - last) < 0.5
+    last = y
+    return still
+  }, { intervals: [100] }).toBe(true)
+  g.y = (await grip.boundingBox()).y
   await swipe(150)
   await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(short * 1.2)
 })
