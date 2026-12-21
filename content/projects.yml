@@ -4,7 +4,7 @@
 #   id        unique, url-safe; used for /projects#id and map links
 #   media     looping preview video + poster image (paths under /public)
 #   links     type is one of: demo, github, youtube, report, website
-#   tech      keys from content/tech.yml
+#   tech      keys from content/tech.yml: a list, or rows of lists to show them one row per line
 #   location  optional; puts the project on the map. center is [lng, lat]
 #   region    how the project is drawn on the globe: { geojson: <file in content/regions> }
 #             or { radius_km: N } around location.center (npm run regions rebuilds the files)
@@ -12,7 +12,27 @@
 #             (the card reads "Global · <location label>"; the globe still shows just the region)
 #   footprint optional extent shown while selected: { geojson: <file in content/footprints> }
 #   dates     optional, shown in the card ('May 2026 - Jun 2026', same format as the resume)
+#   hidden    true keeps a project off the site while it's being finished (it's still checked)
 # ─────────────────────────────────────────────────────────────────────────────
+- id: portfolio
+  hidden: true # until the demo video and image are ready
+  title: pittman.dev Portfolio
+  summary: >-
+    This site: a single-page globe that ties projects, work history and travel to the places
+    they happened. Vue and MapLibre draw the globe, deck.gl animates travel arcs through time,
+    and a Python pipeline turns photo metadata into privacy-screened journeys. Every change is
+    tested and deployed by GitHub Actions to S3 and CloudFront, with the AWS setup kept in
+    Terraform.
+  media: { video: /media/video/portfolioGifVid.mp4, poster: /media/img/poster/portfolioPoster.png }
+  links:
+    - { type: website, url: 'https://pittman.dev' }
+    - { type: github,  url: 'https://github.com/dro0o/portfolio' }
+  tech:
+    - [vue, vite, vitest, vuetify, maplibre, deck-gl]                   # front end
+    - [python, playwright, github-actions, terraform, aws, umami]        # pipeline, testing, infrastructure
+  location: { label: 'built in Roseville, CA', center: [-121.31, 38.77] }
+  region: { geojson: roseville }
+
 - id: california-wildfire
   title: California Wildfire Risk Modeling
   summary: >-

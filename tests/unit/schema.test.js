@@ -19,7 +19,27 @@ describe('content schema', () => {
     expect(loadContent(raw()).errors).toEqual([])
   })
   it('rejects an unknown tech key', () => {
-    expect(errorsFor((r) => r.projects[0].tech.push('cobol'))).toMatch(/unknown tech "cobol"/)
+    expect(errorsFor((r) => r.projects.find((p) => p.id === 'glacier-social').tech.push('cobol'))).toMatch(/unknown tech "cobol"/)
+    expect(errorsFor((r) => { r.projects[0].tech = [['vue'], ['cobol']] })).toMatch(/unknown tech "cobol"/)
+  })
+  it('keeps tech rows for the card and a flat list of every key', () => {
+    const r = raw()
+    r.projects[0].hidden = false
+    r.projects[0].tech = [['vue', 'vite'], ['aws']]
+    const p = loadContent(r).content.projects[0]
+    expect(p.techRows).toEqual([['vue', 'vite'], ['aws']])
+    expect(p.tech).toEqual(['vue', 'vite', 'aws'])
+    const flat = loadContent(raw()).content.projects.find((x) => x.id === 'glacier-social')
+    expect(flat.techRows).toEqual([flat.tech])
+  })
+  it('leaves hidden projects out, without checking their media, but still checks the rest', () => {
+    const r = raw()
+    r.projects[0].hidden = true
+    r.projects[0].media = { video: '/media/video/not-made-yet.mp4' }
+    const { content, errors } = loadContent(r, (path) => !path.includes('not-made-yet'))
+    expect(content.projects.find((p) => p.id === r.projects[0].id)).toBeUndefined()
+    expect(errors.join('\n')).not.toMatch(/not-made-yet/)
+    expect(errorsFor((x) => { x.projects[0].hidden = true; x.projects[0].region = { geojson: 'atlantis' } })).toMatch(/atlantis/)
   })
   it('rejects a region file that does not exist', () => {
     expect(errorsFor((r) => { r.projects[0].region = { geojson: 'atlantis' } })).toMatch(/no content\/regions\/atlantis.geojson/)

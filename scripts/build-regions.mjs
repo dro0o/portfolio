@@ -92,6 +92,8 @@ const regions = {
   'bay-area': { name: 'San Francisco Bay Area', source: 'US Census 1:500k counties', geometry: cityFile('bay-area.json') },
   // scripts/regions-src/san-jose.json (San Jose city limits) is kept for reference; add a 'san-jose' entry to use it
   'zurich': { name: 'Zürich', source: OSM, geometry: cityFile('zurich.json') },
+  // Roseville city limits (OSM relation 114484, via Nominatim), the portfolio site's own project
+  'roseville': { name: 'Roseville, CA', source: OSM, geometry: cityFile('roseville.json') },
   'fifa-members': { name: 'FIFA member associations', source: NE, geometry: fifaMembers() },
   'glacier-np': { name: 'Glacier National Park', source: NPS, geometry: { type: 'MultiPolygon', coordinates: [glacier.coordinates] } },
 }

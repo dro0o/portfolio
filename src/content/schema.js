@@ -67,7 +67,9 @@ const projects = z.array(
     links: z
       .array(z.object({ type: z.enum(['demo', 'github', 'youtube', 'report', 'website']), url: z.string() }))
       .default([]),
-    tech: z.array(z.string()).default([]),
+    // keys from tech.yml: one list, or a list of rows ([[front end], [infrastructure]]) shown one row per line
+    tech: z.union([z.array(z.string()), z.array(z.array(z.string()))]).default([]),
+    hidden: z.boolean().default(false), // true: kept out of the site (still validated) while it's being finished
     dates: z.string().optional(), // e.g. 'May 2026 - Jun 2026'
     location: location.optional(),
     // how the project is drawn on the globe: a file in content/regions, or a radius around location
@@ -149,6 +151,11 @@ export function loadContent(raw, fileExists) {
     if (r.success) content[key] = r.data
     else errors.push(describe(`${key}.yml`, r.error))
   }
+  // tech rows: p.techRows keeps the rows for the card, p.tech is every key in order
+  for (const p of content.projects ?? []) {
+    p.techRows = Array.isArray(p.tech[0]) ? p.tech : p.tech.length ? [p.tech] : []
+    p.tech = p.techRows.flat()
+  }
   // Cross-references
   const ids = new Set()
   for (const p of content.projects ?? []) {
@@ -167,6 +174,8 @@ export function loadContent(raw, fileExists) {
       errors.push(`content/projects.yml: ${p.id}: no content/footprints/${p.footprint.geojson}.geojson (npm run regions)`)
   }
   content.regions = raw.regions ?? {}
+  // hidden projects are checked above, then left out (their media may not exist yet)
+  if (content.projects) content.projects = content.projects.filter((p) => !p.hidden)
 
   if (fileExists) {
     const check = (file, path) => {

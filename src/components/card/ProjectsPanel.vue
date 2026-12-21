@@ -39,11 +39,15 @@ watch(() => ui.selected, async (id) => {
             </template>
           </v-tooltip>
           <v-spacer />
-          <v-tooltip v-for="t in p.tech" :key="t" :text="tech[t].name" location="top">
-            <template #activator="{ props: tip }">
-              <img v-bind="tip" :src="tech[t].icon" :alt="tech[t].name" class="tech-icon" />
-            </template>
-          </v-tooltip>
+          <div class="tech">
+            <div v-for="(row, i) in p.techRows" :key="i" class="tech-row">
+              <v-tooltip v-for="t in row" :key="t" :text="tech[t].name" location="top">
+                <template #activator="{ props: tip }">
+                  <img v-bind="tip" :src="tech[t].icon" :alt="tech[t].name" class="tech-icon" />
+                </template>
+              </v-tooltip>
+            </div>
+          </div>
         </div>
       </div>
     </article>
@@ -63,6 +67,8 @@ watch(() => ui.selected, async (id) => {
 .dates { font-size: 12px; color: rgba(255,255,255,.6); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 .summary { font-size: 13.5px; line-height: 1.55; margin: 8px 0 4px; color: rgba(255,255,255,.92); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.tech { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-left: auto; }
+.tech-row { display: flex; justify-content: flex-end; }
 .tech-icon { width: 26px; height: 26px; object-fit: contain; margin-left: 6px; }
 .mark { display: block; height: 22px; margin: 10px auto 2px; opacity: .5; }
 .min-w-0 { min-width: 0; }
