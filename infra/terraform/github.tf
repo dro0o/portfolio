@@ -1,5 +1,9 @@
-# GitHub Actions signs in with short-lived OIDC tokens: no AWS keys in GitHub. Only pushes to main in
-# this repo can take the deploy role, and the role can only update the site's files and clear the cache.
+# GitHub Actions signs in with short-lived OIDC tokens: no AWS keys in GitHub. Only the deploy job in this
+# repo can take the deploy role, and the role can only update the site's files and clear the cache.
+#
+# The deploy job runs in the GitHub environment "production", so GitHub signs its token as
+# repo:<owner>/<repo>:environment:production (not :ref:refs/heads/main). That environment is limited to
+# the main branch in the repo's settings (Settings → Environments → production → Deployment branches).
 
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
@@ -21,7 +25,7 @@ data "aws_iam_policy_document" "deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:ref:refs/heads/${local.deploy_branch}"]
+      values   = ["repo:${local.github_repo}:environment:${local.deploy_environment}"]
     }
   }
 }

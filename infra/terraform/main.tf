@@ -2,12 +2,13 @@
 # brought under Terraform, plus the role GitHub Actions deploys with.
 
 locals {
-  account_id      = "211125600097"
-  domain          = "pittman.dev"
-  site_bucket     = "pittmanportfolio"
-  distribution_id = "EDYJJ0B4WDLN7"
-  github_repo     = "dro0o/portfolio"
-  deploy_branch   = "main"
+  account_id         = "211125600097"
+  domain             = "pittman.dev"
+  site_bucket        = "pittmanportfolio"
+  distribution_id    = "EDYJJ0B4WDLN7"
+  github_repo        = "dro0o/portfolio"
+  deploy_branch      = "main"
+  deploy_environment = "production" # the GitHub environment the deploy job runs in (ci.yml), limited to main
 }
 
 data "aws_route53_zone" "site" {
