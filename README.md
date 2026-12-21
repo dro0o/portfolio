@@ -7,14 +7,23 @@
 </p>
 
 <p align="center">
-  <img src="public/media/img/tech/vue.svg" height="28" alt="Vue" title="Vue">&nbsp;&nbsp;<img src="public/media/img/tech/vite.svg" height="28" alt="Vite" title="Vite">&nbsp;&nbsp;<img src="public/media/img/tech/vitest.svg" height="28" alt="Vitest" title="Vitest">&nbsp;&nbsp;<img src="public/media/img/tech/vuetify.svg" height="28" alt="Vuetify" title="Vuetify">&nbsp;&nbsp;<img src="public/media/img/tech/maplibre.svg" height="28" alt="MapLibre GL" title="MapLibre GL">&nbsp;&nbsp;<img src="public/media/img/tech/deckgl.png" height="28" alt="deck.gl" title="deck.gl">
-  <img src="public/media/img/tech/python.png" height="28" alt="Python" title="Python">&nbsp;&nbsp;<img src="public/media/img/tech/playwright.svg" height="28" alt="Playwright" title="Playwright">&nbsp;&nbsp;<img src="public/media/img/tech/github_actions.svg" height="28" alt="GitHub Actions" title="GitHub Actions">&nbsp;&nbsp;<img src="public/media/img/tech/terraform.svg" height="28" alt="Terraform" title="Terraform">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="public/media/img/tech/aws.svg"><img src="docs/readme/aws-light.svg" height="28" alt="AWS" title="AWS"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="public/media/img/tech/umami.svg"><img src="docs/readme/umami-light.svg" height="28" alt="Umami (coming soon)" title="Umami (coming soon)"></picture>
+  <img src="public/media/img/tech/vue.svg" height="28" alt="Vue" title="Vue">&nbsp;&nbsp;<img src="public/media/img/tech/vite.svg" height="28" alt="Vite" title="Vite">&nbsp;&nbsp;<img src="public/media/img/tech/vitest.svg" height="28" alt="Vitest" title="Vitest">&nbsp;&nbsp;<img src="public/media/img/tech/vuetify.svg" height="28" alt="Vuetify" title="Vuetify">&nbsp;&nbsp;<img src="public/media/img/tech/maplibre.svg" height="28" alt="MapLibre GL" title="MapLibre GL">&nbsp;&nbsp;<img src="public/media/img/tech/deckgl.png" height="28" alt="deck.gl" title="deck.gl">&nbsp;&nbsp;<img src="public/media/img/tech/python.png" height="28" alt="Python" title="Python">&nbsp;&nbsp;<img src="public/media/img/tech/playwright.svg" height="28" alt="Playwright" title="Playwright">&nbsp;&nbsp;<img src="public/media/img/tech/github_actions.svg" height="28" alt="GitHub Actions" title="GitHub Actions">&nbsp;&nbsp;<img src="public/media/img/tech/terraform.svg" height="28" alt="Terraform" title="Terraform">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="public/media/img/tech/aws.svg"><img src="docs/readme/aws-light.svg" height="28" alt="AWS" title="AWS"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="public/media/img/tech/umami.svg"><img src="docs/readme/umami-light.svg" height="28" alt="Umami (coming soon)" title="Umami (coming soon)"></picture>
 </p>
 
 https://github.com/user-attachments/assets/96cce6f8-5d95-408e-8e40-2d3e52e88ff8
 
-Vite · Vue 3 · Vuetify 3 · MapLibre GL (globe projection, OpenFreeMap tiles) · deck.gl (animated arcs) ·
-Python (Apple Photos → privacy-screened travel data) · Terraform + GitHub Actions (AWS S3/CloudFront)
+## Built with
+
+| Layer | Tools |
+|---|---|
+| **Front end** | [Vue 3](https://vuejs.org) · [Vite](https://vite.dev) · [Vuetify 3](https://vuetifyjs.com) |
+| **Maps** | [MapLibre GL](https://maplibre.org) (globe projection) · [deck.gl](https://deck.gl) (animated arcs) · [OpenFreeMap](https://openfreemap.org) tiles |
+| **Content** | YAML files in `content/`, validated with [Zod](https://zod.dev) |
+| **Travel data** | [Python](https://www.python.org) · [osxphotos](https://github.com/RhetTbull/osxphotos) (Apple Photos metadata → privacy-screened arcs) |
+| **Testing** | [Vitest](https://vitest.dev) · [Playwright](https://playwright.dev) · [pytest](https://pytest.org) |
+| **CI/CD** | [GitHub Actions](https://github.com/features/actions): tests on every push, deploys from `main` |
+| **Hosting** | AWS S3 · CloudFront · Route 53, managed with [Terraform](https://www.terraform.io) |
+| **Analytics** | [Umami](https://umami.is), self-hosted (coming soon) |
 
 ## Quick start
 
