@@ -5,7 +5,7 @@ test('home shows the card, the globe, the timeline and the layer chips', async (
   await expect(page.locator('.tab.on')).toHaveText(/About/)
   await expect(page.getByRole('heading', { name: 'Andrew Pittman' })).toBeVisible()
   await expect(page.locator('.maplibregl-canvas')).toBeVisible()
-  await expect(page.locator('.lane-name')).toHaveText(['Study', 'Work', 'Certs'])
+  await expect(page.locator('.lane-name')).toHaveText(['Travel', 'Study', 'Work', 'Certs'])
   await expect(page.locator('.chips:not(.docked) .chip')).toHaveCount(3) // the docked copy is for phones
 })
 

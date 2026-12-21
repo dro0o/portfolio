@@ -193,6 +193,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
       :aria-valuemin="y0" :aria-valuemax="y1" :aria-valuetext="label"
       @pointerdown="down" @pointermove="moveP" @pointerup="up" @pointercancel="up" @keydown="keys">
       <div v-if="hasPhotos" class="hist" aria-hidden="true">
+        <span class="lane-name hist-name">Travel</span>
         <div v-for="b in bars" :key="b.key" class="bar" :class="{ dim: !b.inWin }"
           :style="{ left: pct(b.x), width: `calc(${width(0, b.w)} - 1px)`, height: b.h + '%', background: colorFor(b.y) }" />
       </div>
@@ -237,9 +238,10 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
 .lane-bar.off { opacity: .25; }
 .lane-bar.sel { box-shadow: 0 0 0 2px #fff; }
 .window { position: absolute; top: 0; bottom: 16px; border: 1.5px solid rgba(255,255,255,.85); border-radius: 6px; background: rgba(255,255,255,.06); pointer-events: none; }
+.hist-name { top: auto; bottom: 1px; }
 .axis { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; font-size: 10.5px; color: rgba(255,255,255,.5); }
 .axis span { position: absolute; transform: translateX(-50%); }
-@media (min-width: 761px) { .track { margin-left: 40px; } }
+@media (min-width: 761px) { .track { margin-left: 46px; } } /* room for the lane labels, TRAVEL the widest */
 @media (max-width: 760px) {
   .dock { left: 8px; right: 8px; top: 12px; bottom: auto; padding: 8px 10px 4px; }
   .hint { display: none; }
