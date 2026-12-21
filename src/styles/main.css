@@ -8,7 +8,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; }
 
 /* Fixed photo backdrop for content pages (path set from content/site.yml) */
 .page-backdrop {
-  background: var(--page-bg) center / cover no-repeat fixed, #121212 !important;
+  background: #03050a !important;
 }
 @supports (-webkit-touch-callout: none) { .page-backdrop { background-attachment: scroll !important; } }
 

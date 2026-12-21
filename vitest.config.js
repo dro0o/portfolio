@@ -15,7 +15,7 @@ export default mergeConfig(viteConfig, defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,vue}'],
-      exclude: ['src/legacy/**', 'src/main.js', 'src/plugins/**'],
+      exclude: ['src/main.js', 'src/plugins/**'],
       reporter: ['text-summary', 'text', 'html'],
       reportsDirectory: 'coverage',
       thresholds: { lines: 58, functions: 62, branches: 48, statements: 54 }, // fail if coverage slips back

@@ -19,7 +19,6 @@ if (site) {
   root.setProperty('--brand-2', site.theme.secondary)
   root.setProperty('--font-display', `"${site.theme.font_display}", serif`)
   root.setProperty('--font-body', `"${site.theme.font_body}", sans-serif`)
-  if (site.background) root.setProperty('--page-bg', `url("${site.background}")`)
   document.title = site.title
   const desc = document.createElement('meta')
   desc.name = 'description'

@@ -2,9 +2,6 @@ node_modules/
 dist/
 .DS_Store
 *.local
-# raw photos you run through `npm run photos` stay out of git
-photos-in/
-.photo-privacy.json
 # photo pipeline: private config, local env, dev-only sample output
 scripts/photos/config.local.toml
 scripts/photos/.venv/

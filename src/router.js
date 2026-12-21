@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// Single page (v3). The v2 pages live in src/legacy for reference; their URLs open the card's tabs.
+// Single page (v3). The v2 page URLs (/who, /projects, /resume, /map) open the card's tabs.
 const page = () => import('./pages/GlobePage.vue')
 const routes = [
   { path: '/', name: 'home', component: page, meta: { tab: 'about' } },

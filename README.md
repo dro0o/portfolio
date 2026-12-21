@@ -151,12 +151,9 @@ scripts/photos/     Apple Photos → travel data (Python), privacy check, its te
 scripts/            content check, region builder, test runner
 tests/              unit, integration, e2e
 infra/              Terraform and IAM policies
-src/legacy/         the v2 pages, kept for reference
 ```
-
-The v2 photo-journey tool (`npm run photos -- <folder> --title "…"`, exported JPEGs → `content/journeys/`)
-is still in `scripts/photos-to-journey.mjs` but no longer used by the page.
 
 ## Versions
 
-`v1-legacy` is the original Create React App site; `v2.x.x` the multi-page Vue site; `v3.x.x` the globe.
+`v1-legacy` is the original Create React App site; `v2.x.x` the multi-page Vue site (its pages live on in
+the `v2.0.1` tag); `v3.x.x` the globe.
