@@ -157,4 +157,15 @@ describe('Timeline dock reset button', () => {
     expect(ui.layers.career).toBe(true)
     expect(ui.tour).toBe(before + 1)
   })
+
+  it('ends at the current month: the window cannot move past it', async () => {
+    const { nowEnd } = await import('../../src/lib/dates.js')
+    const w = mountWithApp(TimelineDock)
+    await flushPromises()
+    const track = w.find('[aria-valuemax]')
+    await track.trigger('keydown', { key: 'ArrowRight' })
+    expect(ui.range).toBeNull()
+    await track.trigger('keydown', { key: 'ArrowLeft' })
+    expect(ui.range[1]).toBeCloseTo(nowEnd() - 1 / 12)
+  })
 })

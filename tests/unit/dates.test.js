@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseRange, formatRange, duration, spanOf, formatted } from '../../src/lib/dates.js'
+import { parseRange, formatRange, duration, spanOf, formatted, nowEnd } from '../../src/lib/dates.js'
 
 describe('parseRange', () => {
   it('reads month-year ranges', () => {
@@ -52,5 +52,13 @@ describe('spanOf', () => {
   })
   it('keeps Present as the end', () => {
     expect(spanOf(['Mar 2026 - Oct 2026', 'Nov 2026 - Present']).range).toMatch(/– Present$/)
+  })
+})
+
+describe('nowEnd', () => {
+  it('is the end of the current month in decimal years', () => {
+    expect(nowEnd(new Date(2026, 11, 20))).toBe(2027)
+    expect(nowEnd(new Date(2027, 0, 1))).toBeCloseTo(2027 + 1 / 12)
+    expect(nowEnd(new Date(2027, 5, 30))).toBeCloseTo(2027.5)
   })
 })

@@ -1,12 +1,11 @@
 // Education and experience from content/resume.yml as one list of timeline + map entries.
 import content from '../content/index.js'
-import { parseRange } from './dates.js'
+import { parseRange, nowEnd } from './dates.js'
 
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 // ids go in URLs (#edu-virginia-tech-…): at most 80 characters, cut at a whole word, never ending in a dash
 const shorten = (id) => (id.length <= 80 ? id : id.slice(0, 81).replace(/-[^-]*$/, '')).replace(/-+$/, '')
-const NOW = new Date()
-const nowYear = NOW.getFullYear() + (NOW.getMonth() + 1) / 12
+const nowYear = nowEnd()
 
 // decimal years: start of the first month, end of the last month
 const startOf = (p) => p.y + (p.m ?? 0) / 12

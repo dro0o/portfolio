@@ -5,6 +5,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ui, select, setRange, startTour } from '../../state/ui.js'
 import LayerChips from './LayerChips.vue'
 import { career, careerById, colorOf } from '../../lib/career.js'
+import { nowEnd } from '../../lib/dates.js'
 import { loadIndex, yearColor, rgb, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import { reducedMotion } from '../../lib/map.js'
 
@@ -15,8 +16,10 @@ onMounted(async () => { index.value = await loadIndex() })
 const thisYear = new Date().getFullYear()
 const y0 = computed(() => Math.min(...career.map((c) => Math.floor(c.start ?? thisYear)), ...Object.keys(index.value.years).map(Number)))
 const y1 = thisYear
+// the timeline ends with the current month (exclusive), not the end of the year, so there are no empty months ahead
+const END = nowEnd()
 const years = computed(() => Array.from({ length: y1 - y0.value + 1 }, (_, i) => y0.value + i))
-const span = computed(() => y1 + 1 - y0.value)
+const span = computed(() => END - y0.value)
 const pct = (y) => `${((y - y0.value) / span.value) * 100}%`
 const width = (a, b) => `${((b - a) / span.value) * 100}%`
 const photoYears = computed(() => Object.keys(index.value.years).map(Number))
@@ -34,8 +37,8 @@ const bars = computed(() => {
   for (const y of years.value) {
     const m = index.value.years[y]?.months ?? Array(12).fill(0)
     const inWin = overlaps(y, y + 1)
-    if (detail.value && inWin) m.forEach((n, i) => out.push({ x: y + i * M, w: M, n, y, inWin: overlaps(y + i * M, y + (i + 1) * M), key: `${y}-${i}` }))
-    else out.push({ x: y, w: 1, n: m.reduce((s, v) => s + v, 0) / (detail.value ? 12 : 1), y, inWin, key: `${y}` })
+    if (detail.value && inWin) m.forEach((n, i) => y + i * M < END - 1e-9 && out.push({ x: y + i * M, w: M, n, y, inWin: overlaps(y + i * M, y + (i + 1) * M), key: `${y}-${i}` }))
+    else out.push({ x: y, w: Math.min(1, END - y), n: m.reduce((s, v) => s + v, 0) / (detail.value ? 12 : 1), y, inWin, key: `${y}` })
   }
   const max = Math.max(1, ...out.map((b) => b.n))
   return out.map((b) => ({ ...b, h: b.n ? Math.max(6, (b.n / max) * 100) : 0 }))
@@ -65,7 +68,7 @@ let drag = null
 const monthAt = (e) => {
   const r = track.value.getBoundingClientRect()
   const v = y0.value + ((e.clientX - r.left) / r.width) * span.value
-  return Math.max(y0.value, Math.min(y1 + 1 - M, Math.floor(v * 12 + 1e-9) / 12))
+  return Math.max(y0.value, Math.min(END - M, Math.floor(v * 12 + 1e-9) / 12))
 }
 // choosing years on the timeline clears a selected job, degree or certification
 const clearCareerSelection = () => { if (careerById[ui.selected]) ui.selected = null; ui.trip = null }
@@ -85,7 +88,7 @@ function moveP(e) {
   const m = monthAt(e)
   if (Math.abs(m - drag.from) > 1e-9) drag.moved = true
   if (drag.move) {
-    const d = Math.max(y0.value - drag.move[0], Math.min(y1 + 1 - drag.move[1], m - drag.from))
+    const d = Math.max(y0.value - drag.move[0], Math.min(END - drag.move[1], m - drag.from))
     setRange([snap(drag.move[0] + d), snap(drag.move[1] + d)])
   } else if (drag.moved) setRange([snap(Math.min(drag.from, m)), snap(Math.max(drag.from, m) + M)])
 }
@@ -94,15 +97,15 @@ function up() {
   if (!drag) return
   if (!drag.moved) {
     const y = Math.floor(drag.from + 1e-9)
-    setRange(drag.move ? null : [y, y + 1])
+    setRange(drag.move ? null : [y, Math.min(y + 1, END)])
   }
   drag = null
 }
 function keys(e) {
-  const r = ui.range ?? [y1, y1 + 1]
+  const r = ui.range ?? [y1, END]
   const step = e.shiftKey ? 1 : M
   const d = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0
-  if (d && r[0] + d >= y0.value - 1e-9 && r[1] + d <= y1 + 1 + 1e-9) {
+  if (d && r[0] + d >= y0.value - 1e-9 && r[1] + d <= END + 1e-9) {
     clearCareerSelection(); setRange([snap(r[0] + d), snap(r[1] + d)]); e.preventDefault()
   }
   if (e.key === 'Escape') setRange(null)
@@ -117,16 +120,16 @@ function play() {
   if (ui.playing) return stop()
   ui.selected = null // playback drives the view; clear any selected entry or featured trip first
   ui.trip = null
-  let head = ui.range && ui.range[1] < y1 + 1 ? ui.range[0] : y0.value
+  let head = ui.range && ui.range[1] < END - 1e-9 ? ui.range[0] : y0.value
   ui.playing = true
   let last = performance.now()
   const yearsPerSec = reducedMotion() ? 2 : 1 / 2.8
   const tick = (t) => {
     head += (Math.max(0, t - last) / 1000) * yearsPerSec; last = t
-    if (head >= y1 + 1) { resetView(); return } // the end: back to the opening view rather than dwelling on the last year
+    if (head >= END) { resetView(); return } // the end: back to the opening view rather than dwelling on the last year
     const from = Math.max(y0.value, head - PLAY_TRAIL_YEARS)
     rolling.value = [from, head]
-    setRange([Math.max(y0.value, Math.floor(from - PLAY_FADE_DAYS / 365)), Math.floor(head + 0.4) + 1]) // the years to load, a little ahead for the camera
+    setRange([Math.max(y0.value, Math.floor(from - PLAY_FADE_DAYS / 365)), Math.min(END, Math.floor(head + 0.4) + 1)]) // the years to load, a little ahead for the camera
     emit('playhead', head)
     raf = requestAnimationFrame(tick)
   }
@@ -140,7 +143,7 @@ function stop() {
   cancelAnimationFrame(raf)
   if (rolling.value && ui.playing) {
     const [a, b] = rolling.value
-    setRange([Math.floor(a * 12 + 1e-9) / 12, Math.min(y1 + 1, Math.ceil(b * 12 - 1e-9) / 12)])
+    setRange([Math.floor(a * 12 + 1e-9) / 12, Math.min(END, Math.ceil(b * 12 - 1e-9) / 12)])
   }
   rolling.value = null
   if (ui.playing) { ui.playing = false; emit('playhead', null) }

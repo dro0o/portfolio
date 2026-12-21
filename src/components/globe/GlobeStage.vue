@@ -6,6 +6,7 @@ import { MapLibreOverlay } from '@deck.gl/maplibre'
 import { createMap, maplibregl, point, collection, reducedMotion, webglSupported } from '../../lib/map.js'
 import { regionFeatures, regionById, projectById, smallRegionPins } from '../../lib/regions.js'
 import content, { loadFootprint } from '../../content/index.js'
+import { nowEnd } from '../../lib/dates.js'
 import { career, careerById, activeIn, colorOf, PROJECT_COLOR, PROJECT_LINE } from '../../lib/career.js'
 import { loadIndex, loadYear, yearColor, yearToDays, dateToDays, monthOfDate, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
 import AnimatedArcLayer from './AnimatedArcLayer.js'
@@ -27,7 +28,7 @@ const careerPins = collection(career.filter((c) => c.location).map((c) =>
 function windowSpan() {
   if (ui.range) return ui.range
   const ys = Object.keys(index.years).map(Number)
-  const all = [Math.min(1990, ...career.map((c) => Math.floor(c.start ?? 9999))), new Date().getFullYear() + 1]
+  const all = [Math.min(1990, ...career.map((c) => Math.floor(c.start ?? 9999))), nowEnd()]
   if (ys.length) all[0] = Math.min(all[0], ...ys)
   return all
 }

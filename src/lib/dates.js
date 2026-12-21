@@ -1,4 +1,9 @@
 // Display helpers for resume date ranges written in content as "Jul 2020 - Mar 2026" or "Nov 2026 - Present".
+/** The end of the current month in decimal years (Dec 2026 → 2027): where the timeline and "Present" stop. */
+export function nowEnd(d = new Date()) {
+  return d.getFullYear() + (d.getMonth() + 1) / 12
+}
+
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 function point(s) {
