@@ -128,3 +128,18 @@ test('playing to the end returns to the opening view', async ({ page }) => {
   await expect(page.locator('.range-label')).toHaveText('All years', { timeout: 15000 })
   await expect(page.getByRole('button', { name: 'Play through time' })).toBeVisible()
 })
+
+test('the orbit button circles the view until the map is taken hold of', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Orbit the view' }).click()
+  const stop = page.getByRole('button', { name: 'Stop orbiting' })
+  await expect(stop).toHaveAttribute('aria-pressed', 'true')
+  await page.waitForTimeout(2000)
+  const box = await page.locator('.globe').boundingBox()
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4)
+  await page.mouse.down(); await page.mouse.up()
+  await expect(page.getByRole('button', { name: 'Orbit the view' })).toHaveAttribute('aria-pressed', 'false')
+  expect(errors).toEqual([])
+})

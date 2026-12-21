@@ -145,6 +145,19 @@ describe('Timeline dock months', () => {
 describe('Timeline dock reset button', () => {
   beforeEach(resetUi)
 
+  it('the orbit button turns the orbit on and off, and resetting ends it', async () => {
+    const w = mountWithApp(TimelineDock)
+    await flushPromises()
+    await w.find('button[aria-label="Orbit the view"]').trigger('click')
+    expect(ui.orbit).toBe(true)
+    expect(w.find('button[aria-label="Stop orbiting"]').attributes('aria-pressed')).toBe('true')
+    await w.find('button[aria-label="Stop orbiting"]').trigger('click')
+    expect(ui.orbit).toBe(false)
+    ui.orbit = true
+    await w.find('button[aria-label="Reset the view"]').trigger('click')
+    expect(ui.orbit).toBe(false)
+  })
+
   it('puts the page back the way it opens and starts the globe turning', async () => {
     const w = mountWithApp(TimelineDock)
     await flushPromises()

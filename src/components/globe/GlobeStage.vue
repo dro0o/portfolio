@@ -329,6 +329,36 @@ function startSpin() {
 }
 function stopSpin() { cancelAnimationFrame(spin); spin = null; tourId++ }
 
+// The orbit (timeline button): a drone's slow circle around whatever is in the middle of the view, tilted
+// right over and keeping the zoom. Taking hold of the map, or anything else that moves the camera (a
+// selection, a trip, playback, a new time window, the reset button), ends it and leaves the view where it is.
+// The tilt goes all the way to the map's tilt limit (maxPitch, set where the map is made) once zoomed in to
+// a place. Zoomed out to the whole globe, that would look past it into space, so it eases off to 45° there.
+// Never past the limit: MapLibre would stop the tilt dead partway through the easing.
+const orbitPitch = (zoom, max) => { const lo = Math.min(45, max); return lo + (max - lo) * Math.min(1, Math.max(0, (zoom - 2) / 3)) }
+const ORBIT_SECONDS = 60 // one full turn
+const ORBIT_TILT_MS = 1600 // easing over to the tilt
+let orbitRaf = null, orbitId = 0
+function startOrbit() {
+  if (!map) return
+  stopSpin(); stopOrbit()
+  play.follow = false
+  if (trip) trip.follow = false
+  const id = orbitId, p0 = map.getPitch(), p1 = orbitPitch(map.getZoom(), map.getMaxPitch())
+  let t0 = null, last = null
+  const step = (t) => {
+    if (id !== orbitId) return
+    t0 ??= t
+    const dt = last == null ? 0 : Math.min(64, t - last); last = t
+    const k = Math.min(1, (t - t0) / ORBIT_TILT_MS), ease = 1 - (1 - k) ** 3
+    map.jumpTo({ pitch: p0 + (p1 - p0) * ease, bearing: map.getBearing() + (dt * 360) / (ORBIT_SECONDS * 1000) })
+    orbitRaf = requestAnimationFrame(step)
+  }
+  map.stop() // end any fly-to first, so the circle is around where the camera has settled
+  orbitRaf = requestAnimationFrame(step)
+}
+function stopOrbit() { cancelAnimationFrame(orbitRaf); orbitRaf = null; orbitId++ }
+
 // The tour (About tab): back to the view the page opens with, the whole globe tilted a little and turning
 // slowly. Taking hold of the map stops the turning.
 const LOAD_PITCH = 10 // the globe's tilt on first load and on the tour
@@ -443,7 +473,7 @@ function addLayers() {
     if (!ui.selected) untip() // tapping the selected item again deselects it: its tooltip goes too
   })
   // taking hold of the map stops the spin and any trip camera-follow
-  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); play.follow = false; if (trip) trip.follow = false })
+  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.on(ev, () => { stopSpin(); ui.orbit = false; play.follow = false; if (trip) trip.follow = false })
 
   overlay = new MapLibreOverlay({ interleaved: true, layers: [] })
   map.addControl(overlay)
@@ -453,7 +483,7 @@ function addLayers() {
 onMounted(async () => {
   if (failed.value) return
   // the map's own attribution sits under the timeline; the credit is shown in the card instead (InfoCard)
-  map = createMap(el.value, { center: [-60, 28], zoom: window.innerWidth < 760 ? 0.9 : 1.6, minZoom: 0.6, maxZoom: 9, attributionControl: false })
+  map = createMap(el.value, { maxPitch: 65, center: [-60, 28], zoom: window.innerWidth < 760 ? 0.9 : 1.6, minZoom: 0.6, maxZoom: 9, attributionControl: false })
   map.on('error', () => {})
   map.on('style.load', () => {
     map.setProjection({ type: 'globe' })
@@ -473,7 +503,7 @@ onMounted(async () => {
   if (map?.getSource('stops')) refreshJourneys()
 })
 
-onBeforeUnmount(() => { cancelAnimationFrame(trip?.raf); resizeObs?.disconnect(); stopSpin(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
+onBeforeUnmount(() => { cancelAnimationFrame(trip?.raf); resizeObs?.disconnect(); stopSpin(); stopOrbit(); cancelAnimationFrame(pulse); popup?.remove(); map?.remove(); map = null; overlay = null })
 
 watch(() => ui.selected, (id) => { if (id) ui.trip = null; applyHighlight(); focusOn(id) })
 watch(() => [ui.trip, ui.tripRun], startTrip)
@@ -489,6 +519,9 @@ watch(() => props.playhead, (head, prev) => {
   renderArcs()
   followPlayback()
 })
+watch(() => ui.orbit, (on) => (on ? startOrbit() : stopOrbit()))
+// anything else steering the camera ends the orbit
+watch(() => [ui.selected, ui.trip, ui.tripRun, ui.tour, ui.playing, ui.range?.join()], () => { ui.orbit = false })
 watch(() => ui.playing, (on) => { if (on) { play.follow = !reducedMotion(); play.last = performance.now(); stopSpin() } })
 
 defineExpose({ focusOn })

@@ -178,6 +178,11 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
       <span class="hint">Drag across months to focus, or tap a year</span>
       <div class="actions">
         <LayerChips docked />
+        <button class="play home" :class="{ on: ui.orbit }" :aria-pressed="ui.orbit"
+          :aria-label="ui.orbit ? 'Stop orbiting' : 'Orbit the view'" :title="ui.orbit ? 'Stop orbiting' : 'Orbit the view'"
+          @click="ui.orbit = !ui.orbit">
+          <v-icon :icon="ui.orbit ? 'mdi-stop' : 'mdi-rotate-orbit'" size="18" />
+        </button>
         <button class="play home" aria-label="Reset the view" title="Reset the view" @click="resetView">
           <v-icon icon="mdi-earth" size="18" />
         </button>

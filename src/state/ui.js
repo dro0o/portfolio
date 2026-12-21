@@ -13,6 +13,7 @@ export const ui = reactive({
   trip: null, // id of the featured trip being replayed (content/about.yml trips)
   tripRun: 0, // bumps to replay the same trip
   tour: 0, // bumps to ease out to the tilted, turning globe (About tab)
+  orbit: false, // a slow, steeply tilted circle around the middle of the view (timeline button)
 })
 
 export function select(id, tab) {
@@ -39,6 +40,7 @@ export function startTour() {
   ui.playing = false
   ui.trip = null
   ui.range = null
+  ui.orbit = false
   Object.assign(ui.layers, { projects: true, career: true, journeys: true })
   ui.tour++
 }
