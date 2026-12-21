@@ -15,11 +15,10 @@
 #   hidden    true keeps a project off the site while it's being finished (it's still checked)
 # ─────────────────────────────────────────────────────────────────────────────
 - id: portfolio
-  hidden: true # until the demo video and image are ready
   title: pittman.dev Portfolio
   summary: >-
-    This site: a single-page globe that ties projects, work history and travel to the places
-    they happened. Vue and MapLibre draw the globe, deck.gl animates travel arcs through time,
+    This portfolio, a global multi-domain fusion of my projects, work and history, tied to the
+    places they happened. Vue and MapLibre draw the globe, deck.gl animates travel arcs through time,
     and a Python pipeline turns photo metadata into privacy-screened journeys. Every change is
     tested and deployed by GitHub Actions to S3 and CloudFront, with the AWS setup kept in
     Terraform.

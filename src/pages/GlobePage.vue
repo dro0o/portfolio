@@ -25,8 +25,9 @@ fromRoute()
 watch(() => route.fullPath, fromRoute)
 
 // URL follows the card: the tab's path, plus the selection as a hash
-watch(() => [ui.tab, ui.selected], ([tab, sel]) => {
-  const path = route.path === '/who' && tab === 'about' ? '/who' : tabPath[tab]
+// (an old /who link keeps its address when the page opens; after that About is /)
+watch(() => [ui.tab, ui.selected], ([tab, sel], before) => {
+  const path = !before && route.path === '/who' && tab === 'about' ? '/who' : tabPath[tab]
   const hash = sel ? `#${encodeURIComponent(sel)}` : ''
   if (route.path !== path || route.hash !== hash) router.replace({ path, hash })
   const label = { about: '', projects: 'Projects · ', resume: 'Resume · ' }[tab]

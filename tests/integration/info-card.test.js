@@ -17,6 +17,17 @@ describe('Info card', () => {
     expect(w.text()).toContain('Certifications')
   })
 
+  it('choosing About clears the selection (the URL goes back to the bare site); other tabs keep it', async () => {
+    const w = mountWithApp(InfoCard)
+    ui.tab = 'projects'; ui.selected = 'glacier-social'
+    await nextTick()
+    await w.findAll('.tab').find((t) => t.text().includes('Resume')).trigger('click')
+    expect(ui.selected).toBe('glacier-social')
+    await w.findAll('.tab').find((t) => t.text().includes('About')).trigger('click')
+    expect(ui.tab).toBe('about')
+    expect(ui.selected).toBeNull()
+  })
+
   it('the grip toggles the sheet on a tap, and a swipe opens or closes it', async () => {
     const w = mountWithApp(InfoCard)
     const grip = w.find('.grip')

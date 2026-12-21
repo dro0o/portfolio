@@ -16,7 +16,11 @@ const tabs = [
 const scroller = ref(null)
 watch(() => ui.tab, () => { if (scroller.value) scroller.value.scrollTop = 0 })
 // on phones the sheet keeps its height: only the bar opens or closes it
-function pick(key) { ui.tab = key }
+// About is the home page: choosing it clears the selection, so the URL goes back to the bare site
+function pick(key) {
+  ui.tab = key
+  if (key === 'about') ui.selected = null
+}
 
 // Phones: the bar at the top of the sheet. Swipe it up to open the sheet, down to close it (it follows your
 // finger, then snaps); a tap, or Enter on the keyboard, toggles.

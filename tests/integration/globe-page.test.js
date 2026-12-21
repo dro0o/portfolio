@@ -47,9 +47,18 @@ describe('Globe page and the URL', () => {
     expect(document.title).toBe(content.site.title)
   })
 
-  it('/who stays /who on the About tab', async () => {
+  it('/who stays /who when the page opens', async () => {
     const { router } = await open('/who')
     expect(ui.tab).toBe('about')
     expect(router.currentRoute.value.path).toBe('/who')
+  })
+
+  it('coming back to About from another tab goes to the bare site, even from /who', async () => {
+    const { router } = await open('/who')
+    ui.tab = 'projects'
+    await flushPromises()
+    ui.tab = 'about'
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/')
   })
 })
