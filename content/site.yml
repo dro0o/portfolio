@@ -3,8 +3,8 @@
 # Media paths are relative to /public (e.g. /media/img/... → public/media/img/...)
 # ─────────────────────────────────────────────────────────────────────────────
 name: Andrew Pittman
-title: Andrew Pittman · Beyond Geospatial
-description: 'Geospatial software engineer: projects, resume, and maps.'
+title: Andrew Pittman · Principal Software Engineer
+description: I build AI, mapping and data products that make complex information easy to use.
 url: https://pittman.dev
 logo: /media/img/brand/adp_brand.png
 project_logo: /media/img/brand/dp_brand.png   # small mark shown on project cards
