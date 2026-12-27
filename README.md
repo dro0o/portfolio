@@ -98,6 +98,8 @@ The same config goes in the `PHOTO_PRIVACY_TOML` GitHub secret (`pbcopy < script
 
 GitHub settings (Settings → Secrets and variables → Actions): variables `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `DISTRIBUTION_ID`; secret `PHOTO_PRIVACY_TOML`.
 
+The bucket is private: only CloudFront can read it. A small CloudFront Function (`infra/terraform/functions/routes.js`) sends app routes like `/projects` to the app and folders to their `index.html`; a missing file is a real 404.
+
 After changing `spatialanalysis/` by hand, clear its cache so visitors don't wait up to a day for the new files: `aws cloudfront create-invalidation --distribution-id EDYJJ0B4WDLN7 --paths '/spatialanalysis/*'`.
 
 **Infrastructure** (`infra/`): Terraform for the existing S3 bucket and CloudFront distribution (imported as they were) and the GitHub deploy role; IAM policies for the person running it. Setup and credentials (`aws login`, the `pittman-tf` profile): [`infra/terraform/README.md`](infra/terraform/README.md), [`infra/iam/README.md`](infra/iam/README.md).

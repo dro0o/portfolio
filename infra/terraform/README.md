@@ -30,3 +30,7 @@ The plan should **import** the bucket and distribution (only their tags change),
 | `AWS_DEPLOY_ROLE_ARN` | `terraform output -raw deploy_role_arn` |
 | `SITE_BUCKET` | `pittmanportfolio` |
 | `DISTRIBUTION_ID` | `EDYJJ0B4WDLN7` |
+
+## The private bucket
+
+CloudFront reads the site bucket privately (Origin Access Control); the bucket policy lets only this distribution read it, and the bucket blocks all public access. Because a private bucket doesn't serve index pages or know the app's routes, the CloudFront Function in `functions/routes.js` does that on every request (tested in `tests/unit/cloudfront-routes.test.js`).
