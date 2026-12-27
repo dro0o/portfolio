@@ -9,6 +9,8 @@ locals {
   github_repo        = "dro0o/portfolio"
   deploy_branch      = "main"
   deploy_environment = "production" # the GitHub environment the deploy job runs in (ci.yml), limited to main
+  # the cap every pittman-* role must carry (infra/iam/role-boundary.json, created by hand, not by Terraform)
+  role_boundary = "arn:aws:iam::${local.account_id}:policy/pittman-role-boundary"
 }
 
 data "aws_route53_zone" "site" {

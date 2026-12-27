@@ -35,6 +35,8 @@ resource "aws_iam_role" "deploy" {
   description          = "GitHub Actions (${local.github_repo}, ${local.deploy_branch}) deploys pittman.dev"
   assume_role_policy   = data.aws_iam_policy_document.deploy_trust.json
   max_session_duration = 3600
+  # whatever its own policy says, the role can never do more than the boundary allows
+  permissions_boundary = local.role_boundary
 }
 
 data "aws_iam_policy_document" "deploy" {
