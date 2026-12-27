@@ -18,12 +18,11 @@ Then, after `aws login --profile pittman`: `export AWS_PROFILE=pittman-tf`.
 
 ```bash
 brew tap hashicorp/tap && brew install hashicorp/tap/terraform
-cd infra/terraform/bootstrap && terraform init && terraform apply   # the state bucket
-cd .. && terraform init
+cd infra/terraform && terraform init
 terraform plan
 ```
 
-The plan should **import** the bucket and distribution (only their tags change), and **add** the GitHub sign-in provider, the deploy role and its policy. Then `terraform apply`, and put the outputs in GitHub (Settings → Secrets and variables → Actions → Variables):
+The state (what Terraform manages) lives in the `pittman-tfstate-211125600097` bucket, which `bootstrap/` made once. The site's bucket and distribution were set up by hand in 2024 and imported into that state in Dec 2026, so `plan` on an up-to-date checkout shows no changes. The values GitHub needs (Settings → Secrets and variables → Actions → Variables):
 
 | Variable | Value |
 |---|---|

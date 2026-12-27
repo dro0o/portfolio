@@ -89,7 +89,7 @@ The same config goes in the `PHOTO_PRIVACY_TOML` GitHub secret (`pbcopy < script
 
 ## Deploy
 
-**CI/CD** (`.github/workflows/ci.yml`): every push to any branch, and every PR, runs the privacy check, unit, integration, Python and end-to-end tests and the build. A push to **`main`** then deploys:
+**CI/CD** (`.github/workflows/ci.yml`): every push to `main` or `develop`, every version tag and every pull request runs the privacy check, unit, integration, Python and end-to-end tests and the build. Other branches are tested once they have a pull request. A push to **`main`** then deploys:
 
 1. signs in to AWS with GitHub's short-lived OIDC token (no AWS keys in GitHub; only the `production` environment of this repo, limited to `main`, can take the role);
 2. uploads to S3: fingerprinted `assets/` cached for a year, everything else rechecked by browsers on each visit but kept by CloudFront until the next deploy, old files removed last. `spatialanalysis/` (a separate demo deployed by hand) is never touched;
@@ -109,7 +109,7 @@ export AWS_PROFILE=pittman-tf     # after: aws login --profile pittman
 cd infra/terraform && terraform plan && terraform apply
 ```
 
-**Releasing:** work on a feature branch, merge to `develop` (tests run), then to `main` (tests, then deploy), and tag:
+**Releasing:** work on a feature branch (open a pull request if you want it tested before merging), merge to `develop` (tests run), then to `main` (tests, then deploy), and tag:
 
 ```bash
 git checkout develop && git pull && git merge --no-ff feature/x && git push origin develop

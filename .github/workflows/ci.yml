@@ -1,9 +1,12 @@
 name: CI
 
+# Tests run on pushes to main and develop, on version tags, and on every pull request (which also lets
+# the privacy check compare against the branch being merged into). Other branches are tested once they
+# have a pull request, so a branch with a PR isn't tested twice per push. Only main deploys.
 on:
   pull_request:
   push:
-    branches: ['**'] # every branch runs the tests; only main deploys
+    branches: [main, develop]
     tags: ['v*']
 
 permissions:

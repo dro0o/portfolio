@@ -83,7 +83,7 @@
     {
       "Sid": "RolesChange",
       "Effect": "Allow",
-      "Action": ["iam:UpdateRole", "iam:UpdateAssumeRolePolicy", "iam:DeleteRole"],
+      "Action": ["iam:UpdateRole", "iam:UpdateRoleDescription", "iam:UpdateAssumeRolePolicy", "iam:DeleteRole"],
       "Resource": "arn:aws:iam::211125600097:role/pittman-*"
     },
     {
