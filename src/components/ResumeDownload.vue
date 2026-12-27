@@ -64,7 +64,7 @@ async function download() {
 
   <v-dialog v-model="open" max-width="380">
     <v-card class="pa-2">
-      <v-card-title class="text-subtitle-1">Download resume</v-card-title>
+      <v-card-title class="dlg-title">Download resume</v-card-title>
       <v-card-text class="pb-0">
         <form id="resume-download" @submit.prevent="download">
           <v-text-field ref="field" v-model="password" type="password" label="Password" autocomplete="current-password"
@@ -92,6 +92,8 @@ async function download() {
 .pdf .label { max-width: 0; opacity: 0; margin-left: 0; overflow: hidden; white-space: nowrap; font-size: 13px; font-weight: 500; transition: max-width .25s ease, opacity .2s ease, margin .25s ease; }
 .pdf:hover .label, .pdf:focus-visible .label { max-width: 140px; opacity: 1; margin-left: 6px; margin-right: 4px; }
 @media (prefers-reduced-motion: reduce) { .pdf .label { transition: none; } }
+/* set here rather than with Vuetify's type classes, whose sizes changed in Vuetify 4 */
+.dlg-title { font-size: 16px; font-weight: 500; line-height: 1.5; }
 /* the dialog's buttons, styled like the card's tabs: Download as the selected (bright) one, Cancel as the others */
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 16px; font-size: 13px; color: rgba(255,255,255,.75); }
 .pill:hover:not(:disabled) { color: #fff; background: rgba(255,255,255,.07); }
