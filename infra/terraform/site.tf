@@ -133,6 +133,15 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # anything that isn't a page or file of the site gets the styled not-found page (public/404.html),
+  # still with a 404 status so search engines and the smoke test see it as missing
+  custom_error_response {
+    error_code            = 404
+    response_code         = 404
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 60
+  }
+
   restrictions {
     geo_restriction { restriction_type = "none" }
   }

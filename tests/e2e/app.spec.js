@@ -152,3 +152,10 @@ test('the map tile worker loads, as JavaScript', async ({ page }) => {
   expect(r.status()).toBe(200)
   expect(r.headers()['content-type']).toMatch(/javascript/)
 })
+
+test('the not-found page stands on its own and links back home', async ({ page }) => {
+  await page.goto('/404.html')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to the globe' }).click()
+  await expect(page.locator('.tab.on')).toHaveText(/About/)
+})

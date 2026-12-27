@@ -101,7 +101,19 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: dist, path: dist }
-      - run: npx playwright install --with-deps chromium
+      # Playwright's browser is kept between runs (keyed on the Playwright version); its system libraries
+      # still come from apt each run, since they live outside the cache
+      - id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: End-to-end tests, against the build that will be deployed
         run: npm run test:e2e
         env:
@@ -148,6 +160,9 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://pittman.dev$path")
             echo "$path -> $code"; [ "$code" = 200 ] || exit 1
           done
+          # a missing address gets the not-found page, with a 404
+          code=$(curl -s -o /tmp/missing.html -w '%{http_code}' "https://pittman.dev/no-such-page.png")
+          echo "/no-such-page.png -> $code"; [ "$code" = 404 ] && grep -q "Page not found" /tmp/missing.html || exit 1
           # the home page and a deep link both serve the app just built
           for path in / /projects /resume; do
             curl -s "https://pittman.dev$path" | grep -q "$asset" || { echo "$path is not serving $asset"; exit 1; }
