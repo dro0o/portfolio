@@ -14,8 +14,11 @@ permissions:
 
 # Actions are pinned to a commit (tags can be moved; commits can't), with the version in a comment.
 
+# The checks run side by side as separate jobs; the browser tests wait only for the build, and test that
+# exact build. Deploying waits for every job to pass.
 jobs:
-  build:
+  privacy:
+    name: Privacy check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,42 +39,76 @@ jobs:
           if [ -n "${{ github.base_ref }}" ]; then BASE="--base origin/${{ github.base_ref }}"; fi
           python scripts/photos/privacy_check.py --dir public/data/journeys $BASE
 
+  unit:
+    name: Unit and integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
       - name: Unit and integration tests, with coverage
         run: npm run test:coverage
-
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: coverage
           path: coverage
 
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
       # exact versions with hashes, exported from the uv lock (see scripts/photos/README.md)
+      - run: pip install --require-hashes -r scripts/photos/requirements-ci.txt
       - name: Photo pipeline tests
-        run: |
-          pip install --require-hashes -r scripts/photos/requirements-ci.txt
-          cd scripts/photos && python -m pytest -q
-
+        run: cd scripts/photos && python -m pytest -q
       - name: Resume function tests
         run: python -m pytest -q infra/terraform/functions/resume
 
-      - name: End-to-end tests
-        run: npx playwright install --with-deps chromium && npm run test:e2e
-
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build # runs check:content first
-
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist
 
-  deploy:
+  e2e:
+    name: Browser tests
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: dist, path: dist }
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end tests, against the build that will be deployed
+        run: npm run test:e2e
+        env:
+          E2E_DIST: dist
+
+  deploy:
+    needs: [privacy, unit, python, build, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
