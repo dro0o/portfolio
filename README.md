@@ -94,11 +94,11 @@ The same config goes in the `PHOTO_PRIVACY_TOML` GitHub secret (`pbcopy < script
 1. signs in to AWS with GitHub's short-lived OIDC token (no AWS keys in GitHub; only the `production` environment of this repo, limited to `main`, can take the role);
 2. uploads to S3: fingerprinted `assets/` cached for a year, everything else rechecked by browsers on each visit but kept by CloudFront until the next deploy, old files removed last. `spatialanalysis/` (a separate demo deployed by hand) is never touched;
 3. clears the CloudFront cache and waits for it. CloudFront otherwise keeps files as long as their headers allow, and redirects `http://` to `https://`;
-4. smoke-tests `/`, `/projects`, `/resume`, the journey index and `/spatialanalysis/`.
+4. smoke-tests `/`, `/projects`, `/resume`, the journey index, `/spatialanalysis/` and the not-found page.
 
 GitHub settings (Settings → Secrets and variables → Actions): variables `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `DISTRIBUTION_ID`; secret `PHOTO_PRIVACY_TOML`.
 
-The bucket is private: only CloudFront can read it. A small CloudFront Function (`infra/terraform/functions/routes.js`) sends app routes like `/projects` to the app and folders to their `index.html`; a missing file is a real 404.
+The bucket is private: only CloudFront can read it. A small CloudFront Function (`infra/terraform/functions/routes.js`) sends app routes like `/projects` to the app and folders to their `index.html`; a missing address gets the not-found page (`public/404.html`) with a 404.
 
 **Resume download:** the download button on the Resume tab posts a password to `/api/resume`, where a small function checks it against a hash and sends the PDF from a private bucket. The PDF and the password are never in the repo; see [`infra/terraform/README.md`](infra/terraform/README.md#resume-download) to replace either.
 

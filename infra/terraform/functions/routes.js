@@ -4,7 +4,7 @@
 //   /projects, /resume   -> /index.html          (no file extension: an app route)
 //   /spatialanalysis     -> 301 /spatialanalysis/ (the hand-deployed demo is a folder of its own)
 //   /media/x.png         -> unchanged            (a file)
-// Missing files are a real 404 from the bucket.
+// Missing files are a real 404 from the bucket, shown as the site's not-found page (public/404.html).
 function handler(event) {
   var request = event.request
   var uri = request.uri
