@@ -62,15 +62,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
+          version: '0.13.9'
           python-version: '3.12'
-      # exact versions with hashes, exported from the uv lock (see scripts/photos/README.md)
-      - run: pip install --require-hashes -r scripts/photos/requirements-ci.txt
+      # exactly what scripts/photos/uv.lock lists, checked against its hashes; --locked fails if the lock
+      # doesn't match pyproject.toml (no osxphotos: reading the Photos library is Mac-only)
+      - name: Install the test packages
+        working-directory: scripts/photos
+        run: uv sync --locked --group dev
       - name: Photo pipeline tests
-        run: cd scripts/photos && python -m pytest -q
+        working-directory: scripts/photos
+        run: uv run --locked python -m pytest -q
       - name: Resume function tests
-        run: python -m pytest -q infra/terraform/functions/resume
+        working-directory: scripts/photos
+        run: uv run --locked python -m pytest -q ../../infra/terraform/functions/resume
 
   build:
     name: Build

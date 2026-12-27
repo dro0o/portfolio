@@ -39,3 +39,18 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: ci
+        
+  - package-ecosystem: uv
+    directory: /scripts/photos
+    target-branch: develop
+    schedule:
+      interval: monthly
+      time: "06:17"
+      timezone: America/Los_Angeles
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: deps

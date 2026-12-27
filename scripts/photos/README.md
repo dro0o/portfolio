@@ -99,12 +99,9 @@ That writes to `public/data/journeys-dev/` (git-ignored). Point the site at it w
 
 ## Tests in CI
 
-CI runs the tests with plain `pip`, installing the exact, hash-checked versions in `requirements-ci.txt` (pytest, reverse_geocoder, pycountry and what they need; no osxphotos).
-
-That file is exported from your `uv.lock`. After changing the dependencies in `pyproject.toml`, or to take newer versions, refresh both from `scripts/photos`:
+CI installs exactly what `uv.lock` lists (pytest, reverse_geocoder, pycountry and what they need; no osxphotos) and runs the tests with `uv`, the same way as locally. Dependabot opens pull requests when newer versions are out, updating `uv.lock`. After changing the dependencies in `pyproject.toml` yourself, refresh the lock and commit both:
 
 ```bash
-uv lock --upgrade      # or just `uv lock` after editing pyproject.toml
-uv export --frozen --group dev --no-emit-project --format requirements-txt -o requirements-ci.txt
+uv lock            # or `uv lock --upgrade` to take every newer version now
 uv run --group dev pytest -q
 ```

@@ -5,7 +5,6 @@ dist/
 # photo pipeline: private config, local env, dev-only sample output
 scripts/photos/config.local.toml
 scripts/photos/.venv/
-scripts/photos/uv.lock
 __pycache__/
 public/data/journeys-dev/
 .env*.local

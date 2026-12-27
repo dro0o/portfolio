@@ -111,7 +111,7 @@ export AWS_PROFILE=pittman-tf     # after: aws login --profile pittman
 cd infra/terraform && terraform plan && terraform apply
 ```
 
-**Dependencies:** npm packages and GitHub Actions are pinned to exact versions (and actions to commits); `.npmrc` turns off packages' install scripts. Dependabot (`.github/dependabot.yml`) opens pull requests into `develop` for new versions once they've been out for a week (a month for major versions): npm weekly, with minor and patch updates grouped, and actions monthly. The Python test packages are refreshed by hand ([`scripts/photos/README.md`](scripts/photos/README.md#tests-in-ci)).
+**Dependencies:** npm packages and GitHub Actions are pinned to exact versions (and actions to commits); `.npmrc` turns off packages' install scripts. Dependabot (`.github/dependabot.yml`) opens pull requests into `develop` for new versions once they've been out for a week (a month for major versions): npm weekly, with minor and patch updates grouped; GitHub Actions and the photo pipeline's Python packages (`scripts/photos/uv.lock`, see [`scripts/photos/README.md`](scripts/photos/README.md#tests-in-ci)) monthly.
 
 **Releasing:** work on a feature branch (open a pull request if you want it tested before merging), merge to `develop` (tests run), then to `main` (tests, then deploy), and tag:
 
