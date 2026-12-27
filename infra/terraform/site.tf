@@ -1,12 +1,76 @@
 # The live site, adopted as it was set up by hand in Feb 2024 (from `plan -generate-config-out`, cleaned
-# up: read-only attributes removed). Settings match what is deployed, so the import changes nothing but
-# the project tags. Known follow-ups are marked TODO.
+# up: read-only attributes removed), since then changed here.
 
 resource "aws_s3_bucket" "site" {
   bucket = local.site_bucket
-  # Website hosting (index.html), the public-read bucket policy and encryption are left as they are and
-  # not managed here yet; CloudFront reads the bucket through its website endpoint.
+  # Encryption is left as it was set up and isn't managed here.
   lifecycle { prevent_destroy = true }
+}
+
+# Only this distribution may read the bucket (and list it, so a missing file is a 404, not a 403).
+data "aws_iam_policy_document" "site_bucket" {
+  statement {
+    sid       = "CloudFrontReads"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.site.arn}/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.site.arn]
+    }
+  }
+  statement {
+    sid       = "CloudFrontLists"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.site.arn]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.site.arn]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "site" {
+  bucket = aws_s3_bucket.site.id
+  policy = data.aws_iam_policy_document.site_bucket.json
+}
+
+# No public access to the bucket, ever.
+resource "aws_s3_bucket_public_access_block" "site" {
+  bucket                  = aws_s3_bucket.site.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+  depends_on              = [aws_s3_bucket_policy.site]
+}
+
+# CloudFront signs its requests to the bucket, so the bucket can tell it apart from everyone else.
+resource "aws_cloudfront_origin_access_control" "site" {
+  name                              = "pittman-site"
+  description                       = "CloudFront reads the pittman.dev bucket"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
+# Runs at CloudFront on every request: maps folders to their index.html and app routes (/projects,
+# /resume, ...) to the app, which a private bucket no longer does by itself. See functions/routes.js.
+resource "aws_cloudfront_function" "routes" {
+  name    = "pittman-routes"
+  runtime = "cloudfront-js-2.0"
+  comment = "Folders to index.html, app routes to /index.html"
+  publish = true
+  code    = file("${path.module}/functions/routes.js")
 }
 
 resource "aws_cloudfront_distribution" "site" {
@@ -16,19 +80,38 @@ resource "aws_cloudfront_distribution" "site" {
   http_version    = "http2and3"
   price_class     = "PriceClass_All"
 
+  # the bucket itself, read privately over HTTPS
   origin {
-    origin_id           = "pittmanportfolios3"
-    domain_name         = "${local.site_bucket}.s3-website-us-east-1.amazonaws.com"
-    connection_attempts = 3
-    connection_timeout  = 10
+    origin_id                = "pittmanportfolios3"
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+    connection_attempts      = 3
+    connection_timeout       = 10
+  }
+
+  # the resume function (resume.tf), reached at /api/resume
+  origin {
+    origin_id                = "resume-api"
+    domain_name              = trimsuffix(trimprefix(aws_lambda_function_url.resume.function_url, "https://"), "/")
+    origin_access_control_id = aws_cloudfront_origin_access_control.resume.id
     custom_origin_config {
-      http_port                = 80
-      https_port               = 443
-      origin_protocol_policy   = "http-only" # S3 website endpoints only speak HTTP
-      origin_ssl_protocols     = ["SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2"] # unused with http-only
-      origin_keepalive_timeout = 5
-      origin_read_timeout      = 30
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
     }
+  }
+
+  # /api/resume: never cached, and the request (POST body, headers) goes to the function as sent
+  ordered_cache_behavior {
+    path_pattern             = "/api/resume"
+    target_origin_id         = "resume-api"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = false
+    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # AWS managed "CachingDisabled"
+    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac" # AWS managed "AllViewerExceptHostHeader"
+    viewer_protocol_policy   = "https-only"
   }
 
   default_cache_behavior {
@@ -36,19 +119,18 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods  = ["GET", "HEAD"]
     cached_methods   = ["GET", "HEAD"]
     compress         = true
-    # TODO: AWS managed "CachingDisabled": every request goes back to S3. Switch to "CachingOptimized"
-    # (658327ea-f89d-4fab-a63d-7e88639e58f6) now that deploys clear the cache.
-    cache_policy_id = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
-    # TODO: "redirect-to-https" so plain http:// visits are upgraded.
-    viewer_protocol_policy = "allow-all"
-  }
-
-  # app routes like /projects aren't files: S3 says 404 and CloudFront serves the app instead
-  custom_error_response {
-    error_code            = 404
-    response_code         = 200
-    response_page_path    = "/index.html"
-    error_caching_min_ttl = 60
+    # AWS managed "CachingOptimized": CloudFront keeps each file as long as its Cache-Control header
+    # allows. The deploy (ci.yml) gives every file a year at CloudFront (s-maxage) while browsers check
+    # back on each visit for all but the fingerprinted assets/; files without a header, like the
+    # hand-deployed spatialanalysis/, are kept a day. Every deploy clears the whole cache, so a new
+    # version still shows up at once. Query strings and cookies are left out of the cache key.
+    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    # plain http:// visits get a permanent redirect to https://
+    viewer_protocol_policy = "redirect-to-https"
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.routes.arn
+    }
   }
 
   restrictions {

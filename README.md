@@ -37,23 +37,14 @@ npm run preview        # serve dist/
 
 ## What's on the page
 
-Everything is one page. `/`, `/who`, `/projects` and `/resume` open the card on that tab; a hash selects
-an item (`/projects#glacier-social`). Old `/map?focus=project:<id>` links redirect.
+Everything is one page. `/`, `/who`, `/projects` and `/resume` open the card on that tab; a hash selects an item (`/projects#glacier-social`). Old `/map?focus=project:<id>` links redirect.
 
-- **Card** (left; a bottom sheet on phones): About (with *Travel Highlights*, buttons that replay a trip on
-  the globe), Projects (poster, preview video, links, tech) and Resume. On phones, drag or tap the bar at
-  the top of the sheet to open or close it; nothing else changes its height.
-- **Globe:** projects as regions, work, study and certifications as pins (hollow when remote), travel as
-  stops and arcs that fade from deep blue (oldest) to mint (newest). Selecting anything flies to it and
-  pulses it in its own color; tooltips stay on their point and out from under the timeline.
+- **Card** (left; a bottom sheet on phones): About (with *Travel Highlights*, buttons that replay a trip on the globe), Projects (poster, preview video, links, tech) and Resume. On phones, drag or tap the bar at the top of the sheet to open or close it; nothing else changes its height.
+- **Globe:** projects as regions, work, study and certifications as pins (hollow when remote), travel as stops and arcs that fade from deep blue (oldest) to mint (newest). Selecting anything flies to it and pulses it in its own color; tooltips stay on their point and out from under the timeline.
 - **Layer chips:** Projects, Work & Study, Travels (top right; on phones behind the layers button in the timeline).
-- **Timeline:** photo histogram and Study/Work/Certs lanes. Drag across months to focus, tap a year, drag the
-  window to move it, arrow keys move it a month (Shift: a year). **Play** rolls a 12-month window through time,
-  following the travel (pulling out ahead of long flights) and ends back at the opening view. The **globe
-  button** resets to that opening view: all years, every layer, the globe slowly turning.
+- **Timeline:** photo histogram and Study/Work/Certs lanes. Drag across months to focus, tap a year, drag the window to move it, arrow keys move it a month (Shift: a year). **Play** rolls a 12-month window through time, following the travel (pulling out ahead of long flights) and ends back at the opening view. The **globe button** resets to that opening view: all years, every layer, the globe slowly turning.
 
-Colors come from the logo: its bright outline gradient (`site.yml` theme) is for buttons and tabs only; the
-data uses the logo's soft fill colors (`src/lib/career.js`, `src/lib/journeys.js`).
+Colors come from the logo: its bright outline gradient (`site.yml` theme) is for buttons and tabs only; the data uses the logo's soft fill colors (`src/lib/career.js`, `src/lib/journeys.js`).
 
 ## Content and display are separate
 
@@ -69,19 +60,13 @@ data uses the logo's soft fill colors (`src/lib/career.js`, `src/lib/journeys.js
 | Images, videos, PDFs | `public/media/...` | none |
 | Layout, styling, behaviour | `src/` | yes |
 
-Every content file is validated against `src/content/schema.js`: `npm run check:content` (also run before
-every build) reports typos, unknown tech keys, bad coordinates, ids that won't work in URLs and missing media.
-In dev, problems show as a red banner. **YAML tips:** coordinates are `[longitude, latitude]`; quote values
-containing `: `, and inside `{ … }` quote any value with a comma: `{ label: 'Madison, WI', center: [-89.41, 43.08] }`.
+Every content file is validated against `src/content/schema.js`: `npm run check:content` (also run before every build) reports typos, unknown tech keys, bad coordinates, ids that won't work in URLs and missing media. In dev, problems show as a red banner. **YAML tips:** coordinates are `[longitude, latitude]`; quote values containing `: `, and inside `{ … }` quote any value with a comma: `{ label: 'Madison, WI', center: [-89.41, 43.08] }`.
 
-For local development you can point at another basemap or journey data in `.env.local`:
-`VITE_MAP_STYLE=...`, `VITE_JOURNEYS_BASE=/data/journeys-dev`.
+For local development you can point at another basemap or journey data in `.env.local`: `VITE_MAP_STYLE=...`, `VITE_JOURNEYS_BASE=/data/journeys-dev`.
 
 ## Travel data from Apple Photos
 
-`scripts/photos/photos_to_arcs.py` reads photo **metadata only** (time, place, camera, never the photos) from
-the Photos library on the Mac and writes one file per year to `public/data/journeys/`. Details, setup and
-every option: [`scripts/photos/README.md`](scripts/photos/README.md).
+`scripts/photos/photos_to_arcs.py` reads photo **metadata only** (time, place, camera, never the photos) from the Photos library on the Mac and writes one file per year to `public/data/journeys/`. Details, setup and every option: [`scripts/photos/README.md`](scripts/photos/README.md).
 
 ```bash
 npm run journeys                          # update the years that aren't final yet
@@ -100,37 +85,35 @@ Privacy, all configured in the git-ignored `scripts/photos/config.local.toml`:
 - coordinates are rounded to 2 decimals (~1 km) and altitude is never published;
 - years become final once past the buffer and only change on purpose (`--rebuild`; CI enforces it on PRs).
 
-The same config goes in the `PHOTO_PRIVACY_TOML` GitHub secret (`pbcopy < scripts/photos/config.local.toml`,
-then paste it over the secret) so CI can check the published files against the masks. Update it whenever
-the masks change.
+The same config goes in the `PHOTO_PRIVACY_TOML` GitHub secret (`pbcopy < scripts/photos/config.local.toml`, then paste it over the secret) so CI can check the published files against the masks. Update it whenever the masks change.
 
 ## Deploy
 
-**CI/CD** (`.github/workflows/ci.yml`): every push to any branch, and every PR, runs the privacy check, unit,
-integration, Python and end-to-end tests and the build. A push to **`main`** then deploys:
+**CI/CD** (`.github/workflows/ci.yml`): every push to `main` or `develop`, every version tag and every pull request runs the privacy check, unit, integration, Python and end-to-end tests and the build. Other branches are tested once they have a pull request. A push to **`main`** then deploys:
 
-1. signs in to AWS with GitHub's short-lived OIDC token (no AWS keys in GitHub; only `main` of this repo can
-   take the role);
-2. uploads to S3: fingerprinted `assets/` cached for a year, everything else revalidated on each visit, old
-   files removed last. `spatialanalysis/` (a separate demo deployed by hand) is never touched;
-3. clears the CloudFront cache and waits for it;
+1. signs in to AWS with GitHub's short-lived OIDC token (no AWS keys in GitHub; only the `production` environment of this repo, limited to `main`, can take the role);
+2. uploads to S3: fingerprinted `assets/` cached for a year, everything else rechecked by browsers on each visit but kept by CloudFront until the next deploy, old files removed last. `spatialanalysis/` (a separate demo deployed by hand) is never touched;
+3. clears the CloudFront cache and waits for it. CloudFront otherwise keeps files as long as their headers allow, and redirects `http://` to `https://`;
 4. smoke-tests `/`, `/projects`, `/resume`, the journey index and `/spatialanalysis/`.
 
-GitHub settings (Settings → Secrets and variables → Actions): variables `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`,
-`DISTRIBUTION_ID`; secret `PHOTO_PRIVACY_TOML`.
+GitHub settings (Settings → Secrets and variables → Actions): variables `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `DISTRIBUTION_ID`; secret `PHOTO_PRIVACY_TOML`.
 
-**Infrastructure** (`infra/`): Terraform for the existing S3 bucket and CloudFront distribution (imported as
-they were) and the GitHub deploy role; IAM policies for the person running it. Setup and credentials
-(`aws login`, the `pittman-tf` profile): [`infra/terraform/README.md`](infra/terraform/README.md),
-[`infra/iam/README.md`](infra/iam/README.md).
+The bucket is private: only CloudFront can read it. A small CloudFront Function (`infra/terraform/functions/routes.js`) sends app routes like `/projects` to the app and folders to their `index.html`; a missing file is a real 404.
+
+**Resume download:** the download button on the Resume tab posts a password to `/api/resume`, where a small function checks it against a hash and sends the PDF from a private bucket. The PDF and the password are never in the repo; see [`infra/terraform/README.md`](infra/terraform/README.md#resume-download) to replace either.
+
+After changing `spatialanalysis/` by hand, clear its cache so visitors don't wait up to a day for the new files: `aws cloudfront create-invalidation --distribution-id EDYJJ0B4WDLN7 --paths '/spatialanalysis/*'`.
+
+**Infrastructure** (`infra/`): Terraform for the existing S3 bucket and CloudFront distribution (imported as they were) and the GitHub deploy role; IAM policies for the person running it. Setup and credentials (`aws login`, the `pittman-tf` profile): [`infra/terraform/README.md`](infra/terraform/README.md), [`infra/iam/README.md`](infra/iam/README.md).
 
 ```bash
 export AWS_PROFILE=pittman-tf     # after: aws login --profile pittman
 cd infra/terraform && terraform plan && terraform apply
 ```
 
-**Releasing:** work on a feature branch, merge to `develop` (tests run), then to `main` (tests, then deploy),
-and tag:
+**Dependencies:** npm packages and GitHub Actions are pinned to exact versions (and actions to commits); `.npmrc` turns off packages' install scripts. Dependabot (`.github/dependabot.yml`) opens pull requests into `develop` for new versions once they've been out for a week (a month for major versions): npm weekly, with minor and patch updates grouped, and actions monthly. The Python test packages are refreshed by hand ([`scripts/photos/README.md`](scripts/photos/README.md#tests-in-ci)).
+
+**Releasing:** work on a feature branch (open a pull request if you want it tested before merging), merge to `develop` (tests run), then to `main` (tests, then deploy), and tag:
 
 ```bash
 git checkout develop && git pull && git merge --no-ff feature/x && git push origin develop
@@ -155,11 +138,9 @@ npm run test:coverage         # unit + integration with coverage: a summary here
 | Python | `npm run test:py` | `scripts/photos/tests`: masks, merging, trips, recurring places, filters, frozen years, `--year`, `--explain`, config validation and the privacy check, on a synthetic fixture |
 | End-to-end | `npm run test:e2e` | `tests/e2e`: a production build in Chromium, desktop and phone: tabs, deep links, selection, layers, play (to the end), the reset button, trips, the sheet, no WebGL errors |
 
-Coverage fails below set floors (`vitest.config.js`), so it can't quietly slip; CI keeps the HTML report as
-an artifact. The globe component needs WebGL, so it is covered by the browser tests instead.
+Coverage fails below set floors (`vitest.config.js`), so it can't quietly slip; CI keeps the HTML report as an artifact. The globe component needs WebGL, so it is covered by the browser tests instead.
 
-First time only: `npx playwright install chromium` (or set `PW_CHROMIUM` to an installed Chrome). The e2e run
-is offline: a plain basemap and the synthetic journeys in `tests/e2e/fixtures/journeys`.
+First time only: `npx playwright install chromium` (or set `PW_CHROMIUM` to an installed Chrome). The e2e run is offline: a plain basemap and the synthetic journeys in `tests/e2e/fixtures/journeys`.
 
 ## Repository layout
 
@@ -175,5 +156,4 @@ infra/              Terraform and IAM policies
 
 ## Versions
 
-`v1-legacy` is the original Create React App site; `v2.x.x` the multi-page Vue site (its pages live on in
-the `v2.0.1` tag); `v3.x.x` the globe.
+`v1-legacy` is the original Create React App site; `v2.x.x` the multi-page Vue site (its pages live on in the `v2.0.1` tag); `v3.x.x` the globe.

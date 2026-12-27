@@ -7,7 +7,7 @@
       "Action": "s3:*",
       "Resource": [
         "arn:aws:s3:::pittmanportfolio", "arn:aws:s3:::pittmanportfolio/*",
-        "arn:aws:s3:::pittman-*", "arn:aws:s3:::pittman-*/*"
+        "arn:aws:s3:::pittman-tfstate-211125600097", "arn:aws:s3:::pittman-tfstate-211125600097/*"
       ]
     },
     {
@@ -27,6 +27,12 @@
       "Resource": "arn:aws:cloudfront::211125600097:distribution/EDYJJ0B4WDLN7"
     },
     {
+      "Sid": "CloudFrontFunctionTags",
+      "Effect": "Allow",
+      "Action": ["cloudfront:TagResource", "cloudfront:UntagResource", "cloudfront:ListTagsForResource"],
+      "Resource": "arn:aws:cloudfront::211125600097:function/pittman-*"
+    },
+    {
       "Sid": "CloudFrontPieces",
       "Effect": "Allow",
       "Action": [
@@ -44,82 +50,52 @@
       "Resource": "*"
     },
     {
-      "Sid": "ResumeFunction",
+      "Sid": "DnsRead",
       "Effect": "Allow",
-      "Action": "lambda:*",
-      "Resource": "arn:aws:lambda:us-east-1:211125600097:function:pittman-*"
-    },
-    {
-      "Sid": "FunctionLogs",
-      "Effect": "Allow",
-      "Action": [
-        "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:DescribeLogGroups",
-        "logs:TagResource", "logs:ListTagsForResource"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "Secrets",
-      "Effect": "Allow",
-      "Action": [
-        "ssm:PutParameter", "ssm:GetParameter", "ssm:GetParameters", "ssm:DeleteParameter",
-        "ssm:AddTagsToResource", "ssm:ListTagsForResource"
-      ],
-      "Resource": "arn:aws:ssm:us-east-1:211125600097:parameter/pittman/*"
-    },
-    {
-      "Sid": "SecretsDescribe",
-      "Effect": "Allow",
-      "Action": "ssm:DescribeParameters",
-      "Resource": "*"
-    },
-    {
-      "Sid": "UmamiImages",
-      "Effect": "Allow",
-      "Action": "ecr:*",
-      "Resource": "arn:aws:ecr:us-east-1:211125600097:repository/pittman-*"
-    },
-    {
-      "Sid": "EcrLogin",
-      "Effect": "Allow",
-      "Action": "ecr:GetAuthorizationToken",
-      "Resource": "*"
-    },
-    {
-      "Sid": "AnalyticsServer",
-      "Effect": "Allow",
-      "Action": "lightsail:*",
-      "Resource": "*"
-    },
-    {
-      "Sid": "Dns",
-      "Effect": "Allow",
-      "Action": ["route53:ChangeResourceRecordSets", "route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:ListTagsForResource"],
+      "Action": ["route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:ListTagsForResource"],
       "Resource": "arn:aws:route53:::hostedzone/Z083659925B4FL264I7F0"
     },
     {
-      "Sid": "DnsRead",
+      "Sid": "DnsAndCertificatesList",
       "Effect": "Allow",
       "Action": ["route53:ListHostedZones", "route53:GetChange", "acm:ListCertificates", "acm:DescribeCertificate", "acm:ListTagsForCertificate"],
       "Resource": "*"
     },
     {
-      "Sid": "RolesForGitHubAndLambda",
+      "Sid": "RolesRead",
       "Effect": "Allow",
       "Action": [
-        "iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:UpdateRole", "iam:UpdateAssumeRolePolicy",
-        "iam:TagRole", "iam:UntagRole", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies",
-        "iam:PutRolePolicy", "iam:GetRolePolicy", "iam:DeleteRolePolicy",
-        "iam:ListInstanceProfilesForRole"
+        "iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies",
+        "iam:ListInstanceProfilesForRole", "iam:TagRole", "iam:UntagRole"
       ],
       "Resource": "arn:aws:iam::211125600097:role/pittman-*"
     },
     {
-      "Sid": "PassOnlyToLambda",
+      "Sid": "RolesOnlyWithTheBoundary",
       "Effect": "Allow",
-      "Action": "iam:PassRole",
+      "Action": [
+        "iam:CreateRole", "iam:PutRolePermissionsBoundary",
+        "iam:PutRolePolicy", "iam:DeleteRolePolicy"
+      ],
       "Resource": "arn:aws:iam::211125600097:role/pittman-*",
-      "Condition": { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }
+      "Condition": { "StringEquals": { "iam:PermissionsBoundary": "arn:aws:iam::211125600097:policy/pittman-role-boundary" } }
+    },
+    {
+      "Sid": "RolesChange",
+      "Effect": "Allow",
+      "Action": ["iam:UpdateRole", "iam:UpdateRoleDescription", "iam:UpdateAssumeRolePolicy", "iam:DeleteRole"],
+      "Resource": "arn:aws:iam::211125600097:role/pittman-*"
+    },
+    {
+      "Sid": "KeepTheBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:CreatePolicy", "iam:CreatePolicyVersion", "iam:SetDefaultPolicyVersion",
+        "iam:DeletePolicy", "iam:DeletePolicyVersion",
+        "iam:AttachUserPolicy", "iam:PutUserPolicy", "iam:PutUserPermissionsBoundary", "iam:DeleteUserPermissionsBoundary"
+      ],
+      "Resource": "*"
     },
     {
       "Sid": "GitHubOidcProvider",
