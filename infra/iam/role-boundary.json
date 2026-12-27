@@ -14,6 +14,31 @@
       "Resource": "arn:aws:s3:::pittmanportfolio/*"
     },
     {
+      "Sid": "ResumeFunctionReadsTheResume",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::pittman-resume-211125600097/*"
+    },
+    {
+      "Sid": "ResumeFunctionReadsThePasswordHash",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:aws:ssm:us-east-1:211125600097:parameter/pittman/*"
+    },
+    {
+      "Sid": "ResumeFunctionDecryptsThroughParameterStore",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": { "StringEquals": { "kms:ViaService": "ssm.us-east-1.amazonaws.com" } }
+    },
+    {
+      "Sid": "FunctionsWriteTheirLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:211125600097:log-group:/aws/lambda/pittman-*:*"
+    },
+    {
       "Sid": "ClearCache",
       "Effect": "Allow",
       "Action": ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"],

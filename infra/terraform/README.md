@@ -33,3 +33,20 @@ The state (what Terraform manages) lives in the `pittman-tfstate-211125600097` b
 ## The private bucket
 
 CloudFront reads the site bucket privately (Origin Access Control); the bucket policy lets only this distribution read it, and the bucket blocks all public access. Because a private bucket doesn't serve index pages or know the app's routes, the CloudFront Function in `functions/routes.js` does that on every request (tested in `tests/unit/cloudfront-routes.test.js`).
+
+## Resume download
+
+`resume.tf` builds it: a private bucket for the PDF, the function in `functions/resume/handler.py` (Python, with tests in `test_handler.py`), its role and 30-day log, and the `/api/resume` route in `site.tf`. Attach `pittman-terraform-resume` to `andrew-cli` while working on it. The PDF and the password are kept out of Terraform and git:
+
+```bash
+# put up (or replace) the resume; earlier versions are kept in the bucket
+aws s3 cp path/to/AndrewPittman_Resume.pdf s3://pittman-resume-211125600097/resume.pdf
+
+# set or change the password (asked for, never shown or saved; only its hash goes to Parameter Store)
+python3 infra/terraform/functions/resume/set-password.py
+
+# who downloaded, or tried to (time, result, IP address, browser), last 7 days
+aws logs tail /aws/lambda/pittman-resume --since 7d --format short | grep resume_download
+```
+
+A new password takes effect within about 5 minutes. The PDF has to stay under about 4 MB (the function's reply limit).

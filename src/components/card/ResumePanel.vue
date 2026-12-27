@@ -6,6 +6,7 @@ import content from '../../content/index.js'
 import { formatRange, spanOf } from '../../lib/dates.js'
 import { career, initials } from '../../lib/career.js'
 import { ui, select } from '../../state/ui.js'
+import ResumeDownload from '../ResumeDownload.vue'
 
 const { education, certifications, skills, experience } = content.resume
 const idOf = new Map(career.map((c) => [c.src, c.id]))
@@ -41,7 +42,10 @@ watch(() => ui.selected, async (id) => {
 
 <template>
   <div class="resume">
-    <h2 class="section-title">Education</h2>
+    <div class="title-row">
+      <h2 class="section-title">Education</h2>
+      <ResumeDownload />
+    </div>
     <div v-for="e in edu" :id="`r-${e.id}`" :key="e.degree" class="entry" :class="{ sel: ui.selected === e.id, geo: hasPin(e) }"
       v-bind="geoAttrs(e)" @click="pick($event, e)" @keydown.enter="pick($event, e)">
       <component :is="e.url ? 'a' : 'div'" :href="e.url" target="_blank" rel="noopener" class="flex-none" :aria-label="e.school">
@@ -110,6 +114,7 @@ watch(() => ui.selected, async (id) => {
 </template>
 
 <style scoped>
+.title-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
 .resume { color: #fff; }
 /* same face as the name on the About tab */
 .section-title { font-family: var(--font-body); font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; margin: 2px 0 10px; }

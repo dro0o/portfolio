@@ -57,6 +57,9 @@ jobs:
           pip install --require-hashes -r scripts/photos/requirements-ci.txt
           cd scripts/photos && python -m pytest -q
 
+      - name: Resume function tests
+        run: python -m pytest -q infra/terraform/functions/resume
+
       - name: End-to-end tests
         run: npx playwright install --with-deps chromium && npm run test:e2e
 

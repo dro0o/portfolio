@@ -89,6 +89,31 @@ resource "aws_cloudfront_distribution" "site" {
     connection_timeout       = 10
   }
 
+  # the resume function (resume.tf), reached at /api/resume
+  origin {
+    origin_id                = "resume-api"
+    domain_name              = trimsuffix(trimprefix(aws_lambda_function_url.resume.function_url, "https://"), "/")
+    origin_access_control_id = aws_cloudfront_origin_access_control.resume.id
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
+  # /api/resume: never cached, and the request (POST body, headers) goes to the function as sent
+  ordered_cache_behavior {
+    path_pattern             = "/api/resume"
+    target_origin_id         = "resume-api"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = false
+    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # AWS managed "CachingDisabled"
+    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac" # AWS managed "AllViewerExceptHostHeader"
+    viewer_protocol_policy   = "https-only"
+  }
+
   default_cache_behavior {
     target_origin_id = "pittmanportfolios3"
     allowed_methods  = ["GET", "HEAD"]

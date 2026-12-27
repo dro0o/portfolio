@@ -19,7 +19,7 @@ Detach each Terraform policy when you're done with that work.
 Terraform creates roles (the GitHub deploy role now, a Lambda role in phase 2). Being able to create a role and write its permissions is normally enough to make an admin role and take it on. To rule that out, every `pittman-*` role must carry `pittman-role-boundary`:
 
 - `terraform-bootstrap.json` only lets `andrew-cli` create a role, or change its permissions, when the role carries that boundary (`RolesOnlyWithTheBoundary`), and never lets it remove a boundary or edit any policy (`KeepTheBoundary`).
-- A role's real permissions are what its own policy allows **and** the boundary allows. So whatever a `pittman-*` role is given, it can never do more than `role-boundary.json` lists: today, updating the site's files and clearing its CloudFront cache.
+- A role's real permissions are what its own policy allows **and** the boundary allows. So whatever a `pittman-*` role is given, it can never do more than `role-boundary.json` lists: updating the site's files and clearing its CloudFront cache (the deploy role), and reading the resume, its password hash and writing its log (the resume function).
 
 When a new role needs more (phase 2's Lambda needs to read its bucket and the password), add exactly that to `role-boundary.json` and update `pittman-role-boundary` in the console, as root.
 
