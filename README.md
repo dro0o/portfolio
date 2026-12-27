@@ -91,12 +91,14 @@ The same config goes in the `PHOTO_PRIVACY_TOML` GitHub secret (`pbcopy < script
 
 **CI/CD** (`.github/workflows/ci.yml`): every push to any branch, and every PR, runs the privacy check, unit, integration, Python and end-to-end tests and the build. A push to **`main`** then deploys:
 
-1. signs in to AWS with GitHub's short-lived OIDC token (no AWS keys in GitHub; only `main` of this repo can take the role);
-2. uploads to S3: fingerprinted `assets/` cached for a year, everything else revalidated on each visit, old files removed last. `spatialanalysis/` (a separate demo deployed by hand) is never touched;
-3. clears the CloudFront cache and waits for it;
+1. signs in to AWS with GitHub's short-lived OIDC token (no AWS keys in GitHub; only the `production` environment of this repo, limited to `main`, can take the role);
+2. uploads to S3: fingerprinted `assets/` cached for a year, everything else rechecked by browsers on each visit but kept by CloudFront until the next deploy, old files removed last. `spatialanalysis/` (a separate demo deployed by hand) is never touched;
+3. clears the CloudFront cache and waits for it. CloudFront otherwise keeps files as long as their headers allow, and redirects `http://` to `https://`;
 4. smoke-tests `/`, `/projects`, `/resume`, the journey index and `/spatialanalysis/`.
 
 GitHub settings (Settings → Secrets and variables → Actions): variables `AWS_DEPLOY_ROLE_ARN`, `SITE_BUCKET`, `DISTRIBUTION_ID`; secret `PHOTO_PRIVACY_TOML`.
+
+After changing `spatialanalysis/` by hand, clear its cache so visitors don't wait up to a day for the new files: `aws cloudfront create-invalidation --distribution-id EDYJJ0B4WDLN7 --paths '/spatialanalysis/*'`.
 
 **Infrastructure** (`infra/`): Terraform for the existing S3 bucket and CloudFront distribution (imported as they were) and the GitHub deploy role; IAM policies for the person running it. Setup and credentials (`aws login`, the `pittman-tf` profile): [`infra/terraform/README.md`](infra/terraform/README.md), [`infra/iam/README.md`](infra/iam/README.md).
 

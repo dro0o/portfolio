@@ -82,14 +82,15 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
 
-      # Hashed build files never change, so browsers keep them for a year; everything else is checked
-      # on each visit so a deploy shows up at once. Upload new files first, delete old ones last.
+      # Hashed build files never change, so browsers keep them for a year. Everything else is checked by
+      # browsers on each visit (max-age=0), while CloudFront keeps it until the next deploy clears the
+      # cache (s-maxage). Upload new files first, delete old ones last.
       # spatialanalysis/ is a separate app deployed by hand (the Spatial Analysis project's demo): never touched.
       - name: Upload
         env: { BUCKET: '${{ vars.SITE_BUCKET }}' }
         run: |
           aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
-          aws s3 sync dist "s3://$BUCKET" --exclude "assets/*" --exclude "spatialanalysis/*" --cache-control "public,max-age=0,must-revalidate"
+          aws s3 sync dist "s3://$BUCKET" --exclude "assets/*" --exclude "spatialanalysis/*" --cache-control "public,max-age=0,s-maxage=31536000,must-revalidate"
           aws s3 sync dist "s3://$BUCKET" --delete --exclude "spatialanalysis/*"
 
       - name: Clear the CloudFront cache

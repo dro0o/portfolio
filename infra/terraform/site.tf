@@ -1,6 +1,5 @@
 # The live site, adopted as it was set up by hand in Feb 2024 (from `plan -generate-config-out`, cleaned
-# up: read-only attributes removed). Settings match what is deployed, so the import changes nothing but
-# the project tags. Known follow-ups are marked TODO.
+# up: read-only attributes removed), since then changed here.
 
 resource "aws_s3_bucket" "site" {
   bucket = local.site_bucket
@@ -36,11 +35,14 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods  = ["GET", "HEAD"]
     cached_methods   = ["GET", "HEAD"]
     compress         = true
-    # TODO: AWS managed "CachingDisabled": every request goes back to S3. Switch to "CachingOptimized"
-    # (658327ea-f89d-4fab-a63d-7e88639e58f6) now that deploys clear the cache.
-    cache_policy_id = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
-    # TODO: "redirect-to-https" so plain http:// visits are upgraded.
-    viewer_protocol_policy = "allow-all"
+    # AWS managed "CachingOptimized": CloudFront keeps each file as long as its Cache-Control header
+    # allows. The deploy (ci.yml) gives every file a year at CloudFront (s-maxage) while browsers check
+    # back on each visit for all but the fingerprinted assets/; files without a header, like the
+    # hand-deployed spatialanalysis/, are kept a day. Every deploy clears the whole cache, so a new
+    # version still shows up at once. Query strings and cookies are left out of the cache key.
+    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    # plain http:// visits get a permanent redirect to https://
+    viewer_protocol_policy = "redirect-to-https"
   }
 
   # app routes like /projects aren't files: S3 says 404 and CloudFront serves the app instead
