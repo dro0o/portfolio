@@ -1,4 +1,9 @@
 import * as maplibregl from 'maplibre-gl'
+// MapLibre 6 looks for its worker (which decodes the map tiles) next to its own file, which doesn't exist
+// once Vite has bundled it: without this, the globe draws but no tiles ever appear. `?url` makes Vite ship
+// the worker as a file of its own and hands back its address.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+maplibregl.setWorkerUrl(workerUrl)
 import content from '../content/index.js'
 
 /** Map style from content/site.yml; VITE_MAP_STYLE in .env.local overrides it for dev. */

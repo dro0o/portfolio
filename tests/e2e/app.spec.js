@@ -143,3 +143,12 @@ test('the orbit button circles the view until the map is taken hold of', async (
   await expect(page.getByRole('button', { name: 'Orbit the view' })).toHaveAttribute('aria-pressed', 'false')
   expect(errors).toEqual([])
 })
+
+test('the map tile worker loads, as JavaScript', async ({ page }) => {
+  // MapLibre 6 finds its worker by file address; if the build doesn't ship it, the globe stays black
+  const worker = page.waitForResponse((r) => /maplibre-gl-worker/.test(r.url()))
+  await page.goto('/')
+  const r = await worker
+  expect(r.status()).toBe(200)
+  expect(r.headers()['content-type']).toMatch(/javascript/)
+})
