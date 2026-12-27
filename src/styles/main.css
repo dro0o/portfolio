@@ -50,3 +50,11 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip { margin-left: -1px; }
 .maplibregl-popup-close-button { color: #ccc; font-size: 18px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+
+/* Vuetify 4's reset no longer clears element spacing or the browser's button background (Vuetify 3's did,
+   and the site's layout relies on it), so those rules are put back. They go in Vuetify's own reset layer,
+   the lowest one, so Vuetify's components and this site's styles still override them. */
+@layer vuetify-core.reset {
+  * { padding: 0; margin: 0; }
+  button, input, select, textarea { background-color: transparent; border-style: none; }
+}

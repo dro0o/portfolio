@@ -1,3 +1,6 @@
+// First, before any component's styles: Vuetify 4 puts its CSS in cascade layers, and the order the layers
+// are first seen sets which wins. This declares them in Vuetify's intended order (its reset lowest).
+import 'vuetify/styles/layers'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router.js'

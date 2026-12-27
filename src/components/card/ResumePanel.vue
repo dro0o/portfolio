@@ -61,7 +61,7 @@ watch(() => ui.selected, async (id) => {
     </div>
 
     <template v-if="certifications.length">
-      <h2 class="section-title mt-4">Certifications</h2>
+      <h2 class="section-title next">Certifications</h2>
       <div v-for="c in certs" :id="`r-${c.id}`" :key="c.name" class="entry" :class="{ sel: ui.selected === c.id, geo: hasPin(c) }"
         v-bind="geoAttrs(c)" @click="pick($event, c)" @keydown.enter="pick($event, c)">
         <component :is="c.url ? 'a' : 'div'" :href="c.url" target="_blank" rel="noopener" class="flex-none" :aria-label="c.issuer || c.name">
@@ -77,14 +77,14 @@ watch(() => ui.selected, async (id) => {
       </div>
     </template>
 
-    <h2 class="section-title mt-4">Technical Skills</h2>
+    <h2 class="section-title next">Technical Skills</h2>
     <div v-for="s in skills" :key="s.group" class="mb-2">
       <div class="skill-head">{{ s.group }}</div>
       <div class="entry-sub">{{ s.items }}</div>
     </div>
 
-    <h2 class="section-title mt-4">Experience</h2>
-    <div v-for="g in groups" :key="g.org + g.roles[0].role" class="entry align-start">
+    <h2 class="section-title next">Experience</h2>
+    <div v-for="g in groups" :key="g.org + g.roles[0].role" class="entry top">
       <component :is="g.url ? 'a' : 'div'" :href="g.url" target="_blank" rel="noopener" class="flex-none" :aria-label="g.org">
         <v-avatar v-if="g.logo" :image="g.logo" size="40" />
         <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(g.org) }}</v-avatar>
@@ -119,6 +119,10 @@ watch(() => ui.selected, async (id) => {
 /* same face as the name on the About tab */
 .section-title { font-family: var(--font-body); font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; margin: 2px 0 10px; }
 .entry { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-radius: 10px; }
+/* Vuetify 4's spacing and alignment classes (mt-4, align-start) no longer override styles set here, so
+   these two are set here instead */
+.entry.top { align-items: flex-start; }
+.section-title.next { margin-top: 16px; }
 .entry, .role { border-radius: 8px; transition: background .15s; }
 .geo { cursor: pointer; }
 .geo:hover { background: rgba(255,255,255,.05); }

@@ -8,10 +8,15 @@ import YAML from 'yaml'
 
 const journeys = fileURLToPath(new URL('./fixtures/journeys/', import.meta.url))
 const styleUrl = YAML.parse(readFileSync(fileURLToPath(new URL('../../content/site.yml', import.meta.url)), 'utf8')).map.style
+// a background plus one small GeoJSON shape: GeoJSON is processed in MapLibre's worker, so the worker has
+// to load for the page to work (see 'the map tile worker loads' in app.spec.js)
 const style = {
   version: 8,
-  sources: {},
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0d1a2b' } }],
+  sources: { land: { type: 'geojson', data: { type: 'Polygon', coordinates: [[[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]]] } } },
+  layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': '#0d1a2b' } },
+    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#16283d' } },
+  ],
 }
 
 export const test = base.extend({
