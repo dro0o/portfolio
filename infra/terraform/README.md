@@ -1,12 +1,10 @@
 # Terraform for pittman.dev
 
-Everything AWS-side for the site, as code. Run from your Mac with the `andrew-cli` user, with the
-`pittman-terraform-bootstrap` policy attached while you work (see `../iam`).
+Everything AWS-side for the site, as code. Run from your Mac with the `andrew-cli` user, with the `pittman-terraform-bootstrap` policy attached while you work (see `../iam`).
 
 ## Credentials
 
-`aws login` sessions are read by the AWS CLI; for Terraform, expose them as a process profile once, in
-`~/.aws/config`:
+`aws login` sessions are read by the AWS CLI; for Terraform, expose them as a process profile once, in `~/.aws/config`:
 
 ```ini
 [profile pittman-tf]
@@ -25,9 +23,7 @@ cd .. && terraform init
 terraform plan
 ```
 
-The plan should **import** the bucket and distribution (only their tags change), and **add** the GitHub
-sign-in provider, the deploy role and its policy. Then `terraform apply`, and put the outputs in GitHub
-(Settings → Secrets and variables → Actions → Variables):
+The plan should **import** the bucket and distribution (only their tags change), and **add** the GitHub sign-in provider, the deploy role and its policy. Then `terraform apply`, and put the outputs in GitHub (Settings → Secrets and variables → Actions → Variables):
 
 | Variable | Value |
 |---|---|

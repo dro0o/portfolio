@@ -1,9 +1,6 @@
 # Photo journeys pipeline
 
-Turns the Apple Photos library on this Mac into **metadata-only** journey arcs for the globe.
-No photo, thumbnail or file name ever leaves the Mac. The output follows the deck.gl globe
-flight example: consecutive places become arcs `{time1, time2, lon1, lat1, alt1, lon2, lat2, alt2}`,
-with photo 1 as the start and photo 2 as the stop.
+Turns the Apple Photos library on this Mac into **metadata-only** journey arcs for the globe. No photo, thumbnail or file name ever leaves the Mac. The output follows the deck.gl globe flight example: consecutive places become arcs `{time1, time2, lon1, lat1, alt1, lon2, lat2, alt2}`, with photo 1 as the start and photo 2 as the stop.
 
 ## What gets published
 
@@ -26,9 +23,7 @@ Output, one file per year, in `public/data/journeys/`:
 - `index.json`: `{ version, buffer_days, years: { "2025": { file, arcs, stops, photos, months[12], final } } }`
 - `2025.json`: `{ time_unit: "day" | "hour", arcs: [...], stops: [...] }`. Times are whole days or hours since Jan 1 (UTC) of that year.
 
-A year is **final** once Jan 1 of the next year plus the buffer has passed. Final files are never
-rewritten unless you ask (`--rebuild 2025`), and CI rejects changes to them unless the PR sets
-`ALLOW_REBUILD=2025`.
+A year is **final** once Jan 1 of the next year plus the buffer has passed. Final files are never rewritten unless you ask (`--rebuild 2025`), and CI rejects changes to them unless the PR sets `ALLOW_REBUILD=2025`.
 
 ## One-time setup (Mac)
 
@@ -40,18 +35,13 @@ cp config.example.toml config.local.toml   # then enter the real mask box and st
 uv sync --extra mac           # Python 3.11+ venv with osxphotos
 ```
 
-**Full Disk Access:** System Settings → Privacy & Security → Full Disk Access → add the
-`uv` binary (`which uv`) and your terminal. Without it the Photos library can't be read.
+**Full Disk Access:** System Settings → Privacy & Security → Full Disk Access → add the `uv` binary (`which uv`) and your terminal. Without it the Photos library can't be read.
 
-**CI secret:** paste the contents of `config.local.toml` into a GitHub Actions secret named
-`PHOTO_PRIVACY_TOML`. CI uses it only to check that nothing inside the box was published.
+**CI secret:** paste the contents of `config.local.toml` into a GitHub Actions secret named `PHOTO_PRIVACY_TOML`. CI uses it only to check that nothing inside the box was published.
 
 ## Run
 
-From the repo root, `npm run journeys` runs the script and `npm run journeys:check` runs the privacy check;
-pass flags after `--`, e.g. `npm run journeys -- --year current` or `npm run journeys -- --year 2025`.
-`--year` reads the whole library (so arcs across New Year still line up) but writes only the named
-years, rewriting them even if final. Photos still need to be older than `buffer_days` (90) to appear.
+From the repo root, `npm run journeys` runs the script and `npm run journeys:check` runs the privacy check; pass flags after `--`, e.g. `npm run journeys -- --year current` or `npm run journeys -- --year 2025`. `--year` reads the whole library (so arcs across New Year still line up) but writes only the named years, rewriting them even if final. Photos still need to be older than `buffer_days` (90) to appear.
 
 ```bash
 uv run --extra mac photos_to_arcs.py                 # write public/data/journeys/
@@ -62,10 +52,7 @@ uv run --extra mac photos_to_arcs.py --year current # touch only this year (or -
 uv run privacy_check.py --dir ../../public/data/journeys --config config.local.toml
 ```
 
-Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`,
-`--start-year YEAR`, `--library PATH`, `--list-cameras` (models and counts),
-`--explain PLACE` (every photo whose place mentions PLACE, with its camera, source and why it is kept or dropped;
-`--explain camera:none` lists photos with no camera model, `--explain "near:LAT,LON,KM"` photos within KM of a point).
+Other flags: `--out DIR`, `--config FILE`, `--now 2026-12-14` (pretend date), `--base BRANCH`, `--start-year YEAR`, `--library PATH`, `--list-cameras` (models and counts), `--explain PLACE` (every photo whose place mentions PLACE, with its camera, source and why it is kept or dropped; `--explain camera:none` lists photos with no camera model, `--explain "near:LAT,LON,KM"` photos within KM of a point).
 
 Fix a place name Photos got wrong with a rename rule (the city, or the whole label, near a point):
 ```toml
@@ -97,8 +84,7 @@ launchctl start com.pittman.portfolio-photos     # run once now
 tail -f /tmp/portfolio-photos.log
 ```
 
-It runs Sundays at 10:17 with `--publish`, so new journeys arrive as a pull request you review
-and merge. Unload with `launchctl unload` on the same path.
+It runs Sundays at 10:17 with `--publish`, so new journeys arrive as a pull request you review and merge. Unload with `launchctl unload` on the same path.
 
 ## Developing without the real library
 
@@ -109,5 +95,16 @@ uv run --python 3.12 --no-project python photos_to_arcs.py \
   --input-json fixtures/sample_photos.json --config fixtures/sample_config.toml --now 2026-12-14
 ```
 
-That writes to `public/data/journeys-dev/` (git-ignored). Point the site at it with
-`VITE_JOURNEYS_BASE=/data/journeys-dev` in `.env.local`.
+That writes to `public/data/journeys-dev/` (git-ignored). Point the site at it with `VITE_JOURNEYS_BASE=/data/journeys-dev` in `.env.local`.
+
+## Tests in CI
+
+CI runs the tests with plain `pip`, installing the exact, hash-checked versions in `requirements-ci.txt` (pytest, reverse_geocoder, pycountry and what they need; no osxphotos).
+
+That file is exported from your `uv.lock`. After changing the dependencies in `pyproject.toml`, or to take newer versions, refresh both from `scripts/photos`:
+
+```bash
+uv lock --upgrade      # or just `uv lock` after editing pyproject.toml
+uv export --frozen --group dev --no-emit-project --format requirements-txt -o requirements-ci.txt
+uv run --group dev pytest -q
+```

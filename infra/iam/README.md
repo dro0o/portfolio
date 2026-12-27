@@ -1,12 +1,8 @@
 # IAM for setting up pittman.dev
 
-Policies for the person who runs the AWS CLI and Terraform (`andrew-cli`). Signing the CLI in with
-`aws login` also needs the AWS managed policy `SignInLocalDevelopmentAccess` on the same user. GitHub
-Actions gets its own, much narrower role, which Terraform creates; it never uses these.
+Policies for the person who runs the AWS CLI and Terraform (`andrew-cli`). Signing the CLI in with `aws login` also needs the AWS managed policy `SignInLocalDevelopmentAccess` on the same user. GitHub Actions gets its own, much narrower role, which Terraform creates; it never uses these.
 
-All of these are created and changed by hand in the IAM console, signed in as the account's root user
-(or another admin), never by Terraform and never as `andrew-cli`: the bootstrap policy forbids
-`andrew-cli` from creating or editing policies, so it can't loosen its own limits.
+All of these are created and changed by hand in the IAM console, signed in as the account's root user (or another admin), never by Terraform and never as `andrew-cli`: the bootstrap policy forbids `andrew-cli` from creating or editing policies, so it can't loosen its own limits.
 
 | File | Policy name | Attach to `andrew-cli` |
 |---|---|---|
@@ -20,18 +16,11 @@ Detach each Terraform policy when you're done with that work.
 
 ## The role boundary
 
-Terraform creates roles (the GitHub deploy role now, a Lambda role in phase 2). Being able to create a
-role and write its permissions is normally enough to make an admin role and take it on. To rule that
-out, every `pittman-*` role must carry `pittman-role-boundary`:
+Terraform creates roles (the GitHub deploy role now, a Lambda role in phase 2). Being able to create a role and write its permissions is normally enough to make an admin role and take it on. To rule that out, every `pittman-*` role must carry `pittman-role-boundary`:
 
-- `terraform-bootstrap.json` only lets `andrew-cli` create a role, or change its permissions, when the role
-  carries that boundary (`RolesOnlyWithTheBoundary`), and never lets it remove a boundary or edit any
-  policy (`KeepTheBoundary`).
-- A role's real permissions are what its own policy allows **and** the boundary allows. So whatever a
-  `pittman-*` role is given, it can never do more than `role-boundary.json` lists: today, updating the
-  site's files and clearing its CloudFront cache.
+- `terraform-bootstrap.json` only lets `andrew-cli` create a role, or change its permissions, when the role carries that boundary (`RolesOnlyWithTheBoundary`), and never lets it remove a boundary or edit any policy (`KeepTheBoundary`).
+- A role's real permissions are what its own policy allows **and** the boundary allows. So whatever a `pittman-*` role is given, it can never do more than `role-boundary.json` lists: today, updating the site's files and clearing its CloudFront cache.
 
-When a new role needs more (phase 2's Lambda needs to read its bucket and the password), add exactly
-that to `role-boundary.json` and update `pittman-role-boundary` in the console, as root.
+When a new role needs more (phase 2's Lambda needs to read its bucket and the password), add exactly that to `role-boundary.json` and update `pittman-role-boundary` in the console, as root.
 
 Lightsail and parts of CloudFront don't support narrowing by resource, so those lines use `*`.

@@ -48,8 +48,11 @@ jobs:
           name: coverage
           path: coverage
 
+      # exact versions with hashes, exported from the uv lock (see scripts/photos/README.md)
       - name: Photo pipeline tests
-        run: pip install pytest reverse_geocoder pycountry && cd scripts/photos && python -m pytest -q
+        run: |
+          pip install --require-hashes -r scripts/photos/requirements-ci.txt
+          cd scripts/photos && python -m pytest -q
 
       - name: End-to-end tests
         run: npx playwright install --with-deps chromium && npm run test:e2e
