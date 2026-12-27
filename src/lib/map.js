@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
 import content from '../content/index.js'
 
 /** Map style from content/site.yml; VITE_MAP_STYLE in .env.local overrides it for dev. */
