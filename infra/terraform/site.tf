@@ -78,7 +78,7 @@ resource "aws_cloudfront_function" "routes" {
 resource "aws_cloudfront_function" "viewer_ip" {
   name    = "pittman-viewer-ip"
   runtime = "cloudfront-js-2.0"
-  comment = "Visitor address to the analytics server as x-real-ip"
+  comment = "Visitor address to the analytics server as x-viewer-ip"
   publish = true
   code    = file("${path.module}/functions/viewer-ip.js")
 }
