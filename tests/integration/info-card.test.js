@@ -28,20 +28,37 @@ describe('Info card', () => {
     expect(ui.selected).toBeNull()
   })
 
-  it('the grip toggles the sheet on a tap, and a swipe opens or closes it', async () => {
+  it('the grip moves the sheet one height per swipe, and a tap goes to half or from half to full', async () => {
     const w = mountWithApp(InfoCard)
     const grip = w.find('.grip')
-    await grip.trigger('pointerdown', { clientY: 500, pointerId: 1 })
-    await grip.trigger('pointerup', { clientY: 500, pointerId: 1 })
-    expect(ui.sheetOpen).toBe(true) // tap
-    await grip.trigger('pointerdown', { clientY: 300, pointerId: 1 })
-    await grip.trigger('pointermove', { clientY: 420, pointerId: 1 })
-    await grip.trigger('pointerup', { clientY: 420, pointerId: 1 })
-    expect(ui.sheetOpen).toBe(false) // swipe down
-    await grip.trigger('pointerdown', { clientY: 600, pointerId: 1 })
-    await grip.trigger('pointermove', { clientY: 480, pointerId: 1 })
-    await grip.trigger('pointerup', { clientY: 480, pointerId: 1 })
-    expect(ui.sheetOpen).toBe(true) // swipe up
+    const swipe = async (dy) => {
+      await grip.trigger('pointerdown', { clientY: 400, pointerId: 1 })
+      if (dy) await grip.trigger('pointermove', { clientY: 400 + dy, pointerId: 1 })
+      await grip.trigger('pointerup', { clientY: 400 + dy, pointerId: 1 })
+    }
+    expect(ui.sheet).toBe('half')
+    await swipe(-120); expect(ui.sheet).toBe('full')
+    await swipe(-120); expect(ui.sheet).toBe('full') // already at the top
+    await swipe(120); expect(ui.sheet).toBe('half')
+    await swipe(120); expect(ui.sheet).toBe('peek')
+    await swipe(120); expect(ui.sheet).toBe('peek') // already at the bottom
+    await swipe(0); expect(ui.sheet).toBe('half') // tap from peek
+    await swipe(0); expect(ui.sheet).toBe('full') // tap from half
+    await swipe(0); expect(ui.sheet).toBe('half') // tap from full
+  })
+
+  it('choosing something brings a lowered or full sheet to half, and leaves half alone', async () => {
+    mountWithApp(InfoCard)
+    for (const from of ['peek', 'full', 'half']) {
+      ui.selected = null; ui.sheet = from
+      await nextTick()
+      ui.selected = 'glacier-social'
+      await nextTick()
+      expect(ui.sheet).toBe('half')
+    }
+    ui.sheet = 'peek'; ui.selected = null
+    await nextTick()
+    expect(ui.sheet).toBe('peek') // clearing a choice doesn't move it
   })
 
   it('credits the basemap at its foot', () => {

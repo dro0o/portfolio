@@ -9,7 +9,7 @@ export const ui = reactive({
   range: null, // [from, to): decimal years on month starts (2016 + 2/12 = Mar 2016); [2015, 2016] is all of 2015. null = all years
   layers: { projects: true, career: true, journeys: true },
   playing: false,
-  sheetOpen: false, // phones: bottom sheet expanded
+  sheet: 'half', // phones: the bottom sheet's height, 'peek' (just its bar and tabs), 'half' or 'full'
   brushing: false, // the timeline window is being dragged (the map waits for the drop)
   trip: null, // id of the featured trip being replayed (content/about.yml trips)
   tripRun: 0, // bumps to replay the same trip

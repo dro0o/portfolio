@@ -1,6 +1,6 @@
 <script setup>
 // The floating card: About, Projects and Resume. On phones it becomes a bottom sheet.
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import content from '../../content/index.js'
 import { ui } from '../../state/ui.js'
 import AboutPanel from './AboutPanel.vue'
@@ -22,27 +22,59 @@ function pick(key) {
   if (key === 'about') ui.selected = null
 }
 
-// Phones: the bar at the top of the sheet. Swipe it up to open the sheet, down to close it (it follows your
-// finger, then snaps); a tap, or Enter on the keyboard, toggles.
+// Phones: the sheet rests at one of three heights. 'peek' shows only its bar, tabs and credit, leaving the globe
+// and timeline free; 'half' shares the screen; 'full' is for reading. Swipe the bar up or down to move one
+// height (the sheet follows your finger, then snaps); a tap, or Enter on the keyboard, goes to half from
+// peek or full, and to full from half.
+const SHEETS = ['peek', 'half', 'full']
+const HEIGHT = { peek: 'var(--peek)', half: '38dvh', full: '82dvh' } // as in the styles below
+const gripLabel = { peek: 'Show the card', half: 'Expand the card', full: 'Lower the card' }
 const dragY = ref(0)
 let grab = null
+function step(by) { ui.sheet = SHEETS[Math.max(0, Math.min(2, SHEETS.indexOf(ui.sheet) + by))] }
+function tap() { ui.sheet = ui.sheet === 'half' ? 'full' : 'half' }
 function gripDown(e) { grab = { y: e.clientY }; dragY.value = 0; e.currentTarget.setPointerCapture?.(e.pointerId) }
 function gripMove(e) { if (grab) dragY.value = e.clientY - grab.y }
 function gripUp() {
   if (!grab) return
   const dy = dragY.value
   grab = null; dragY.value = 0
-  if (Math.abs(dy) < 8) ui.sheetOpen = !ui.sheetOpen
-  else if (dy < -40) ui.sheetOpen = true
-  else if (dy > 40) ui.sheetOpen = false
+  if (Math.abs(dy) < 8) tap()
+  else if (dy < -40) step(1)
+  else if (dy > 40) step(-1)
 }
-function gripKey(e) { if (e.detail === 0) ui.sheetOpen = !ui.sheetOpen } // keyboard 'click' only; pointers use gripUp
+function gripKey(e) { if (e.detail === 0) tap() } // keyboard 'click' only; pointers use gripUp
+
+// peek is exactly the bar, the tabs and the map credit (which must stay visible), measured rather than
+// guessed so it holds with any font or text size
+const card = ref(null)
+let sizes
+function measurePeek() {
+  const h = ['.grip', '.top', '.credit'].reduce((sum, s) => sum + (card.value?.querySelector(s)?.offsetHeight ?? 0), 2) // + borders
+  card.value?.style.setProperty('--peek', `${h}px`)
+}
+onMounted(() => {
+  measurePeek()
+  sizes = new ResizeObserver(measurePeek)
+  for (const s of ['.grip', '.top', '.credit']) { const n = card.value?.querySelector(s); if (n) sizes.observe(n) }
+})
+onBeforeUnmount(() => sizes?.disconnect())
+
+// Choosing something (on the globe, the timeline or in the card) brings a lowered or full sheet to half,
+// so both the choice in the card and the globe are in view. The panels scroll to the choice themselves;
+// once the sheet has finished growing, it's scrolled into view again, since it may have been hidden.
+watch(() => ui.selected, (id) => { if (id && ui.sheet !== 'half') ui.sheet = 'half' })
+function settled(e) {
+  if (e.target !== e.currentTarget || e.propertyName !== 'height' || !ui.selected) return
+  const el = document.getElementById(`p-${ui.selected}`) ?? document.getElementById(`r-${ui.selected}`)
+  el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
 </script>
 
 <template>
-  <aside class="card" :class="{ open: ui.sheetOpen, dragging: dragY !== 0 }" aria-label="About, projects and resume"
-    :style="dragY ? { height: `calc(${ui.sheetOpen ? 82 : 38}dvh - ${dragY}px)` } : null">
-    <button class="grip" :aria-label="ui.sheetOpen ? 'Collapse' : 'Expand'" :aria-expanded="ui.sheetOpen"
+  <aside ref="card" class="card" :class="[`sheet-${ui.sheet}`, { dragging: dragY !== 0 }]" aria-label="About, projects and resume"
+    :style="dragY ? { height: `calc(${HEIGHT[ui.sheet]} - ${dragY}px)` } : null" @transitionend="settled">
+    <button class="grip" :aria-label="gripLabel[ui.sheet]" :aria-expanded="ui.sheet !== 'peek'"
       @pointerdown="gripDown" @pointermove="gripMove" @pointerup="gripUp" @pointercancel="gripUp" @click="gripKey"><span /></button>
     <header class="top">
       <img v-if="site.logo" :src="site.logo" alt="" class="logo" />
@@ -86,8 +118,10 @@ function gripKey(e) { if (e.detail === 0) ui.sheetOpen = !ui.sheetOpen } // keyb
      open sheet ran off the top of the screen, taking the bar to close it with it. vh is the fallback for
      browsers without dvh. */
   .card { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 38vh; height: 38dvh; border-radius: 16px 16px 0 0; transition: height .3s ease; }
-  .card.open { height: 82vh; height: 82dvh; }
-  .card.dragging { transition: none; max-height: 92vh; max-height: 92dvh; min-height: 20vh; min-height: 20dvh; }
+  .card.sheet-full { height: 82vh; height: 82dvh; }
+  /* peek: the bar, the tabs and the map credit, with the panel folded away (--peek is measured in the script) */
+  .card.sheet-peek { height: var(--peek, 104px); }
+  .card.dragging { transition: none; max-height: 92vh; max-height: 92dvh; min-height: var(--peek, 104px); }
   .grip { display: block; width: 100%; padding: 10px 0 6px; touch-action: none; cursor: grab; }
   .grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); margin: 0 auto; }
   .top { padding-top: 6px; }

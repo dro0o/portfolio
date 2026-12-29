@@ -75,6 +75,34 @@ test('swiping the bar opens and closes the sheet', async ({ page }) => {
   await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(short * 1.2)
 })
 
+test('the lowered sheet leaves the globe free, keeps its tabs, and a timeline pick raises it to half', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('.card')
+  const half = (await card.boundingBox()).height
+  const g = await page.locator('.grip').boundingBox()
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 150, { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(half * 0.5)
+  await expect(page.getByRole('tab', { name: /Resume/ })).toBeInViewport()
+  await expect(page.locator('.credit')).toBeInViewport() // the basemap credit stays
+  await page.locator('.lane-bar').first().click()
+  await expect.poll(async () => (await card.boundingBox()).height).toBeGreaterThan(half * 0.9)
+  await expect(page.locator('.card .entry.sel')).toBeInViewport()
+})
+
+test('choosing a project with the sheet full lowers it to half', async ({ page }) => {
+  await page.goto('/projects')
+  const card = page.locator('.card')
+  const half = (await card.boundingBox()).height
+  await page.getByRole('button', { name: 'Expand the card' }).click()
+  await expect.poll(async () => (await card.boundingBox()).height).toBeGreaterThan(half * 1.5)
+  await page.locator('#p-glacier-social .row').click()
+  await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(half * 1.1)
+  await expect(page.locator('#p-glacier-social')).toBeInViewport()
+})
+
 test('the layers button and the reset button sit in the timeline on phones', async ({ page }) => {
   await page.goto('/')
   const dock = page.locator('.dock')

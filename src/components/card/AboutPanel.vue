@@ -11,7 +11,7 @@ const years = (t) => { const a = t.start.slice(0, 4), b = t.end.slice(0, 4); ret
 const active = computed(() => trips.find((t) => t.id === ui.trip))
 function choose(t) {
   playTrip(t.id) // choosing the playing trip again replays it
-  ui.sheetOpen = false // phones: lower the sheet so the globe shows
+  ui.sheet = 'half' // phones: lower an open sheet so the globe shows
 }
 const html = about.paragraphs.map((p) => marked.parseInline(p))
 // internal Markdown links (/projects, /resume) switch the card's tab instead of reloading
