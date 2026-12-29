@@ -6,15 +6,17 @@ set -euo pipefail
 host=ubuntu@analytics.pittman.dev
 here=$(cd "$(dirname "$0")" && pwd)
 
-rsync -v --chmod=F644 "$here"/compose.yml "$here"/Caddyfile \
+# scp, not rsync: macOS's rsync doesn't support --chmod, so permissions are set on the server below
+scp "$here"/compose.yml "$here"/Caddyfile "$here"/backup.sh \
   "$here"/umami-backup.service "$here"/umami-backup.timer "$host":/opt/umami/
-rsync -v --chmod=F755 "$here"/backup.sh "$host":/opt/umami/
 
 ssh "$host" 'set -e
+  cd /opt/umami
+  chmod 644 compose.yml Caddyfile umami-backup.service umami-backup.timer
+  chmod 755 backup.sh
   sudo install -m 644 /opt/umami/umami-backup.service /opt/umami/umami-backup.timer /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable --now umami-backup.timer
-  cd /opt/umami
   docker compose pull --quiet
   docker compose up -d --remove-orphans
   docker compose ps'
