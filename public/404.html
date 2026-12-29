@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- Shown by CloudFront for any address that isn't a page or file of the site (infra/terraform/site.tf).
-     Self-contained on purpose: no app code, so it loads instantly and can't break with the app. -->
+     Self-contained on purpose: no app code, so it loads instantly and can't break with the app (the
+     analytics script is deferred and optional). -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -8,6 +9,9 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Page not found · pittman.dev</title>
+    <!-- Umami (infra/analytics): records which missing addresses people reach; data-domains keeps it to the
+         live site. Same website ID as content/site.yml. -->
+    <script defer src="/t/s.js" data-website-id="2c32ded3-1299-415e-9d26-d748b51bfba9" data-host-url="https://pittman.dev" data-domains="pittman.dev"></script>
     <style>
       :root { --brand-gradient: linear-gradient(45deg, #02A1F9 30%, #27F19C 70%); --on-brand: #0b1726; }
       * { box-sizing: border-box; margin: 0; padding: 0; }

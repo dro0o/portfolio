@@ -15,6 +15,8 @@ you --> analytics.pittman.dev --> Caddy --> oauth2-proxy (Google sign-in) --> Um
 | `deploy.sh` | copies these files to the server and (re)starts it; run it after changing any of them |
 | `backup.sh`, `umami-backup.*` | the nightly database backup to S3 |
 
+On the site side: `src/lib/analytics.js` adds the tracking script on the live site only and lists the named events; the website ID is in `content/site.yml` (`analytics`). CloudFront sends `pittman.dev/t/*` here (`infra/terraform/site.tf`), adding the visitor's address on the way (`infra/terraform/functions/viewer-ip.js`), so tracking stays on the site's own address.
+
 The server, its firewall, the DNS record and the backup bucket are in `infra/terraform/analytics.tf`. Run Terraform with all three Terraform policies attached ([`../terraform/README.md`](../terraform/README.md)).
 
 These stay on the server only, never in git or Terraform: `/opt/umami/.env` (made at first boot, plus the Google client ID and secret), `/opt/umami/backup.env` (the backup user's access key) and `/opt/umami/allowed-emails.txt` (who may sign in).

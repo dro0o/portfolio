@@ -73,6 +73,16 @@ resource "aws_cloudfront_function" "routes" {
   code    = file("${path.module}/functions/routes.js")
 }
 
+# Runs at CloudFront on the Umami tracking paths (/t/*): passes the visitor's address on to the analytics
+# server, which otherwise sees only CloudFront's. See functions/viewer-ip.js.
+resource "aws_cloudfront_function" "viewer_ip" {
+  name    = "pittman-viewer-ip"
+  runtime = "cloudfront-js-2.0"
+  comment = "Visitor address to the analytics server as x-real-ip"
+  publish = true
+  code    = file("${path.module}/functions/viewer-ip.js")
+}
+
 resource "aws_cloudfront_distribution" "site" {
   aliases         = [local.domain]
   enabled         = true
@@ -102,6 +112,18 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # the analytics server (analytics.tf), reached at /t/*; Caddy there has its own certificate
+  origin {
+    origin_id   = "analytics"
+    domain_name = local.analytics_host
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
   # /api/resume: never cached, and the request (POST body, headers) goes to the function as sent
   ordered_cache_behavior {
     path_pattern             = "/api/resume"
@@ -112,6 +134,34 @@ resource "aws_cloudfront_distribution" "site" {
     cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # AWS managed "CachingDisabled"
     origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac" # AWS managed "AllViewerExceptHostHeader"
     viewer_protocol_policy   = "https-only"
+  }
+
+  # /t/s.js: Umami's tracking script, cached as its own Cache-Control header allows (a day)
+  ordered_cache_behavior {
+    path_pattern           = "/t/s.js"
+    target_origin_id       = "analytics"
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    compress               = true
+    cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6" # AWS managed "CachingOptimized"
+    viewer_protocol_policy = "https-only"
+  }
+
+  # /t/e: where the script sends visits and events; never cached, sent on with the visitor's headers
+  # (browser, language) and address (functions/viewer-ip.js)
+  ordered_cache_behavior {
+    path_pattern             = "/t/*"
+    target_origin_id         = "analytics"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = false
+    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # AWS managed "CachingDisabled"
+    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac" # AWS managed "AllViewerExceptHostHeader"
+    viewer_protocol_policy   = "https-only"
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.viewer_ip.arn
+    }
   }
 
   default_cache_behavior {

@@ -54,3 +54,19 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: deps
+
+  - package-ecosystem: docker-compose
+    directory: /infra/analytics
+    target-branch: develop
+    schedule:
+      interval: monthly
+      time: "06:17"
+      timezone: America/Los_Angeles
+    cooldown:
+      default-days: 7
+    ignore:
+      # a new Postgres major version needs a dump and restore, not just a new image
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: deps

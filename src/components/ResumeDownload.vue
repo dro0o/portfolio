@@ -3,6 +3,7 @@
 // password is checked by the resume function behind /api/resume (infra/terraform/functions/resume), which
 // sends the PDF back only when it matches.
 import { ref, nextTick } from 'vue'
+import { track } from '../lib/analytics.js'
 
 const open = ref(false)
 const password = ref('')
@@ -14,6 +15,7 @@ const FILE = 'AndrewPittman_Resume.pdf'
 async function show() {
   open.value = true
   error.value = ''
+  track('resume-open')
   password.value = ''
   await nextTick()
   field.value?.focus()
@@ -36,8 +38,8 @@ async function download() {
       headers: { 'content-type': 'application/json', 'x-amz-content-sha256': await sha256(body) },
       body,
     })
-    if (res.status === 401) { error.value = "That password didn't work."; return }
-    if (!res.ok) { error.value = "The resume couldn't be downloaded right now. Please try again later."; return }
+    if (res.status === 401) { error.value = "That password didn't work."; track('resume-download', { result: 'wrong-password' }); return }
+    if (!res.ok) { error.value = "The resume couldn't be downloaded right now. Please try again later."; track('resume-download', { result: 'error' }); return }
     const url = URL.createObjectURL(await res.blob())
     const a = document.createElement('a')
     a.href = url
@@ -47,8 +49,10 @@ async function download() {
     a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
     open.value = false
+    track('resume-download', { result: 'ok' })
   } catch {
     error.value = "The resume couldn't be downloaded right now. Please try again later."
+    track('resume-download', { result: 'error' })
   } finally {
     busy.value = false
   }

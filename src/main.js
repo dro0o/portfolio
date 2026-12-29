@@ -6,6 +6,7 @@ import App from './App.vue'
 import router from './router.js'
 import vuetify from './plugins/vuetify.js'
 import content from './content/index.js'
+import { startAnalytics } from './lib/analytics.js'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './styles/main.css'
 
@@ -30,3 +31,4 @@ if (site) {
 }
 
 createApp(App).use(router).use(vuetify).mount('#app')
+startAnalytics()

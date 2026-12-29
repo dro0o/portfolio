@@ -1,6 +1,7 @@
 // One shared UI state for the single-page globe: the card tab, the selected item,
 // the timeline window, the visible layers and playback. The URL mirrors tab + selection.
 import { reactive } from 'vue'
+import { track } from '../lib/analytics.js'
 
 export const ui = reactive({
   tab: 'about', // about | projects | resume
@@ -19,6 +20,7 @@ export const ui = reactive({
 export function select(id, tab) {
   ui.selected = ui.selected === id ? null : id
   if (tab) ui.tab = tab
+  if (ui.selected) track('select', { id })
 }
 
 export function setRange(r) {
@@ -31,6 +33,7 @@ export function playTrip(id) {
   ui.playing = false
   ui.trip = id
   ui.tripRun++
+  track('trip', { id })
 }
 
 /** The About tab's globe tour: back to how the page opens (no selection, trip or year range, every
@@ -43,4 +46,5 @@ export function startTour() {
   ui.orbit = false
   Object.assign(ui.layers, { projects: true, career: true, journeys: true })
   ui.tour++
+  track('reset-view')
 }

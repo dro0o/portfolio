@@ -21,6 +21,12 @@ map:
   # shown at the foot of the card (the map's own attribution control is hidden)
   attribution_note: Basemap © OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors
 
+# Umami, self-hosted at analytics.pittman.dev (infra/analytics). Only the live site loads the script
+# (src/lib/analytics.js). The website ID isn't secret: it's in the page. Leave this out to turn tracking off.
+analytics:
+  website_id: 2c32ded3-1299-415e-9d26-d748b51bfba9
+  script: /t/s.js
+
 # type → icon. Supported: email, phone, github, linkedin, youtube, website
 contact:
   - { type: email,    label: 'Email',    url: 'mailto:andrew@pittman.dev' }

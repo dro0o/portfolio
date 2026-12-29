@@ -21,6 +21,8 @@ const site = z.object({
     font_body: z.string(),
   }),
   map: z.object({ style: z.string().url(), attribution_note: z.string().optional() }),
+  // Umami (src/lib/analytics.js); leave out to turn tracking off
+  analytics: z.object({ website_id: z.string().uuid(), script: z.string().startsWith('/') }).optional(),
   contact: z.array(
     z.object({
       type: z.enum(['email', 'phone', 'github', 'linkedin', 'youtube', 'website']),

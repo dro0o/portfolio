@@ -4,6 +4,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ui, select, setRange, startTour } from '../../state/ui.js'
 import LayerChips from './LayerChips.vue'
+import { track as trackEvent } from '../../lib/analytics.js'
 import { career, careerById, colorOf } from '../../lib/career.js'
 import { nowEnd } from '../../lib/dates.js'
 import { loadIndex, yearColor, rgb, PLAY_TRAIL_YEARS, PLAY_FADE_DAYS } from '../../lib/journeys.js'
@@ -180,7 +181,7 @@ const ticks = computed(() => years.value.filter((y) => y % (span.value > 14 ? 5 
         <LayerChips docked />
         <button class="play home" :class="{ on: ui.orbit }" :aria-pressed="ui.orbit"
           :aria-label="ui.orbit ? 'Stop orbiting' : 'Orbit the view'" :title="ui.orbit ? 'Stop orbiting' : 'Orbit the view'"
-          @click="ui.orbit = !ui.orbit">
+          @click="ui.orbit = !ui.orbit; ui.orbit && trackEvent('orbit')">
           <v-icon :icon="ui.orbit ? 'mdi-stop' : 'mdi-rotate-orbit'" size="18" />
         </button>
         <button class="play home" aria-label="Reset the view" title="Reset the view" @click="resetView">

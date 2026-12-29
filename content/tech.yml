@@ -31,4 +31,4 @@ terraform:    { name: Terraform,     icon: /media/img/tech/terraform.svg }
 github-actions: { name: GitHub Actions, icon: /media/img/tech/github_actions.svg }
 vitest:       { name: Vitest,        icon: /media/img/tech/vitest.svg }
 playwright:   { name: Playwright,    icon: /media/img/tech/playwright.svg }
-umami:        { name: Umami analytics (coming soon), icon: /media/img/tech/umami.svg }
+umami:        { name: Umami analytics, icon: /media/img/tech/umami.svg }

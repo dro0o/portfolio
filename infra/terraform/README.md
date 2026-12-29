@@ -53,4 +53,4 @@ A new password takes effect within about 5 minutes. The PDF has to stay under ab
 
 ## Analytics
 
-`analytics.tf` builds the Umami server at analytics.pittman.dev (Lightsail), its DNS record and its backup bucket. Setup, updates and restoring are in [`../analytics/README.md`](../analytics/README.md). It needs `ssh_from` in `terraform.tfvars` (git-ignored) before `plan` works.
+`analytics.tf` builds the Umami server at analytics.pittman.dev (Lightsail), its DNS record and its backup bucket; `site.tf` routes the tracking paths `pittman.dev/t/*` to it through CloudFront, with `functions/viewer-ip.js` passing on the visitor's address. Setup, updates and restoring are in [`../analytics/README.md`](../analytics/README.md). It needs `ssh_from` in `terraform.tfvars` (git-ignored) before `plan` works.

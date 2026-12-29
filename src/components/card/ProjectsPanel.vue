@@ -4,6 +4,7 @@ import { watch, nextTick } from 'vue'
 import LoopVideo from '../LoopVideo.vue'
 import content from '../../content/index.js'
 import { ui, select } from '../../state/ui.js'
+import { track } from '../../lib/analytics.js'
 import { placeLabel } from '../../lib/regions.js'
 import { formatRange } from '../../lib/dates.js'
 
@@ -35,7 +36,8 @@ watch(() => ui.selected, async (id) => {
         <div class="actions">
           <v-tooltip v-for="l in p.links" :key="l.url" :text="linkLabel[l.type]" location="top">
             <template #activator="{ props: tip }">
-              <v-btn v-bind="tip" :href="l.url" target="_blank" rel="noopener" :icon="linkIcon[l.type]" size="small" variant="text" :aria-label="linkLabel[l.type]" class="gradient-hover" />
+              <v-btn v-bind="tip" :href="l.url" target="_blank" rel="noopener" :icon="linkIcon[l.type]" size="small" variant="text" :aria-label="linkLabel[l.type]" class="gradient-hover"
+                @click="track('project-link', { project: p.id, type: l.type })" />
             </template>
           </v-tooltip>
           <v-spacer />

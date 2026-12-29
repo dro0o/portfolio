@@ -62,6 +62,16 @@ describe('Resume download', () => {
     expect(error()).toBe('')
   })
 
+  it('records opening the box and how each attempt went (never the password)', async () => {
+    const umami = { track: vi.fn() }
+    vi.stubGlobal('umami', umami)
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 401 })))
+    w = mountWithApp(ResumeDownload, { attachTo: document.body })
+    await openAndSubmit(w, 'nope')
+    expect(umami.track.mock.calls).toEqual([['resume-open', undefined], ['resume-download', { result: 'wrong-password' }]])
+    expect(JSON.stringify(umami.track.mock.calls)).not.toContain('nope')
+  })
+
   it('shows an icon button on the Resume tab whose label opens out on hover', () => {
     w = mountWithApp(ResumeDownload)
     const b = w.find('button.pdf')
