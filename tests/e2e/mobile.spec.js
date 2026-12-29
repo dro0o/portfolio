@@ -70,6 +70,7 @@ test('swiping the bar opens and closes the sheet', async ({ page }) => {
     return still
   }, { intervals: [100] }).toBe(true)
   g.y = (await grip.boundingBox()).y
+  expect(g.y, 'the open sheet keeps its bar on screen').toBeGreaterThanOrEqual(0)
   await swipe(150)
   await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(short * 1.2)
 })

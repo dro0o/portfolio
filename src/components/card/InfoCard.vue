@@ -41,7 +41,7 @@ function gripKey(e) { if (e.detail === 0) ui.sheetOpen = !ui.sheetOpen } // keyb
 
 <template>
   <aside class="card" :class="{ open: ui.sheetOpen, dragging: dragY !== 0 }" aria-label="About, projects and resume"
-    :style="dragY ? { height: `calc(${ui.sheetOpen ? 82 : 38}vh - ${dragY}px)` } : null">
+    :style="dragY ? { height: `calc(${ui.sheetOpen ? 82 : 38}dvh - ${dragY}px)` } : null">
     <button class="grip" :aria-label="ui.sheetOpen ? 'Collapse' : 'Expand'" :aria-expanded="ui.sheetOpen"
       @pointerdown="gripDown" @pointermove="gripMove" @pointerup="gripUp" @pointercancel="gripUp" @click="gripKey"><span /></button>
     <header class="top">
@@ -81,9 +81,13 @@ function gripKey(e) { if (e.detail === 0) ui.sheetOpen = !ui.sheetOpen } // keyb
 .credit a { color: inherit; text-decoration: none; }
 .credit a:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 760px) {
-  .card { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 38vh; border-radius: 16px 16px 0 0; transition: height .3s ease; }
-  .card.open { height: 82vh; }
-  .card.dragging { transition: none; max-height: 92vh; min-height: 20vh; }
+  /* Heights in dvh: the part of the screen the browser actually leaves the page, which changes with its
+     toolbars. Plain vh assumes the toolbars are hidden, so in browsers with tall bars (Brave on iPhone) an
+     open sheet ran off the top of the screen, taking the bar to close it with it. vh is the fallback for
+     browsers without dvh. */
+  .card { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 38vh; height: 38dvh; border-radius: 16px 16px 0 0; transition: height .3s ease; }
+  .card.open { height: 82vh; height: 82dvh; }
+  .card.dragging { transition: none; max-height: 92vh; max-height: 92dvh; min-height: 20vh; min-height: 20dvh; }
   .grip { display: block; width: 100%; padding: 10px 0 6px; touch-action: none; cursor: grab; }
   .grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); margin: 0 auto; }
   .top { padding-top: 6px; }
