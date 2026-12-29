@@ -1,6 +1,6 @@
 # Terraform for pittman.dev
 
-Everything AWS-side for the site, as code. Run from your Mac with the `andrew-cli` user, with all three Terraform policies attached while you work (`pittman-terraform-bootstrap`, `-resume` and `-analytics`; see `../iam`). `plan` and `apply` check every resource, not only the ones you changed, so a missing policy shows up as access errors or as resources Terraform thinks were deleted.
+Everything AWS-side for the site, as code. Run from your Mac with the `andrew-cli` user, with all three Terraform policies attached while you work (`pittman-terraform-bootstrap`, `-resume` and `-analytics`; see [`../iam/README.md`](../iam/README.md)). `plan` and `apply` check every resource, not only the ones you changed, so a missing policy shows up as access errors or as resources Terraform thinks were deleted.
 
 ## Credentials
 
@@ -18,8 +18,8 @@ Then, after `aws login --profile pittman`: `export AWS_PROFILE=pittman-tf`.
 
 ```bash
 brew tap hashicorp/tap && brew install hashicorp/tap/terraform
-cd infra/terraform && terraform init
-terraform plan
+npm run tf:init      # from the repo root; same as terraform init in infra/terraform
+npm run tf:plan
 ```
 
 The state (what Terraform manages) lives in the `pittman-tfstate-211125600097` bucket, which `bootstrap/` made once. The site's bucket and distribution were set up by hand in 2024 and imported into that state in Dec 2026, so `plan` on an up-to-date checkout shows no changes. The values GitHub needs (Settings → Secrets and variables → Actions → Variables):

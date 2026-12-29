@@ -28,8 +28,8 @@ These stay on the server only, never in git or Terraform: `/opt/umami/.env` (mad
    ```hcl
    ssh_from = ["203.0.113.7/32"]
    ```
-   When your address changes, update it and `terraform apply` again. The Lightsail console's browser SSH always works.
-3. **Create it.** `cd infra/terraform && terraform plan`, then `terraform apply`. First boot takes a few minutes; it's done when `ssh ubuntu@analytics.pittman.dev 'tail -1 /var/log/cloud-init-output.log'` reports "finished".
+   When your address changes, update it and `npm run tf:apply` again. The Lightsail console's browser SSH always works.
+3. **Create it.** `npm run tf:plan`, then `npm run tf:apply`, from the repo root. First boot takes a few minutes; it's done when `ssh ubuntu@analytics.pittman.dev 'tail -1 /var/log/cloud-init-output.log'` reports "finished".
 4. **Who can sign in, and the Google client.** On the server (`ssh ubuntu@analytics.pittman.dev`):
    ```bash
    echo 'you@gmail.com' > /opt/umami/allowed-emails.txt
@@ -40,17 +40,17 @@ These stay on the server only, never in git or Terraform: `/opt/umami/.env` (mad
    install -m 600 /dev/null /opt/umami/backup.env
    nano /opt/umami/backup.env   # two lines: AWS_ACCESS_KEY_ID=... and AWS_SECRET_ACCESS_KEY=...
    ```
-6. **Start it.** From your Mac: `infra/analytics/deploy.sh`.
+6. **Start it.** From your Mac, in the repo: `npm run analytics:deploy` (or `infra/analytics/deploy.sh`).
 7. **Sign in.** Open https://analytics.pittman.dev: Google first, then Umami's login, which starts as `admin` / `umami`. Change that password right away (Settings → Profile), then add the website `pittman.dev` and note its website ID for the site.
 8. **Check the backup.** `ssh ubuntu@analytics.pittman.dev 'sudo systemctl start umami-backup && journalctl -u umami-backup -n 3'` should end with "backup: uploaded … bytes".
 
 ## Updating
 
-Change an image version in `compose.yml` (Dependabot proposes these), commit, then `infra/analytics/deploy.sh`. Postgres stays on 17: a new major version needs a dump and restore, not just a new image.
+Change an image version in `compose.yml` (Dependabot proposes these), commit, then `npm run analytics:deploy`. Postgres stays on 17: a new major version needs a dump and restore, not just a new image.
 
 ## Restoring
 
-If the server is lost: rebuild it (`terraform apply`; remove `prevent_destroy` in `analytics.tf` first if it has to be destroyed), repeat setup steps 4–6, then load the newest backup:
+If the server is lost: rebuild it (`npm run tf:apply`; remove `prevent_destroy` in `analytics.tf` first if it has to be destroyed), repeat setup steps 4–6, then load the newest backup:
 
 ```bash
 aws s3 cp s3://pittman-analytics-backup-211125600097/umami/umami.dump /tmp/umami.dump   # from your Mac

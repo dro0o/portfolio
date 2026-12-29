@@ -1,6 +1,6 @@
 <script setup>
 // The floating card: About, Projects and Resume. On phones it becomes a bottom sheet.
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import content from '../../content/index.js'
 import { ui } from '../../state/ui.js'
 import AboutPanel from './AboutPanel.vue'
@@ -46,13 +46,20 @@ function gripUp() {
 function gripKey(e) { if (e.detail === 0) tap() } // keyboard 'click' only; pointers use gripUp
 
 // peek is exactly the bar, the tabs and the map credit (which must stay visible), measured rather than
-// guessed so it holds with any font or text size
+// guessed so it holds with any font or text size. It's part of the card's style binding: Vue rewrites the
+// style attribute when a drag ends, and a value set on the element by hand would be wiped with it (the
+// sheet then lost its peek height and jumped open on the next drag).
 const card = ref(null)
+const peek = ref(0)
 let sizes
 function measurePeek() {
   const h = ['.grip', '.top', '.credit'].reduce((sum, s) => sum + (card.value?.querySelector(s)?.offsetHeight ?? 0), 2) // + borders
-  card.value?.style.setProperty('--peek', `${h}px`)
+  if (h > 2) peek.value = h
 }
+const sheetStyle = computed(() => ({
+  ...(peek.value ? { '--peek': `${peek.value}px` } : {}),
+  ...(dragY.value ? { height: `calc(${HEIGHT[ui.sheet]} - ${dragY.value}px)` } : {}),
+}))
 onMounted(() => {
   measurePeek()
   sizes = new ResizeObserver(measurePeek)
@@ -73,7 +80,7 @@ function settled(e) {
 
 <template>
   <aside ref="card" class="card" :class="[`sheet-${ui.sheet}`, { dragging: dragY !== 0 }]" aria-label="About, projects and resume"
-    :style="dragY ? { height: `calc(${HEIGHT[ui.sheet]} - ${dragY}px)` } : null" @transitionend="settled">
+    :style="sheetStyle" @transitionend="settled">
     <button class="grip" :aria-label="gripLabel[ui.sheet]" :aria-expanded="ui.sheet !== 'peek'"
       @pointerdown="gripDown" @pointermove="gripMove" @pointerup="gripUp" @pointercancel="gripUp" @click="gripKey"><span /></button>
     <header class="top">
@@ -101,7 +108,7 @@ function settled(e) {
 .card { position: fixed; z-index: 7; top: 16px; left: 16px; bottom: 16px; width: 420px; display: flex; flex-direction: column;
   background: rgba(10, 14, 24, .8); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; backdrop-filter: blur(10px);
   box-shadow: 0 10px 40px rgba(0,0,0,.45); color: #fff; overflow: hidden; }
-.top { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.top { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
 .logo { height: 30px; }
 .tabs { display: flex; gap: 4px; margin-left: auto; }
 .tab { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 16px; font-size: 13px; color: rgba(255,255,255,.75); }
@@ -121,8 +128,11 @@ function settled(e) {
   .card.sheet-full { height: 82vh; height: 82dvh; }
   /* peek: the bar, the tabs and the map credit, with the panel folded away (--peek is measured in the script) */
   .card.sheet-peek { height: var(--peek, 104px); }
+  /* the bar, tabs and credit never give up height (flex: none); the panel between them folds to nothing,
+     its padding included, so it can't squeeze the bar out of sight */
+  .card.sheet-peek .scroll { padding-top: 0; padding-bottom: 0; }
   .card.dragging { transition: none; max-height: 92vh; max-height: 92dvh; min-height: var(--peek, 104px); }
-  .grip { display: block; width: 100%; padding: 10px 0 6px; touch-action: none; cursor: grab; }
+  .grip { flex: none; display: block; width: 100%; padding: 10px 0 6px; touch-action: none; cursor: grab; }
   .grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); margin: 0 auto; }
   .top { padding-top: 6px; }
   .logo { height: 24px; }
