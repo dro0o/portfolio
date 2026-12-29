@@ -32,7 +32,7 @@ brew install uv gh            # if missing
 gh auth login                 # used by --publish to open the PR
 cd scripts/photos
 cp config.example.toml config.local.toml   # then enter the real mask box and stand-in
-uv sync --extra mac           # Python 3.11+ venv with osxphotos
+uv sync --extra mac           # Python 3.12+ venv with osxphotos
 ```
 
 **Full Disk Access:** System Settings → Privacy & Security → Full Disk Access → add the `uv` binary (`which uv`) and your terminal. Without it the Photos library can't be read.
