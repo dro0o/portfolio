@@ -1,8 +1,9 @@
-#!/bin/bash
+#!/bin/sh
 # Runs once, as root, when Lightsail first creates the analytics server (user_data in
 # infra/terraform/analytics.tf). Its output is in /var/log/cloud-init-output.log on the server.
 # Installs Docker and the AWS CLI, adds swap, and makes the server's own secrets. deploy.sh does the rest.
-set -euo pipefail
+# Plain sh, not bash: Lightsail puts its own lines ahead of this script, so the first line isn't used.
+set -eu
 
 # 1 GB of memory is enough day to day; swap covers startup and upgrades
 fallocate -l 2G /swapfile
