@@ -50,3 +50,7 @@ aws logs tail /aws/lambda/pittman-resume --since 7d --format short | grep resume
 ```
 
 A new password takes effect within about 5 minutes. The PDF has to stay under about 4 MB (the function's reply limit).
+
+## Analytics
+
+`analytics.tf` builds the Umami server at analytics.pittman.dev (Lightsail), its DNS record and its backup bucket. Setup, updates and restoring are in [`../analytics/README.md`](../analytics/README.md). It needs `ssh_from` in `terraform.tfvars` (git-ignored) before `plan` works.

@@ -1,0 +1,19 @@
+# analytics.pittman.dev. Caddy gets and renews the HTTPS certificate itself (Let's Encrypt).
+analytics.pittman.dev {
+	encode zstd gzip
+
+	# Tracking, public: pittman.dev/t/* reaches here through CloudFront (infra/terraform/site.tf)
+	handle /t/s.js {
+		rewrite * /script.js
+		reverse_proxy umami:3000
+	}
+	handle /t/e {
+		rewrite * /api/send
+		reverse_proxy umami:3000
+	}
+
+	# Everything else is the dashboard: Google sign-in first, then Umami's own login
+	handle {
+		reverse_proxy oauth2-proxy:4180
+	}
+}

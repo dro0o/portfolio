@@ -21,3 +21,5 @@ playwright-report/
 *.tfstate.*
 *.tfplan
 infra/terraform/.build/
+*.tfvars
+docs/todo.md

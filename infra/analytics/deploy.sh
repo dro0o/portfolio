@@ -1,0 +1,20 @@
+#!/bin/bash
+# Copies the server files in this folder to the analytics server and (re)starts everything. Run from your
+# Mac, from anywhere in the repo: infra/analytics/deploy.sh
+# Leaves the server's own files alone: .env, backup.env and allowed-emails.txt (see README.md).
+set -euo pipefail
+host=ubuntu@analytics.pittman.dev
+here=$(cd "$(dirname "$0")" && pwd)
+
+rsync -v --chmod=F644 "$here"/compose.yml "$here"/Caddyfile \
+  "$here"/umami-backup.service "$here"/umami-backup.timer "$host":/opt/umami/
+rsync -v --chmod=F755 "$here"/backup.sh "$host":/opt/umami/
+
+ssh "$host" 'set -e
+  sudo install -m 644 /opt/umami/umami-backup.service /opt/umami/umami-backup.timer /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now umami-backup.timer
+  cd /opt/umami
+  docker compose pull --quiet
+  docker compose up -d --remove-orphans
+  docker compose ps'

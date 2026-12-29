@@ -9,7 +9,8 @@ All of these are created and changed by hand in the IAM console, signed in as th
 | `discovery-readonly.json` | `pittman-discovery-readonly` | when you want a read-only look at the hosting (CloudFront, S3, Route 53, ACM) |
 | `terraform-bootstrap.json` | `pittman-terraform-bootstrap` | while running Terraform for the site: the bucket, CloudFront, the state bucket and the GitHub deploy role |
 | `terraform-resume.json` | `pittman-terraform-resume` | only while building phase 2, the resume download (Lambda, its bucket, the password in Parameter Store) |
-| `terraform-analytics.json` | `pittman-terraform-analytics` | only while building phase 3, analytics (Lightsail, its image registry, a DNS record) |
+| `terraform-analytics.json` | `pittman-terraform-analytics` | only while building or changing phase 3, analytics (the Lightsail server, its DNS record, the backup bucket) |
+| `analytics-backup-user.json` | `pittman-analytics-backup` | never: it's the only permission of the `pittman-analytics-backup` user, whose access key lives on the analytics server and can only upload new backups |
 | `role-boundary.json` | `pittman-role-boundary` | never: it's a permissions boundary for roles, not a policy for people |
 
 Detach each Terraform policy when you're done with that work.

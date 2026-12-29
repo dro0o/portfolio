@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the Umami database every night
+
+[Timer]
+# 10:17 UTC, about 2:17 am in California
+OnCalendar=*-*-* 10:17:00 UTC
+# catch up after the server was off at that time
+Persistent=true
+
+[Install]
+WantedBy=timers.target

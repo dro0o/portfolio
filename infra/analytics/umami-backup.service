@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the Umami database to S3
+After=docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/opt/umami/backup.sh
