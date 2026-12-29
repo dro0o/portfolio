@@ -23,8 +23,9 @@ variable "ssh_from" {
 
 # ---- The server ----
 
+# each Lightsail resource gets its own name: Lightsail refused a key pair named like the static IP
 resource "aws_lightsail_key_pair" "analytics" {
-  name       = "pittman-analytics"
+  name       = "pittman-analytics-key"
   public_key = file(pathexpand(var.ssh_public_key))
 }
 
@@ -46,7 +47,7 @@ resource "aws_lightsail_instance" "analytics" {
 }
 
 resource "aws_lightsail_static_ip" "analytics" {
-  name = "pittman-analytics"
+  name = "pittman-analytics-ip"
 }
 
 resource "aws_lightsail_static_ip_attachment" "analytics" {
