@@ -7,6 +7,7 @@ import { formatRange, spanOf } from '../../lib/dates.js'
 import { career, initials } from '../../lib/career.js'
 import { ui, select } from '../../state/ui.js'
 import ResumeDownload from '../ResumeDownload.vue'
+import { track } from '../../lib/analytics.js'
 
 const { education, certifications, skills, experience } = content.resume
 const idOf = new Map(career.map((c) => [c.src, c.id]))
@@ -26,6 +27,9 @@ for (const g of groups) {
 }
 const edu = education.map((e) => ({ ...e, id: idOf.get(e), when: e.dates ? formatRange(e.dates).range : '' }))
 const certs = certifications.map((c) => ({ ...c, id: idOf.get(c) }))
+
+// a school's, company's or issuer's site, or a certification's credential page, opened from the resume
+const linkOut = (kind, to) => track('resume-link', { kind, to })
 
 // Entries with a location select on click anywhere (links inside them still work as links)
 const geoAttrs = (x) => (hasPin(x) ? { role: 'button', tabindex: 0, 'aria-label': `Show ${x.role || x.degree || x.name} on the globe`, 'aria-pressed': ui.selected === x.id } : {})
@@ -48,7 +52,8 @@ watch(() => ui.selected, async (id) => {
     </div>
     <div v-for="e in edu" :id="`r-${e.id}`" :key="e.degree" class="entry" :class="{ sel: ui.selected === e.id, geo: hasPin(e) }"
       v-bind="geoAttrs(e)" @click="pick($event, e)" @keydown.enter="pick($event, e)">
-      <component :is="e.url ? 'a' : 'div'" :href="e.url" target="_blank" rel="noopener" class="flex-none" :aria-label="e.school">
+      <component :is="e.url ? 'a' : 'div'" :href="e.url" target="_blank" rel="noopener" class="flex-none" :aria-label="e.school"
+        @click="e.url && linkOut('school', e.school)">
         <v-avatar v-if="e.logo" :image="e.logo" size="40" />
         <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(e.school) }}</v-avatar>
       </component>
@@ -64,12 +69,14 @@ watch(() => ui.selected, async (id) => {
       <h2 class="section-title next">Certifications</h2>
       <div v-for="c in certs" :id="`r-${c.id}`" :key="c.name" class="entry" :class="{ sel: ui.selected === c.id, geo: hasPin(c) }"
         v-bind="geoAttrs(c)" @click="pick($event, c)" @keydown.enter="pick($event, c)">
-        <component :is="c.url ? 'a' : 'div'" :href="c.url" target="_blank" rel="noopener" class="flex-none" :aria-label="c.issuer || c.name">
+        <component :is="c.url ? 'a' : 'div'" :href="c.url" target="_blank" rel="noopener" class="flex-none" :aria-label="c.issuer || c.name"
+          @click="c.url && linkOut('issuer', c.issuer || c.name)">
           <v-avatar v-if="c.logo" :image="c.logo" size="40" />
           <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(c.issuer || c.name) }}</v-avatar>
         </component>
         <div class="min-w-0">
-          <a v-if="c.credential_url" :href="c.credential_url" target="_blank" rel="noopener" class="cert-name cert-link">{{ c.name }}</a>
+          <a v-if="c.credential_url" :href="c.credential_url" target="_blank" rel="noopener" class="cert-name cert-link"
+            @click="linkOut('credential', c.name)">{{ c.name }}</a>
           <div v-else class="cert-name">{{ c.name }}</div>
           <div v-if="c.issuer || c.date" class="entry-sub">{{ [c.issuer, c.date && formatRange(c.date).range].filter(Boolean).join(' · ') }}</div>
         </div>
@@ -85,7 +92,8 @@ watch(() => ui.selected, async (id) => {
 
     <h2 class="section-title next">Experience</h2>
     <div v-for="g in groups" :key="g.org + g.roles[0].role" class="entry top">
-      <component :is="g.url ? 'a' : 'div'" :href="g.url" target="_blank" rel="noopener" class="flex-none" :aria-label="g.org">
+      <component :is="g.url ? 'a' : 'div'" :href="g.url" target="_blank" rel="noopener" class="flex-none" :aria-label="g.org"
+        @click="g.url && linkOut('company', g.org)">
         <v-avatar v-if="g.logo" :image="g.logo" size="40" />
         <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(g.org) }}</v-avatar>
       </component>

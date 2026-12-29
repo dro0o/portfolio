@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { nextTick } from 'vue'
 import ResumePanel from '../../src/components/card/ResumePanel.vue'
 import { ui } from '../../src/state/ui.js'
@@ -15,6 +15,17 @@ describe('Resume panel', () => {
     for (const x of content.resume.experience) expect(text).toContain(x.role)
     for (const e of content.resume.education) expect(text).toContain(e.degree)
     for (const c of content.resume.certifications) expect(text).toContain(c.name)
+  })
+
+  it("records a school's link as a resume link, without selecting the entry", async () => {
+    const umami = { track: vi.fn() }
+    vi.stubGlobal('umami', umami)
+    const w = mountWithApp(ResumePanel)
+    const school = content.resume.education.find((e) => e.url)
+    await w.find(`a[aria-label="${school.school}"]`).trigger('click')
+    expect(umami.track).toHaveBeenCalledWith('resume-link', { kind: 'school', to: school.school })
+    expect(umami.track).not.toHaveBeenCalledWith('select', expect.anything())
+    vi.unstubAllGlobals()
   })
 
   it('selects an entry with a location when it is clicked anywhere', async () => {

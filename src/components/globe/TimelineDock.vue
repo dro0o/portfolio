@@ -101,6 +101,8 @@ function up() {
     setRange(drag.move ? null : [y, Math.min(y + 1, END)])
   }
   drag = null
+  // one event per drag or tap that leaves a window of time in focus, e.g. { from: 2019, to: 2021 }
+  if (ui.range) trackEvent('timeline', { from: Math.floor(ui.range[0] + 1e-9), to: Math.ceil(ui.range[1] - 1e-9) })
 }
 function keys(e) {
   const r = ui.range ?? [y1, END]
@@ -119,6 +121,7 @@ let raf
 const rolling = ref(null) // [from, to] in decimal years while playing
 function play() {
   if (ui.playing) return stop()
+  trackEvent('play')
   ui.selected = null // playback drives the view; clear any selected entry or featured trip first
   ui.trip = null
   let head = ui.range && ui.range[1] < END - 1e-9 ? ui.range[0] : y0.value

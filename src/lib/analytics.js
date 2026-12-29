@@ -3,10 +3,14 @@
 // visits and page changes (tabs, selections in the URL) by itself; track() records the named events:
 //   contact        a contact link (type: email, phone, github, ...)
 //   project-link   a project's demo, code, video, report or website link (project, type)
-//   select         a project or job opened on the globe or in the card (id)
+//   select         a project, job, school or certification opened on the globe or in the card (id)
 //   trip           a featured trip replayed (id)
 //   reset-view     the timeline's reset button (back to the turning globe)
 //   orbit          the timeline's orbit view turned on
+//   play           the timeline's "Play through time"
+//   timeline       a window of time focused by dragging or tapping a year (from, to)
+//   layer          a map layer turned on or off (layer: projects, career, journeys; on)
+//   resume-link    a link opened from the resume (kind: school, company, issuer, credential; to)
 //   resume-open    the resume download box opened
 //   resume-download  a download attempt (result: ok, wrong-password, error)
 import content from '../content/index.js'

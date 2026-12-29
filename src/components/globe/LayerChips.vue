@@ -3,6 +3,7 @@
 // top right of the timeline that folds them out.
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ui } from '../../state/ui.js'
+import { track } from '../../lib/analytics.js'
 import { KIND_COLOR, PROJECT_COLOR } from '../../lib/career.js'
 
 const chips = [
@@ -29,7 +30,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', outside, tru
     </button>
     <div class="list" role="group" aria-label="Map layers">
       <button v-for="c in chips" :key="c.key" class="chip" :class="{ off: !ui.layers[c.key] }"
-        :aria-pressed="ui.layers[c.key]" @click="ui.layers[c.key] = !ui.layers[c.key]">
+        :aria-pressed="ui.layers[c.key]" @click="ui.layers[c.key] = !ui.layers[c.key]; track('layer', { layer: c.key, on: ui.layers[c.key] })">
         <span class="swatch" :style="{ background: c.swatch }" />
         {{ c.label }}
       </button>
