@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/96cce6f8-5d95-408e-8e40-2d3e52e88ff8
 | **Testing** | [Vitest](https://vitest.dev) · [Playwright](https://playwright.dev) · [pytest](https://pytest.org) |
 | **CI/CD** | [GitHub Actions](https://github.com/features/actions): tests on every push, deploys from `main` |
 | **Hosting** | AWS S3 · CloudFront · Route 53, managed with [Terraform](https://www.terraform.io) |
-| **Analytics** | [Umami](https://umami.is), self-hosted on AWS Lightsail at analytics.pittman.dev ([`infra/analytics`](infra/analytics)) |
+| **Analytics** | [Umami](https://umami.is), self-hosted on AWS Lightsail at analytics.pittman.dev ([`infra/analytics/README.md`](infra/analytics/README.md)) |
 
 ## Quick start
 
@@ -104,11 +104,12 @@ The bucket is private: only CloudFront can read it. A small CloudFront Function 
 
 After changing `spatialanalysis/` by hand, clear its cache so visitors don't wait up to a day for the new files: `aws cloudfront create-invalidation --distribution-id EDYJJ0B4WDLN7 --paths '/spatialanalysis/*'`.
 
-**Infrastructure** (`infra/`): Terraform for the existing S3 bucket and CloudFront distribution (imported as they were) and the GitHub deploy role; IAM policies for the person running it. Setup and credentials (`aws login`, the `pittman-tf` profile): [`infra/terraform/README.md`](infra/terraform/README.md), [`infra/iam/README.md`](infra/iam/README.md).
+**Infrastructure** (`infra/`): Terraform for the existing S3 bucket and CloudFront distribution (imported as they were) and the GitHub deploy role; IAM policies for the person running it. Setup and credentials (`aws login`, the `pittman-tf` profile): [`infra/terraform/README.md`](infra/terraform/README.md), [`infra/iam/README.md`](infra/iam/README.md); the analytics server: [`infra/analytics/README.md`](infra/analytics/README.md).
 
 ```bash
 export AWS_PROFILE=pittman-tf     # after: aws login --profile pittman
-cd infra/terraform && terraform plan && terraform apply
+npm run tf:plan                   # terraform plan, run in infra/terraform
+npm run tf:apply                  # terraform apply
 ```
 
 **Dependencies:** npm packages and GitHub Actions are pinned to exact versions (and actions to commits); `.npmrc` turns off packages' install scripts. Dependabot (`.github/dependabot.yml`) opens pull requests into `develop` for new versions once they've been out for a week (a month for major versions): npm weekly, with minor and patch updates grouped; GitHub Actions and the photo pipeline's Python packages (`scripts/photos/uv.lock`, see [`scripts/photos/README.md`](scripts/photos/README.md#tests-in-ci)) monthly.

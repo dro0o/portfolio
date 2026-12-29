@@ -22,7 +22,9 @@ describe('Resume panel', () => {
     vi.stubGlobal('umami', umami)
     const w = mountWithApp(ResumePanel)
     const school = content.resume.education.find((e) => e.url)
-    await w.find(`a[aria-label="${school.school}"]`).trigger('click')
+    const link = w.find(`a[aria-label="${school.school}"]`)
+    link.element.addEventListener('click', (e) => e.preventDefault()) // stay on the page
+    await link.trigger('click')
     expect(umami.track).toHaveBeenCalledWith('resume-link', { kind: 'school', to: school.school })
     expect(umami.track).not.toHaveBeenCalledWith('select', expect.anything())
     vi.unstubAllGlobals()

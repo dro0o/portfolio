@@ -79,14 +79,27 @@ test('the lowered sheet leaves the globe free, keeps its tabs, and a timeline pi
   await page.goto('/')
   const card = page.locator('.card')
   const half = (await card.boundingBox()).height
-  const g = await page.locator('.grip').boundingBox()
-  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 150, { steps: 8 })
-  await page.mouse.up()
+  const swipeDown = async () => {
+    const g = await page.locator('.grip').boundingBox()
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2 + 150, { steps: 8 })
+    return () => page.mouse.up()
+  }
+  await (await swipeDown())()
   await expect.poll(async () => (await card.boundingBox()).height).toBeLessThan(half * 0.5)
+  const peek = (await card.boundingBox()).height
   await expect(page.getByRole('tab', { name: /Resume/ })).toBeInViewport()
   await expect(page.locator('.credit')).toBeInViewport() // the basemap credit stays
+  expect((await page.locator('.grip').boundingBox()).height, 'the bar keeps its height').toBeGreaterThan(15)
+  // pulling down again, twice, keeps it lowered: no jump open while dragging or after letting go
+  for (let i = 0; i < 2; i++) {
+    const release = await swipeDown()
+    expect((await card.boundingBox()).height).toBeLessThan(peek + 2)
+    await release()
+    await page.waitForTimeout(400)
+    expect((await card.boundingBox()).height).toBeLessThan(peek + 2)
+  }
   await page.locator('.lane-bar').first().click()
   await expect.poll(async () => (await card.boundingBox()).height).toBeGreaterThan(half * 0.9)
   await expect(page.locator('.card .entry.sel')).toBeInViewport()
