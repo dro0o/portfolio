@@ -15,7 +15,7 @@ you --> analytics.pittman.dev --> Caddy --> oauth2-proxy (Google sign-in) --> Um
 | `deploy.sh` | copies these files to the server and (re)starts it; run it after changing any of them |
 | `backup.sh`, `umami-backup.*` | the nightly database backup to S3 |
 
-The server, its firewall, the DNS record and the backup bucket are in `infra/terraform/analytics.tf`. Attach `pittman-terraform-analytics` (and `pittman-terraform-bootstrap`) to `andrew-cli` while running Terraform for it.
+The server, its firewall, the DNS record and the backup bucket are in `infra/terraform/analytics.tf`. Run Terraform with all three Terraform policies attached ([`../terraform/README.md`](../terraform/README.md)).
 
 These stay on the server only, never in git or Terraform: `/opt/umami/.env` (made at first boot, plus the Google client ID and secret), `/opt/umami/backup.env` (the backup user's access key) and `/opt/umami/allowed-emails.txt` (who may sign in).
 

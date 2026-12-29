@@ -1,6 +1,6 @@
 # Terraform for pittman.dev
 
-Everything AWS-side for the site, as code. Run from your Mac with the `andrew-cli` user, with the `pittman-terraform-bootstrap` policy attached while you work (see `../iam`).
+Everything AWS-side for the site, as code. Run from your Mac with the `andrew-cli` user, with all three Terraform policies attached while you work (`pittman-terraform-bootstrap`, `-resume` and `-analytics`; see `../iam`). `plan` and `apply` check every resource, not only the ones you changed, so a missing policy shows up as access errors or as resources Terraform thinks were deleted.
 
 ## Credentials
 
@@ -36,7 +36,7 @@ CloudFront reads the site bucket privately (Origin Access Control); the bucket p
 
 ## Resume download
 
-`resume.tf` builds it: a private bucket for the PDF, the function in `functions/resume/handler.py` (Python, with tests in `test_handler.py`), its role and 30-day log, and the `/api/resume` route in `site.tf`. Attach `pittman-terraform-resume` to `andrew-cli` while working on it. The PDF and the password are kept out of Terraform and git:
+`resume.tf` builds it: a private bucket for the PDF, the function in `functions/resume/handler.py` (Python, with tests in `test_handler.py`), its role and 30-day log, and the `/api/resume` route in `site.tf`. The PDF and the password are kept out of Terraform and git:
 
 ```bash
 # put up (or replace) the resume; earlier versions are kept in the bucket
