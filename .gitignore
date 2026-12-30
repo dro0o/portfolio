@@ -22,3 +22,6 @@ playwright-report/
 *.tfplan
 infra/terraform/.build/
 *.tfvars
+
+# private notes
+recommendations.md
