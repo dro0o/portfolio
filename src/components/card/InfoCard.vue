@@ -72,8 +72,8 @@ onBeforeUnmount(() => sizes?.disconnect())
 // once the sheet has finished growing, it's scrolled into view again, since it may have been hidden.
 watch(() => ui.selected, (id) => { if (id && ui.sheet !== 'half') ui.sheet = 'half' })
 function settled(e) {
-  if (e.target !== e.currentTarget || e.propertyName !== 'height' || !ui.selected) return
-  const el = document.getElementById(`p-${ui.selected}`) ?? document.getElementById(`r-${ui.selected}`)
+  if (e.target !== e.currentTarget || e.propertyName !== 'height' || !(ui.selected || ui.trip)) return
+  const el = ['p', 'r'].map((k) => document.getElementById(`${k}-${ui.selected}`)).find(Boolean) ?? document.getElementById(`t-${ui.trip}`)
   el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 </script>

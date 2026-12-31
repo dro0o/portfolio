@@ -2,17 +2,22 @@
 import { marked } from 'marked'
 import ContactLinks from '../ContactLinks.vue'
 import content from '../../content/index.js'
-import { computed } from 'vue'
+import { watch, nextTick } from 'vue'
 import { ui, playTrip } from '../../state/ui.js'
 
 const { about, site } = content
 const trips = about.trips ?? []
 const years = (t) => { const a = t.start.slice(0, 4), b = t.end.slice(0, 4); return a === b ? a : `${a}–${b.slice(2)}` }
-const active = computed(() => trips.find((t) => t.id === ui.trip))
 function choose(t) {
   playTrip(t.id) // choosing the playing trip again replays it
   ui.sheet = 'half' // phones: lower an open sheet so the globe shows
 }
+// the story opens under its highlight, which can close a longer one above it: bring both into view
+watch(() => [ui.trip, ui.tripRun], async ([id]) => {
+  if (!id) return
+  await nextTick()
+  document.getElementById(`t-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+})
 const html = about.paragraphs.map((p) => marked.parseInline(p))
 // internal Markdown links (/projects, /resume) switch the card's tab instead of reloading
 function onClick(e) {
@@ -39,17 +44,18 @@ function onClick(e) {
     <section v-if="trips.length" class="trips" aria-label="Travel highlights">
       <h2 class="trips-title">Travel Highlights</h2>
       <div class="trip-list">
-        <button v-for="t in trips" :key="t.id" class="trip" :class="{ 'brand-on': ui.trip === t.id }"
-          :aria-pressed="ui.trip === t.id" @click="choose(t)">
-          <v-icon :icon="ui.trip === t.id ? 'mdi-replay' : 'mdi-play'" size="16" />
-          <span class="trip-year">{{ years(t) }}</span>
-          <span class="trip-name">{{ t.title }}</span>
-        </button>
+        <div v-for="t in trips" :id="`t-${t.id}`" :key="t.id" class="trip-item">
+          <button class="trip" :class="{ 'brand-on': ui.trip === t.id }" :aria-pressed="ui.trip === t.id" @click="choose(t)">
+            <v-icon :icon="ui.trip === t.id ? 'mdi-replay' : 'mdi-play'" size="16" />
+            <span class="trip-year">{{ years(t) }}</span>
+            <span class="trip-name">{{ t.title }}</span>
+          </button>
+          <p v-if="ui.trip === t.id && t.summary" class="trip-summary">
+            {{ t.summary }}
+            <button class="trip-stop" @click="ui.trip = null">Stop</button>
+          </p>
+        </div>
       </div>
-      <p v-if="active?.summary" class="trip-summary">
-        {{ active.summary }}
-        <button class="trip-stop" @click="ui.trip = null">Stop</button>
-      </p>
     </section>
     <ContactLinks class="mt-2" />
   </div>
@@ -74,7 +80,8 @@ function onClick(e) {
 .trip-year { font-variant-numeric: tabular-nums; opacity: .7; flex: none; width: 4.6em; } /* fits '2017–18', so titles line up */
 .trip.brand-on .trip-year { opacity: .85; }
 .trip-name { flex: 1; min-width: 0; }
-.trip-summary { margin: 8px 2px 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.85); }
+.trip-item { scroll-margin: 8px; } /* room around it when it's scrolled into view */
+.trip-summary { margin: 8px 2px 6px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.85); }
 .trip-stop { margin-left: 6px; font-size: 12px; color: #8fd4ff; text-decoration: underline; }
 .min-w-0 { min-width: 0; }
 </style>

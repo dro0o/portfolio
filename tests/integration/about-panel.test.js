@@ -25,6 +25,8 @@ describe('About panel trips', () => {
     expect(ui.selected).toBeNull()
     await nextTick()
     expect(w.find('.trip-summary').text()).toContain(content.about.trips[1].summary.slice(0, 20))
+    expect(w.findAll('.trip-item')[1].find('.trip-summary').exists()).toBe(true) // right under its button
+    expect(w.findAll('.trip-summary')).toHaveLength(1)
     const run = ui.tripRun
     await w.findAll('.trip')[1].trigger('click')
     expect(ui.tripRun).toBe(run + 1)

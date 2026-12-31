@@ -47,6 +47,21 @@ test('choosing a project with the sheet expanded keeps the map working', async (
   expect(errors).toEqual([])
 })
 
+for (const sheet of ['half', 'full']) {
+  test(`a highlight chosen with the sheet at ${sheet} height shows its story under it, in view`, async ({ page }) => {
+    await page.goto('/')
+    if (sheet === 'full') await page.getByRole('button', { name: 'Expand' }).click()
+    const items = page.locator('.trip-item')
+    // an early one first, then the last, so a story closes above the one that opens
+    for (const item of [items.first(), items.last()]) {
+      await item.locator('.trip').click()
+      await expect(page.locator('.card')).toHaveClass(/sheet-half/)
+      await expect(item.locator('.trip')).toBeInViewport({ ratio: 1 })
+      await expect(item.locator('.trip-summary')).toBeInViewport({ ratio: 1 })
+    }
+  })
+}
+
 test('swiping the bar opens and closes the sheet', async ({ page }) => {
   await page.goto('/')
   const card = page.locator('.card'), grip = page.locator('.grip')

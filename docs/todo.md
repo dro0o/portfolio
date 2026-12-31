@@ -6,7 +6,6 @@ Work that's been identified but not done yet, roughly in the order to tackle it.
 
 From coworkers' reviews of the site. Not started; quick ones first.
 
-- **Travel highlights: story under the one clicked.** A played highlight's story currently appears below the whole list, so it takes a scroll to find. Open it right under the chosen highlight instead, like an accordion, and scroll it into view (`src/components/card/AboutPanel.vue`). On phones, check it with the sheet at half height.
 - **First view: lead with projects and jobs, not travel.** The opening globe is mostly travel arcs, so projects and jobs get lost.
   - Start with the Travels layer off; Projects and Work & Study on.
   - Keep travel easy to find, since an off layer is easy to miss:
