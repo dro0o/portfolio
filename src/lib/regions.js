@@ -25,7 +25,7 @@ function bbox(geom) {
   return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]
 }
 
-/** "San Jose, CA", or "Global · prototyped with San Jose" for global projects */
+/** "San Jose, CA", or "Global · San Francisco Bay Area" for global projects */
 export const placeLabel = (p) => (p.scope === 'global' ? `Global · ${p.location?.label ?? ''}`.replace(/ · $/, '') : p.location?.label ?? '')
 
 export const regionFeatures = content.projects

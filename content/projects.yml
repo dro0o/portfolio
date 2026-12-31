@@ -29,7 +29,7 @@
   tech:
     - [vue, vite, vitest, vuetify, maplibre, deck-gl]                   # front end
     - [python, playwright, github-actions, terraform, aws, umami]        # pipeline, testing, infrastructure
-  location: { label: 'built in Roseville, CA', center: [-121.31, 38.77] }
+  location: { label: 'Roseville, CA', center: [-121.31, 38.77] }
   region: { geojson: roseville }
 
 - id: california-wildfire
@@ -60,7 +60,7 @@
     - { type: youtube, url: 'https://youtu.be/-VeAOsaZGYw' }
   tech: [react-native, mapbox, firestore]
   scope: global
-  location: { label: 'prototyped in the Bay Area', center: [-122.25, 37.75] }
+  location: { label: 'San Francisco Bay Area', center: [-122.25, 37.75] }
   region: { geojson: bay-area }
 
 - id: glacier-social

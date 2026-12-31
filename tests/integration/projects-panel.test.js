@@ -16,7 +16,7 @@ describe('Projects panel', () => {
 
   it('labels global projects', () => {
     const text = mountWithApp(ProjectsPanel).text()
-    expect(text).toContain('Global · prototyped in the Bay Area')
+    expect(text).toContain('Global · San Francisco Bay Area')
     expect(text).toContain('Global · FIFA HQ, Zürich')
   })
 

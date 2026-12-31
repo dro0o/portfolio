@@ -25,7 +25,7 @@ describe('project regions', () => {
 
 describe('placeLabel', () => {
   it('prefixes global projects', () => {
-    expect(placeLabel(projectById['croo-mobile'])).toBe('Global · prototyped in the Bay Area')
+    expect(placeLabel(projectById['croo-mobile'])).toBe('Global · San Francisco Bay Area')
   })
   it('uses the plain label otherwise', () => {
     expect(placeLabel(projectById['glacier-social'])).toBe('Glacier National Park')
