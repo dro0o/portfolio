@@ -17,6 +17,11 @@ describe('Resume panel', () => {
     for (const c of content.resume.certifications) expect(text).toContain(c.name)
   })
 
+  it('leads with experience', () => {
+    const titles = mountWithApp(ResumePanel).findAll('.section-title').map((t) => t.text())
+    expect(titles).toEqual(['Experience', 'Education', 'Certifications', 'Technical Skills'])
+  })
+
   it("records a school's link as a resume link, without selecting the entry", async () => {
     const umami = { track: vi.fn() }
     vi.stubGlobal('umami', umami)

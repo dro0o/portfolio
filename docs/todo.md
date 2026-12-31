@@ -6,7 +6,6 @@ Work that's been identified but not done yet, roughly in the order to tackle it.
 
 From coworkers' reviews of the site. Not started; quick ones first.
 
-- **Resume tab: Experience first.** Move Experience above Education and Certifications in `src/components/card/ResumePanel.vue`, and update `tests/integration/resume-panel.test.js` if it relies on the order.
 - **Project locations: place names only.** Two project labels describe what happened there rather than just where: "built in Roseville, CA" and "prototyped in the Bay Area" (`content/projects.yml`). Make them plain places like the rest ("Roseville, CA", "San Francisco Bay Area").
 - **Travel highlights: story under the one clicked.** A played highlight's story currently appears below the whole list, so it takes a scroll to find. Open it right under the chosen highlight instead, like an accordion, and scroll it into view (`src/components/card/AboutPanel.vue`). On phones, check it with the sheet at half height.
 - **First view: lead with projects and jobs, not travel.** The opening globe is mostly travel arcs, so projects and jobs get lost.

@@ -1,5 +1,5 @@
 <script setup>
-// Resume inside the card: education, certifications, skills and grouped experience.
+// Resume inside the card: grouped experience, education, certifications and skills.
 // Entries with a location have a pin button that selects them on the globe and timeline.
 import { watch, nextTick } from 'vue'
 import content from '../../content/index.js'
@@ -47,9 +47,38 @@ watch(() => ui.selected, async (id) => {
 <template>
   <div class="resume">
     <div class="title-row">
-      <h2 class="section-title">Education</h2>
+      <h2 class="section-title">Experience</h2>
       <ResumeDownload />
     </div>
+    <div v-for="g in groups" :key="g.org + g.roles[0].role" class="entry top">
+      <component :is="g.url ? 'a' : 'div'" :href="g.url" target="_blank" rel="noopener" class="flex-none" :aria-label="g.org"
+        @click="g.url && linkOut('company', g.org)">
+        <v-avatar v-if="g.logo" :image="g.logo" size="40" />
+        <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(g.org) }}</v-avatar>
+      </component>
+      <div class="grow min-w-0">
+        <div v-if="g.roles.length > 1" class="line">
+          <span class="entry-head">{{ g.org }}</span>
+          <span class="when">{{ g.when.range }}<template v-if="g.when.duration"> · {{ g.when.duration }}</template></span>
+        </div>
+        <div :class="{ roles: g.roles.length > 1 }">
+          <div v-for="r in g.roles" :id="`r-${r.id}`" :key="r.role + r.dates" class="role" :class="{ sel: ui.selected === r.id, geo: hasPin(r) }"
+            v-bind="geoAttrs(r)" @click="pick($event, r)" @keydown.enter="pick($event, r)">
+            <div class="line">
+              <span :class="g.roles.length > 1 ? 'role-title' : 'entry-head'">{{ r.role }}</span>
+              <v-icon v-if="hasPin(r)" icon="mdi-map-marker-outline" size="16" class="pin" aria-hidden="true" />
+            </div>
+            <div v-if="g.roles.length === 1" class="entry-sub">{{ g.org }}</div>
+            <div class="when">{{ r.when.range }}<template v-if="r.when.duration"> · {{ r.when.duration }}</template><template v-if="r.remote"> · remote</template><template v-if="r.location"> · {{ r.location.label }}</template></div>
+            <ul class="bullets">
+              <li v-for="(b, i) in r.bullets" :key="i">{{ b }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title next">Education</h2>
     <div v-for="e in edu" :id="`r-${e.id}`" :key="e.degree" class="entry" :class="{ sel: ui.selected === e.id, geo: hasPin(e) }"
       v-bind="geoAttrs(e)" @click="pick($event, e)" @keydown.enter="pick($event, e)">
       <component :is="e.url ? 'a' : 'div'" :href="e.url" target="_blank" rel="noopener" class="flex-none" :aria-label="e.school"
@@ -88,35 +117,6 @@ watch(() => ui.selected, async (id) => {
     <div v-for="s in skills" :key="s.group" class="mb-2">
       <div class="skill-head">{{ s.group }}</div>
       <div class="entry-sub">{{ s.items }}</div>
-    </div>
-
-    <h2 class="section-title next">Experience</h2>
-    <div v-for="g in groups" :key="g.org + g.roles[0].role" class="entry top">
-      <component :is="g.url ? 'a' : 'div'" :href="g.url" target="_blank" rel="noopener" class="flex-none" :aria-label="g.org"
-        @click="g.url && linkOut('company', g.org)">
-        <v-avatar v-if="g.logo" :image="g.logo" size="40" />
-        <v-avatar v-else size="40" color="primary" variant="tonal" class="initials">{{ initials(g.org) }}</v-avatar>
-      </component>
-      <div class="grow min-w-0">
-        <div v-if="g.roles.length > 1" class="line">
-          <span class="entry-head">{{ g.org }}</span>
-          <span class="when">{{ g.when.range }}<template v-if="g.when.duration"> · {{ g.when.duration }}</template></span>
-        </div>
-        <div :class="{ roles: g.roles.length > 1 }">
-          <div v-for="r in g.roles" :id="`r-${r.id}`" :key="r.role + r.dates" class="role" :class="{ sel: ui.selected === r.id, geo: hasPin(r) }"
-            v-bind="geoAttrs(r)" @click="pick($event, r)" @keydown.enter="pick($event, r)">
-            <div class="line">
-              <span :class="g.roles.length > 1 ? 'role-title' : 'entry-head'">{{ r.role }}</span>
-              <v-icon v-if="hasPin(r)" icon="mdi-map-marker-outline" size="16" class="pin" aria-hidden="true" />
-            </div>
-            <div v-if="g.roles.length === 1" class="entry-sub">{{ g.org }}</div>
-            <div class="when">{{ r.when.range }}<template v-if="r.when.duration"> · {{ r.when.duration }}</template><template v-if="r.remote"> · remote</template><template v-if="r.location"> · {{ r.location.label }}</template></div>
-            <ul class="bullets">
-              <li v-for="(b, i) in r.bullets" :key="i">{{ b }}</li>
-            </ul>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </template>
